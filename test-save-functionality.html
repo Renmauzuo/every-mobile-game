@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save System Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #2c2416;
+      color: #f4e4c1;
+    }
+    h1 {
+      color: #4a7c59;
+    }
+    button {
+      background-color: #4a7c59;
+      color: white;
+      border: 2px solid #f4e4c1;
+      padding: 10px 20px;
+      margin: 10px 5px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #5a8c69;
+    }
+    #output {
+      background-color: #3a2416;
+      border: 2px solid #f4e4c1;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 5px;
+      font-family: 'Courier New', monospace;
+      white-space: pre-wrap;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .success {
+      color: #4a7c59;
+    }
+    .error {
+      color: #ff6b6b;
+    }
+  </style>
+</head>
+<body>
+  <h1>MainMenuScene Save System Test</h1>
+  <p>This page tests the LocalStorage save functionality used by MainMenuScene.</p>
+  
+  <div>
+    <button onclick="testCheckSave()">Test: Check for Save</button>
+    <button onclick="testCreateSave()">Test: Create New Save</button>
+    <button onclick="testLoadSave()">Test: Load Save</button>
+    <button onclick="testInvalidSave()">Test: Invalid Save</button>
+    <button onclick="clearSave()">Clear Save</button>
+  </div>
+  
+  <div id="output"></div>
+
+  <script>
+    const output = document.getElementById('output');
+
+    function log(message, isError = false) {
+      const line = document.createElement('div');
+      line.textContent = message;
+      line.className = isError ? 'error' : 'success';
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function clearOutput() {
+      output.innerHTML = '';
+    }
+
+    function testCheckSave() {
+      clearOutput();
+      log('=== Testing Save Detection ===');
+      
+      try {
+        const saveJson = localStorage.getItem('gameState');
+        if (!saveJson) {
+          log('✓ No save data found (expected for new game)');
+          return;
+        }
+
+        const saveData = JSON.parse(saveJson);
+        
+        if (saveData.version && saveData.stats && saveData.inventory) {
+          log('✓ Valid save data found!');
+          log(`  Version: ${saveData.version}`);
+          log(`  Player: ${saveData.playerName}`);
+          log(`  Play Time: ${saveData.playTime}s`);
+          log(`  Stats: ${JSON.stringify(saveData.stats)}`);
+        } else {
+          log('✗ Save data missing required fields', true);
+        }
+      } catch (error) {
+        log(`✗ Error checking save: ${error.message}`, true);
+      }
+    }
+
+    function testCreateSave() {
+      clearOutput();
+      log('=== Testing Save Creation ===');
+      
+      try {
+        const defaultSaveData = {
+          version: '1.0.0',
+          timestamp: Date.now(),
+          playerName: 'Player',
+          genderPreference: 'everyone',
+          playTime: 0,
+          stats: {
+            stamina: 20,
+            strength: 20,
+            perception: 20,
+            dexterity: 20,
+            luck: 20,
+          },
+          inventory: {
+            items: [],
+          },
+          npcs: [],
+          quests: [],
+          artifacts: [],
+          collections: [],
+          seeds: [],
+          equippedTools: {},
+          activeConsumables: [],
+          gameFlags: {
+            tutorialStarted: true,
+            tutorialCompleted: false,
+          },
+          giftFatigue: {},
+          tutorialCompleted: false,
+          lastDailyReset: Date.now(),
+        };
+
+        localStorage.setItem('gameState', JSON.stringify(defaultSaveData));
+        log('✓ Save data created successfully!');
+        log('  Run "Test: Check for Save" to verify');
+      } catch (error) {
+        log(`✗ Error creating save: ${error.message}`, true);
+      }
+    }
+
+    function testLoadSave() {
+      clearOutput();
+      log('=== Testing Save Load ===');
+      
+      try {
+        const saveJson = localStorage.getItem('gameState');
+        if (!saveJson) {
+          log('✗ No save data to load', true);
+          log('  Run "Test: Create New Save" first');
+          return;
+        }
+
+        const saveData = JSON.parse(saveJson);
+        log('✓ Save data loaded successfully!');
+        log('  Full save data:');
+        log(JSON.stringify(saveData, null, 2));
+      } catch (error) {
+        log(`✗ Error loading save: ${error.message}`, true);
+      }
+    }
+
+    function testInvalidSave() {
+      clearOutput();
+      log('=== Testing Invalid Save Handling ===');
+      
+      try {
+        // Create invalid JSON
+        localStorage.setItem('gameState', '{invalid json}');
+        log('✓ Invalid JSON written to localStorage');
+        
+        // Try to read it
+        const saveJson = localStorage.getItem('gameState');
+        try {
+          JSON.parse(saveJson);
+          log('✗ Invalid JSON was parsed successfully (unexpected)', true);
+        } catch (parseError) {
+          log('✓ Invalid JSON correctly throws error on parse');
+          log(`  Error: ${parseError.message}`);
+          log('  MainMenuScene should handle this gracefully');
+        }
+        
+        // Clean up
+        localStorage.removeItem('gameState');
+        log('✓ Invalid save cleared');
+      } catch (error) {
+        log(`✗ Error testing invalid save: ${error.message}`, true);
+      }
+    }
+
+    function clearSave() {
+      clearOutput();
+      log('=== Clearing Save Data ===');
+      
+      try {
+        localStorage.removeItem('gameState');
+        log('✓ Save data cleared from localStorage');
+        log('  Refresh the game to see "New Game" button only');
+      } catch (error) {
+        log(`✗ Error clearing save: ${error.message}`, true);
+      }
+    }
+
+    // Run initial check on load
+    window.onload = () => {
+      testCheckSave();
+    };
+  </script>
+</body>
+</html>
