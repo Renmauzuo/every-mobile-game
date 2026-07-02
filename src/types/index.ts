@@ -3,7 +3,7 @@
  * This file contains all TypeScript interfaces and types used throughout the game
  * 
  * Requirements covered:
- * - 12.1: Player Stats (stamina, strength, perception, dexterity, luck)
+ * - 12.1: Player Stats (strength, intelligence, speed, luck, charisma)
  * - 2.2: Garden breeding system with SeedAttributes
  * - 3.3, 3.4: Relationship levels for Mentor and Romance NPCs
  * - 26.1: Dialogue system interfaces (Node, Condition, Effect, Choice)
@@ -18,19 +18,19 @@
  * Each stat ranges from 0-100
  */
 export interface PlayerStats {
-  stamina: number;   // Affects moves/attempts in mini-games
-  strength: number;  // Improves resource yield in physical mini-games
-  perception: number; // Improves detection and matching in puzzles
-  dexterity: number; // Improves timing and precision
-  luck: number;      // Improves drop rate for rare resources
+  strength: number;    // Physical: moves, time, resource yields
+  intelligence: number; // Mental: puzzles, detection, deduction
+  speed: number;       // Timing, precision, reaction-based challenges
+  luck: number;        // Rare drops, lucky events, random bonuses
+  charisma: number;    // Social: NPC relationships, gift effectiveness
 }
 
 export const DEFAULT_STATS: PlayerStats = {
-  stamina: 10,
   strength: 10,
-  perception: 10,
-  dexterity: 10,
+  intelligence: 10,
+  speed: 10,
   luck: 10,
+  charisma: 10,
 };
 
 // ============================================================================
@@ -432,7 +432,21 @@ export interface SaveData {
   diminishingReturns: {
     playCountsByLocation: [string, number][]; // Serialized Map<locationId, playCount>
     lastResetTimestamp: number;
-  }
+  };
+  // Garden state for idle farming (persistent across sessions)
+  gardenState?: {
+    plots: {
+      row: number;
+      col: number;
+      isEmpty: boolean;
+      seedAttributes?: SeedAttributes;
+      growthStage: string;
+      plantedTimestamp: number;
+      maturityTimestamp: number;
+    }[];
+    coins: number;
+    activeSeedId: string;
+  };
 }
 
 // ============================================================================

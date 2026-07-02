@@ -88,11 +88,11 @@ export default class MineScene extends Phaser.Scene {
   private oreBucketPos!: { x: number; y: number };
   
   private playerStats: PlayerStats = {
-    stamina: 10,
     strength: 10,
-    perception: 10,
-    dexterity: 10,
+    intelligence: 10,
+    speed: 10,
     luck: 10,
+    charisma: 10,
   };
   
   private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
@@ -112,10 +112,10 @@ export default class MineScene extends Phaser.Scene {
     
     this.mineTier = data.mineTier || 1;
     
-    // Calculate moves based on stamina (Task 12.3)
-    // Base 8 moves + stamina bonus (starts at 10 stamina = 1 extra, scales up)
-    // 10 stamina = 9 moves, 20 stamina = 10 moves, 50 stamina = 13 moves
-    this.movesRemaining = 8 + Math.floor(this.playerStats.stamina / 10);
+    // Calculate moves based on strength (Task 12.3)
+    // Base 8 moves + strength bonus (starts at 10 strength = 1 extra, scales up)
+    // 10 strength = 9 moves, 20 strength = 10 moves, 50 strength = 13 moves
+    this.movesRemaining = 8 + Math.floor(this.playerStats.strength / 10);
     this.oreCollected.clear();
     this.comboMultiplier = 1;
     

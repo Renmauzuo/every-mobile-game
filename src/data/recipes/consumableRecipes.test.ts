@@ -190,7 +190,7 @@ describe('Consumable Recipes', () => {
     });
 
     it('should have valid stat types', () => {
-      const validStats = ['stamina', 'strength', 'perception', 'dexterity', 'luck', 'all'];
+      const validStats = ['strength', 'intelligence', 'speed', 'luck', 'charisma', 'all'];
       
       Object.values(CONSUMABLE_EFFECTS).forEach(effect => {
         expect(validStats).toContain(effect.stat);
@@ -243,7 +243,7 @@ describe('Consumable Recipes', () => {
       CONSUMABLE_RECIPES.forEach(recipe => {
         expect(recipe.description.length).toBeGreaterThan(20);
         // Should mention either a stat or "stat" in general
-        const mentionsStats = /stamina|strength|perception|dexterity|luck|stat|abilities/i.test(recipe.description);
+        const mentionsStats = /strength|intelligence|speed|luck|charisma|stat|abilities/i.test(recipe.description);
         expect(mentionsStats).toBe(true);
         
         // Should mention session duration

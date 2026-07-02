@@ -10,9 +10,11 @@
  */
 export class InventoryManager {
   private inventory: Map<string, number>;
+  private lockedItems: Set<string>; // Track which items are locked from auto-sell
 
   constructor() {
     this.inventory = new Map<string, number>();
+    this.lockedItems = new Set<string>();
   }
 
   /**
@@ -117,5 +119,59 @@ export class InventoryManager {
       result[itemId] = quantity;
     }
     return result;
+  }
+
+  /**
+   * Lock an item to prevent auto-selling
+   * @param itemId - Unique identifier for the resource/item
+   */
+  lockItem(itemId: string): void {
+    this.lockedItems.add(itemId);
+  }
+
+  /**
+   * Unlock an item to allow auto-selling
+   * @param itemId - Unique identifier for the resource/item
+   */
+  unlockItem(itemId: string): void {
+    this.lockedItems.delete(itemId);
+  }
+
+  /**
+   * Check if an item is locked
+   * @param itemId - Unique identifier for the resource/item
+   * @returns true if item is locked
+   */
+  isLocked(itemId: string): boolean {
+    return this.lockedItems.has(itemId);
+  }
+
+  /**
+   * Toggle lock status of an item
+   * @param itemId - Unique identifier for the resource/item
+   * @returns new lock status (true if now locked, false if unlocked)
+   */
+  toggleLock(itemId: string): boolean {
+    if (this.lockedItems.has(itemId)) {
+      this.lockedItems.delete(itemId);
+      return false;
+    } else {
+      this.lockedItems.add(itemId);
+      return true;
+    }
+  }
+
+  /**
+   * Get all unlocked items (for auto-sell feature)
+   * @returns Map of unlocked items and their quantities
+   */
+  getUnlockedItems(): Map<string, number> {
+    const unlocked = new Map<string, number>();
+    for (const [itemId, quantity] of this.inventory.entries()) {
+      if (!this.lockedItems.has(itemId)) {
+        unlocked.set(itemId, quantity);
+      }
+    }
+    return unlocked;
   }
 }

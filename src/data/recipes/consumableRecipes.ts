@@ -23,13 +23,13 @@ import { CraftingRecipe } from '../../types';
 export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
   // ============================================================================
   // FOOD RECIPES - Crafted by Rosemary (Herbalist/Cook)
-  // Provide stat boosts and restore stamina
+  // Provide stat boosts and restore strength
   // ============================================================================
 
   {
     id: 'food_carrot_soup',
     name: 'Carrot Soup',
-    description: 'A hearty soup made from garden-fresh carrots. +5 Stamina for 3 sessions.',
+    description: 'A hearty soup made from garden-fresh carrots. +5 Strength for 3 sessions.',
     mentorNPCId: 'npc_rosemary_herbalist',
     ingredients: [
       { resourceId: 'carrots', quantity: 5 },
@@ -66,7 +66,7 @@ export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
   {
     id: 'food_berry_tart',
     name: 'Berry Tart',
-    description: 'A sweet tart bursting with fresh berries. +6 Perception for 4 sessions.',
+    description: 'A sweet tart bursting with fresh berries. +6 Intelligence for 4 sessions.',
     mentorNPCId: 'npc_rosemary_herbalist',
     ingredients: [
       { resourceId: 'berries', quantity: 8 },
@@ -102,13 +102,13 @@ export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
 
   // ============================================================================
   // SEAFOOD RECIPES - Crafted by Marina (Fisher)
-  // Provide dexterity and perception boosts
+  // Provide speed and intelligence boosts
   // ============================================================================
 
   {
     id: 'food_grilled_fish',
     name: 'Grilled Fish',
-    description: 'Freshly grilled fish with herbs. +5 Dexterity for 3 sessions.',
+    description: 'Freshly grilled fish with herbs. +5 Speed for 3 sessions.',
     mentorNPCId: 'npc_marina_fisher',
     ingredients: [
       { resourceId: 'bass', quantity: 3 },
@@ -126,7 +126,7 @@ export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
   {
     id: 'food_seafood_platter',
     name: 'Seafood Platter',
-    description: 'An elaborate seafood feast. +8 Dexterity and +5 Perception for 4 sessions.',
+    description: 'An elaborate seafood feast. +8 Speed and +5 Intelligence for 4 sessions.',
     mentorNPCId: 'npc_marina_fisher',
     ingredients: [
       { resourceId: 'salmon', quantity: 2 },
@@ -151,7 +151,7 @@ export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
   {
     id: 'potion_focus',
     name: 'Focus Potion',
-    description: 'A clear potion that sharpens the mind. +7 Perception for 4 sessions.',
+    description: 'A clear potion that sharpens the mind. +7 Intelligence for 4 sessions.',
     mentorNPCId: 'npc_finn_brewer',
     ingredients: [
       { resourceId: 'herbs_common', quantity: 4 },
@@ -189,7 +189,7 @@ export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
   {
     id: 'potion_stamina',
     name: 'Stamina Elixir',
-    description: 'An energizing elixir that increases endurance. +10 Stamina for 5 sessions.',
+    description: 'An energizing elixir that increases endurance. +10 Strength for 5 sessions.',
     mentorNPCId: 'npc_rosemary_herbalist',
     ingredients: [
       { resourceId: 'berries', quantity: 6 },
@@ -227,7 +227,7 @@ export const CONSUMABLE_RECIPES: CraftingRecipe[] = [
   {
     id: 'potion_dexterity',
     name: 'Dexterity Draught',
-    description: 'A swift-acting draught that enhances coordination. +9 Dexterity for 4 sessions.',
+    description: 'A swift-acting draught that enhances coordination. +9 Speed for 4 sessions.',
     mentorNPCId: 'npc_finn_brewer',
     ingredients: [
       { resourceId: 'medicinal_herbs', quantity: 4 },
@@ -326,21 +326,21 @@ export function getSpecialRecipes(): CraftingRecipe[] {
  */
 export const CONSUMABLE_EFFECTS: Record<string, { stat: string; amount: number; duration: number }> = {
   // Food
-  'consumable_carrot_soup': { stat: 'stamina', amount: 5, duration: 3 },
+  'consumable_carrot_soup': { stat: 'strength', amount: 5, duration: 3 },
   'consumable_hearty_stew': { stat: 'strength', amount: 8, duration: 4 },
-  'consumable_berry_tart': { stat: 'perception', amount: 6, duration: 4 },
+  'consumable_berry_tart': { stat: 'intelligence', amount: 6, duration: 4 },
   'consumable_truffle_risotto': { stat: 'luck', amount: 10, duration: 5 },
   
   // Seafood
-  'consumable_grilled_fish': { stat: 'dexterity', amount: 5, duration: 3 },
-  'consumable_seafood_platter': { stat: 'dexterity', amount: 8, duration: 4 }, // Multi-stat: +5 perception too
+  'consumable_grilled_fish': { stat: 'speed', amount: 5, duration: 3 },
+  'consumable_seafood_platter': { stat: 'speed', amount: 8, duration: 4 }, // Multi-stat: +5 intelligence too
   
   // Potions
-  'consumable_focus_potion': { stat: 'perception', amount: 7, duration: 4 },
+  'consumable_focus_potion': { stat: 'intelligence', amount: 7, duration: 4 },
   'consumable_strength_tonic': { stat: 'strength', amount: 8, duration: 4 },
-  'consumable_stamina_elixir': { stat: 'stamina', amount: 10, duration: 5 },
+  'consumable_stamina_elixir': { stat: 'strength', amount: 10, duration: 5 },
   'consumable_lucky_charm_brew': { stat: 'luck', amount: 8, duration: 4 },
-  'consumable_dexterity_draught': { stat: 'dexterity', amount: 9, duration: 4 },
+  'consumable_dexterity_draught': { stat: 'speed', amount: 9, duration: 4 },
   
   // Special (Master's Elixir boosts ALL stats)
   'consumable_masters_elixir': { stat: 'all', amount: 5, duration: 5 },

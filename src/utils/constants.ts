@@ -116,11 +116,11 @@ export const COLORS = {
   LEGENDARY: 0xf1c232,
   
   // Stat colors
-  STAMINA: 0x93c47d,
   STRENGTH: 0xe06666,
-  PERCEPTION: 0x9fc5e8,
-  DEXTERITY: 0xffd966,
+  INTELLIGENCE: 0x9fc5e8,
+  SPEED: 0xffd966,
   LUCK: 0xd5a6bd,
+  CHARISMA: 0x93c47d,
 } as const;
 
 // ============================================================================

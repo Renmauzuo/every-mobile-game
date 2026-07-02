@@ -67,21 +67,21 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     });
 
     it('should return true when all conditions are met', () => {
-      statSystem.setStat('stamina', 50);
+      statSystem.setStat('strength', 50);
       
       const conditions: DialogueCondition[] = [
-        { type: 'stat', target: 'stamina', operator: '>=', value: 40 },
-        { type: 'stat', target: 'stamina', operator: '<=', value: 60 },
+        { type: 'stat', target: 'strength', operator: '>=', value: 40 },
+        { type: 'stat', target: 'strength', operator: '<=', value: 60 },
       ];
 
       expect(dialogueManager.checkConditions(conditions)).toBe(true);
     });
 
     it('should return false when any condition fails', () => {
-      statSystem.setStat('stamina', 30);
+      statSystem.setStat('strength', 30);
       
       const conditions: DialogueCondition[] = [
-        { type: 'stat', target: 'stamina', operator: '>=', value: 40 }, // This will fail
+        { type: 'stat', target: 'strength', operator: '>=', value: 40 }, // This will fail
         { type: 'stat', target: 'strength', operator: '>=', value: 10 },
       ];
 
@@ -264,11 +264,11 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     });
 
     it('should check stat with <= operator', () => {
-      statSystem.setStat('perception', 30);
+      statSystem.setStat('intelligence', 30);
       
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'perception',
+        target: 'intelligence',
         operator: '<=',
         value: 50,
       };
@@ -277,11 +277,11 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     });
 
     it('should check stat with == operator', () => {
-      statSystem.setStat('dexterity', 45);
+      statSystem.setStat('speed', 45);
       
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'dexterity',
+        target: 'speed',
         operator: '==',
         value: 45,
       };
@@ -321,13 +321,13 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
 
   describe('All operators', () => {
     beforeEach(() => {
-      statSystem.setStat('stamina', 50);
+      statSystem.setStat('strength', 50);
     });
 
     it('should support == operator', () => {
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'stamina',
+        target: 'strength',
         operator: '==',
         value: 50,
       };
@@ -337,7 +337,7 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     it('should support != operator', () => {
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'stamina',
+        target: 'strength',
         operator: '!=',
         value: 40,
       };
@@ -347,7 +347,7 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     it('should support >= operator', () => {
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'stamina',
+        target: 'strength',
         operator: '>=',
         value: 50,
       };
@@ -357,7 +357,7 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     it('should support <= operator', () => {
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'stamina',
+        target: 'strength',
         operator: '<=',
         value: 50,
       };
@@ -367,7 +367,7 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     it('should support > operator', () => {
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'stamina',
+        target: 'strength',
         operator: '>',
         value: 49,
       };
@@ -377,7 +377,7 @@ describe('DialogueManager - Condition Evaluation (Task 9.2)', () => {
     it('should support < operator', () => {
       const condition: DialogueCondition = {
         type: 'stat',
-        target: 'stamina',
+        target: 'strength',
         operator: '<',
         value: 51,
       };

@@ -103,7 +103,7 @@ export const QUEST_GETTING_STARTED: Quest = {
     },
     {
       type: 'stat',
-      statType: 'stamina',
+      statType: 'strength',
       statIncrease: 3, // Helps with more plays and plots
     },
   ],
@@ -162,9 +162,9 @@ export const QUEST_MEET_NEIGHBORS: Quest = {
       relationshipIncrease: 30,
     },
     {
-      // Perception helps with multiple mini-games
+      // Intelligence helps with multiple mini-games
       type: 'stat',
-      statType: 'perception',
+      statType: 'intelligence',
       statIncrease: 3,
     },
   ],

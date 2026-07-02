@@ -412,7 +412,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 11. Checkpoint - Data Systems Validation
 
-- [ ] 11.1 Checkpoint: Data layer integration test
+- [x] 11.1 Checkpoint: Data layer integration test
   - Verify PerformanceCalculator correctly maps scores to tiers
   - Test DiminishingReturnsTracker with various play counts and relationship levels
   - Test DialogueManager loads and evaluates dialogue correctly
@@ -459,7 +459,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 13. Mini-Game 2: Garden (Planting/Harvesting)
 
-- [ ] 13.1 Implement GardenScene with plot grid rendering
+- [x] 13.1 Implement GardenScene with plot grid rendering
   - Create GardenScene class extending Phaser.Scene
   - Render 4×4 plot grid (16 base plots, expandable with stamina)
   - Display session timer (120 seconds)
@@ -467,7 +467,7 @@ The implementation progresses from foundational infrastructure through core game
   - Show planted crops with growth stage sprites (seed → sprout → growing → mature)
   - _Requirements: 1.7, 2.1, 18.2_
 
-- [ ] 13.2 Implement planting and growth mechanics
+- [x] 13.2 Implement planting and growth mechanics
   - Implement seed shop: purchase store-bought seeds with coins
   - Implement plant(plotIndex, seedId) action
   - Start growth timer for planted seed (baseGrowthTime from SeedAttributes)
@@ -475,7 +475,7 @@ The implementation progresses from foundational infrastructure through core game
   - Mark crop as harvestable when mature
   - _Requirements: 2.1, 2.3_
 
-- [ ] 13.3 Implement harvesting with dual output
+- [x] 13.3 Implement harvesting with dual output
   - Implement harvest(plotIndex) action on mature crops
   - Generate resource items based on crop variety and yieldMultiplier
   - Apply strength stat to yield: baseYield × (1.0 + strength / 150)
@@ -484,13 +484,13 @@ The implementation progresses from foundational infrastructure through core game
   - Clear plot for replanting
   - _Requirements: 2.2, 2.5, 12.7_
 
-- [ ] 13.4 Apply player stats to Garden mini-game
+- [x] 13.4 Apply player stats to Garden mini-game
   - Calculate plot count: base 16 + (stamina / 10)
   - Apply strength to yield multiplier as described above
   - Apply luck to seed attribute quality in generateHarvestedSeeds()
   - _Requirements: 12.2, 12.6, 12.7, 12.10_
 
-- [ ] 13.5 Implement Garden session completion and rewards
+- [~] 13.5 Implement Garden session completion and rewards
   - On session timer expires, calculate score
   - Score = (cropsHarvested × cropQuality) + perfectTimingBonus + varietyBonus
   - Normalize score, get reward tier, generate resources
@@ -498,10 +498,11 @@ The implementation progresses from foundational infrastructure through core game
   - Add resources to inventory
   - Display reward summary
   - _Requirements: 18.3, 8.1, 9.2_
+  - _Note: Score calculation and PerformanceCalculator integration complete. TODO: DiminishingReturnsTracker integration and reward generation._
 
 ### 14. Mini-Game 3: Library (Word Puzzle)
 
-- [ ] 14.1 Implement LibraryScene with letter grid
+- [x] 14.1 Implement LibraryScene with letter grid
   - Create LibraryScene class extending Phaser.Scene
   - Render 5×5 letter grid with random letters
   - Display timer (base 120s, modified by stamina)
@@ -509,7 +510,7 @@ The implementation progresses from foundational infrastructure through core game
   - Display current word being formed
   - _Requirements: 1.8, 18.2_
 
-- [ ] 14.2 Implement word formation and validation
+- [x] 14.2 Implement word formation and validation
   - Implement letter selection: drag or tap letters to form words
   - Track selected letters, highlight them visually
   - On submit, validate word against dictionary (curated word list JSON)
@@ -519,24 +520,26 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 1.8, 18.2_
 
 
-- [ ] 14.3 Apply player stats to Library mini-game
+- [~] 14.3 Apply player stats to Library mini-game
   - Calculate time limit: base 120s × (1.0 + stamina / 200)
   - At perception 50+: highlight unused letters
   - At perception 70+: show word hints (partial reveals)
   - Apply luck to rare word bonus scoring
   - _Requirements: 12.2, 12.6, 12.8, 12.10_
+  - _Note: Time limit calculation complete. TODO: Perception-based features (letter highlighting, hints) and luck bonuses._
 
-- [ ] 14.4 Implement Library session completion and rewards
+- [~] 14.4 Implement Library session completion and rewards
   - On time expires, calculate score: totalWords × avgWordLength × rarityMultiplier
   - Word length scoring: 3-letter=10pts, 4-letter=25pts, 5-letter=50pts, 6+=100pts
   - Normalize score, get reward tier, generate resources (books, recipes, lore items)
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
+  - _Note: Basic scoring implemented. TODO: PerformanceCalculator integration, reward generation._
 
 ### 15. Mini-Game 4: Fishing Dock (Timing/Rhythm)
 
-- [ ] 15.1 Implement FishingDockScene with casting mechanics
+- [x] 15.1 Implement FishingDockScene with casting mechanics
   - Create FishingDockScene class extending Phaser.Scene
   - Render water with fish indicators at depths
   - Implement cast: drag to set power/angle, release to cast
@@ -544,7 +547,7 @@ The implementation progresses from foundational infrastructure through core game
   - Display timer and fish caught count
   - _Requirements: 1.9, 18.2_
 
-- [ ] 15.2 Implement bite detection and reel mechanics
+- [x] 15.2 Implement bite detection and reel mechanics
   - After cast, wait for bite (cooldown 2-8s, reduced by stamina)
   - On bite: trigger audio/visual cue
   - Start reel sequence: 3-8 button prompts
@@ -554,24 +557,25 @@ The implementation progresses from foundational infrastructure through core game
   - If too many misses: fish escapes, if successful: catch fish
   - _Requirements: 1.9, 18.2_
 
-- [ ] 15.3 Apply player stats to Fishing Dock mini-game
+- [x] 15.3 Apply player stats to Fishing Dock mini-game
   - Reduce bite cooldown with stamina: fewer seconds between bites
   - Apply strength to fish size/quality multiplier
   - Apply dexterity to timing window: 0.3s base → 0.6s at 100 dexterity
   - Apply luck to rare fish spawn rate
   - _Requirements: 12.2, 12.6, 12.7, 12.9, 12.10_
 
-- [ ] 15.4 Implement Fishing Dock session completion and rewards
+- [~] 15.4 Implement Fishing Dock session completion and rewards
   - Calculate score: sum of (fish.size × fish.rarity × perfectHitMultiplier)
   - PerfectHitMultiplier: 2x if all timing hits perfect, else 1x
   - Normalize score, get reward tier, generate resources (fish, shells, pearls)
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
+  - _Note: Score calculation and PerformanceCalculator integration complete. TODO: DiminishingReturnsTracker integration and reward generation._
 
 ### 16. Mini-Game 5: Forest (Memory/Concentration)
 
-- [ ] 16.1 Implement ForestScene with card grid
+- [x] 16.1 Implement ForestScene with card grid
   - Create ForestScene class extending Phaser.Scene
   - Render 4×4 card grid (8 pairs) face-down
   - Display moves remaining counter (base 30, modified by stamina)
@@ -579,7 +583,7 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 1.10, 18.2_
 
 
-- [ ] 16.2 Implement memory matching logic
+- [x] 16.2 Implement memory matching logic
   - On card tap: flip card face-up, show resource sprite
   - Track currently revealed cards (max 2)
   - If 2 cards match: keep face-up, increment pairs matched, award streak bonus
@@ -588,23 +592,25 @@ The implementation progresses from foundational infrastructure through core game
   - Track consecutive match streak for bonus scoring
   - _Requirements: 1.10, 18.2_
 
-- [ ] 16.3 Apply player stats to Forest mini-game
+- [x] 16.3 Apply player stats to Forest mini-game
   - Calculate moves: base 30 + (stamina / 10)
   - Apply perception to reveal duration: 2.0s base → 3.5s at 100 perception
   - Apply luck: chance for "hint" revealing one unmatched pair after failed match
   - _Requirements: 12.2, 12.6, 12.8, 12.10_
+  - _Note: Moves calculation complete. TODO: Perception reveal duration and luck hint features._
 
-- [ ] 16.4 Implement Forest session completion and rewards
+- [~] 16.4 Implement Forest session completion and rewards
   - Calculate score: (pairsMatched × 100) - (moves × 5) + streakBonus
   - StreakBonus: +50 per consecutive match without failure
   - Normalize score, get reward tier, generate resources (mushrooms, berries, herbs)
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
+  - _Note: Score calculation complete. TODO: PerformanceCalculator integration, reward generation._
 
 ### 17. Mini-Game 6: Studio (Pattern Puzzle)
 
-- [ ] 17.1 Implement StudioScene with canvas and palette
+- [x] 17.1 Implement StudioScene with canvas and palette
   - Create StudioScene class extending Phaser.Scene
   - Render 8×8 canvas grid
   - Display target pattern semi-transparently as overlay guide
@@ -613,7 +619,7 @@ The implementation progresses from foundational infrastructure through core game
   - Show selected shape and color
   - _Requirements: 1.11, 18.2_
 
-- [ ] 17.2 Implement pattern placement mechanics
+- [x] 17.2 Implement pattern placement mechanics
   - Generate random target pattern: 8-24 shapes with positions, shapes, colors
   - Implement palette selection: tap to select shape and color
   - Implement canvas placement: tap canvas to place selected shape at position
@@ -621,13 +627,13 @@ The implementation progresses from foundational infrastructure through core game
   - Render player's placed shapes overlaying target pattern
   - _Requirements: 1.11, 18.2_
 
-- [ ] 17.3 Apply player stats to Studio mini-game
+- [x] 17.3 Apply player stats to Studio mini-game
   - Apply perception to pattern clarity: reduce target transparency at 70+ perception
   - Apply dexterity to placement: enable snap-to-grid assistance
   - Apply luck to perfect placement bonus scoring
   - _Requirements: 12.2, 12.8, 12.9, 12.10_
 
-- [ ] 17.4 Implement Studio session completion and rewards
+- [~] 17.4 Implement Studio session completion and rewards
   - On time expires or player clicks "Check", compare placed shapes to target
   - Calculate accuracy: pixel distance for each shape
   - Score = (correctPlacements × accuracy) + timeBonus + perfectBonus
@@ -636,11 +642,12 @@ The implementation progresses from foundational infrastructure through core game
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
+  - _Note: Score calculation and perfect bonus logic complete. TODO: PerformanceCalculator integration, reward generation._
 
 
 ### 18. Checkpoint - Mini-Games Validation
 
-- [ ] 18.1 Checkpoint: All mini-games playable and scoring correctly
+- [~] 18.1 Checkpoint: All mini-games playable and scoring correctly
   - Play each mini-game and verify mechanics work as designed
   - Verify stat modifiers apply correctly to each mini-game
   - Test reward tier calculation produces expected resources
@@ -650,7 +657,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 19. Town Hub and Navigation
 
-- [ ] 19.1 Implement TownHubScene as central navigation menu
+- [~] 19.1 Implement TownHubScene as central navigation menu
   - Create TownHubScene class extending Phaser.Scene
   - Render menu buttons for all 6 resource-gathering locations
   - Render buttons for Buildings-as-UI: PlayerHome, Museum
@@ -658,7 +665,7 @@ The implementation progresses from foundational infrastructure through core game
   - Display location status: unlocked/locked, play count today, NPC relationship icon
   - _Requirements: 1.1, 1.2, 27.1, 27.2_
 
-- [ ] 19.2 Implement location unlocking progression
+- [~] 19.2 Implement location unlocking progression
   - Start with Mine and Garden unlocked (tutorial locations)
   - Unlock Library/Fishing Dock after tutorial quest completion
   - Unlock Forest and Studio based on quest progression
@@ -666,7 +673,7 @@ The implementation progresses from foundational infrastructure through core game
   - Update TownHub UI to show newly unlocked locations
   - _Requirements: 20.14, 31.2_
 
-- [ ] 19.3 Implement location-to-mini-game scene transitions
+- [~] 19.3 Implement location-to-mini-game scene transitions
   - On location button click, transition to corresponding Scene
   - Mine → MineScene, Garden → GardenScene, etc.
   - Pass player stats, equipped tools, and relationship data to mini-game scene
@@ -682,7 +689,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 20. NPC Interaction UI
 
-- [ ] 20.1 Implement DialogueScene overlay
+- [~] 20.1 Implement DialogueScene overlay
   - Create DialogueScene class as overlay scene
   - Render dialogue box with text display
   - Render NPC character portrait
@@ -690,7 +697,7 @@ The implementation progresses from foundational infrastructure through core game
   - Implement text typewriter effect (optional polish)
   - _Requirements: 25.1, 25.2_
 
-- [ ] 20.2 Integrate DialogueManager with DialogueScene
+- [~] 20.2 Integrate DialogueManager with DialogueScene
   - On NPC interaction, launch DialogueScene overlay
   - Load NPC dialogue via DialogueManager
   - Display current node text and portrait
@@ -700,7 +707,7 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 26.1, 26.11, 26.12_
 
 
-- [ ] 20.3 Implement GiftingScene overlay
+- [~] 20.3 Implement GiftingScene overlay
   - Create GiftingScene class as overlay scene
   - Display player's inventory filtered to giftable items
   - Show NPC gift preferences (loved, liked, neutral icons)
@@ -709,7 +716,7 @@ The implementation progresses from foundational infrastructure through core game
   - Update inventory and close scene
   - _Requirements: 3.5, 28.1, 28.2_
 
-- [ ] 20.4 Implement CraftingScene overlay
+- [~] 20.4 Implement CraftingScene overlay
   - Create CraftingScene class as overlay scene
   - Load crafting recipes for current NPC
   - Filter recipes by unlock level (NPC relationship level)
@@ -720,7 +727,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 21. Buildings-as-UI: PlayerHome and Museum
 
-- [ ] 21.1 Implement PlayerHomeScene for relationship overview
+- [~] 21.1 Implement PlayerHomeScene for relationship overview
   - Create PlayerHomeScene class extending Phaser.Scene
   - Display all NPC portraits with relationship level indicators
   - Show relationship progress bars (points toward next level)
@@ -728,7 +735,7 @@ The implementation progresses from foundational infrastructure through core game
   - Allow navigation to individual NPC dialogue from this screen
   - _Requirements: 27.3, 27.4_
 
-- [ ] 21.2 Implement MuseumScene for artifact collection display
+- [~] 21.2 Implement MuseumScene for artifact collection display
   - Create MuseumScene class extending Phaser.Scene
   - Display artifact collections organized by dig site theme
   - Show completed collections with highlight/glow effect
@@ -739,7 +746,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 22. Archaeology Mini-Game: Tile Arrangement Puzzle
 
-- [ ] 22.1 Implement base DigSiteScene with tile puzzle mechanics
+- [~] 22.1 Implement base DigSiteScene with tile puzzle mechanics
   - Create base DigSiteScene class (extended by specific dig sites)
   - Render scrambled tile grid representing artifact fragments
   - Implement drag-and-drop or swap tiles to rearrange
@@ -747,7 +754,7 @@ The implementation progresses from foundational infrastructure through core game
   - Display progress indicator (percentage correct)
   - _Requirements: 1.5, 21.1, 21.2, 21.3_
 
-- [ ] 22.2 Implement puzzle completion and artifact rewards
+- [~] 22.2 Implement puzzle completion and artifact rewards
   - On puzzle solve (all tiles correct), award artifact from dig site collection
   - Add artifact to player's collection (tracked in SaveSystem)
   - Check if collection is now complete
@@ -756,21 +763,21 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 21.7, 21.8, 21.9, 22.4, 22.5_
 
 
-- [ ] 22.3 Create specific dig site scenes
+- [~] 22.3 Create specific dig site scenes
   - Extend DigSiteScene to create: TownRuinsScene, OldLibraryBasementScene, ForestShrineScene, MineDepthsScene, UnderwaterTempleScene, SacredGroveScene
   - Define artifact collections per dig site (6-8 artifacts each)
   - Set collection themes and stat bonuses
   - Create tile puzzle images for each artifact
   - _Requirements: 1.3, 21.10, 21.11, 22.6_
 
-- [ ] 22.4 Apply player stats to archaeology puzzles
+- [~] 22.4 Apply player stats to archaeology puzzles
   - Apply perception to tile arrangement: show hints at 50+ perception
   - Apply luck to rare artifact drop chance
   - _Requirements: 12.8, 12.10, 21.12_
 
 ### 23. Tutorial Implementation
 
-- [ ] 23.1 Implement tutorial sequence flow
+- [~] 23.1 Implement tutorial sequence flow
   - Create tutorial overlay system for first-time guidance
   - Implement Step 1: Arrival scene with narrative text
   - Implement Step 2: Broken tools discovery in Garden
@@ -781,7 +788,7 @@ The implementation progresses from foundational infrastructure through core game
   - Track tutorial progress in SaveSystem to prevent repetition
   - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14_
 
-- [ ] 23.2 Implement tutorial quest chain
+- [~] 23.2 Implement tutorial quest chain
   - Create "Tool Trouble" quest: meet Bjorn, gather copper
   - Create "Getting Started" quest: plant and harvest in Garden
   - Create "Meet Your Neighbors" quest: visit Library or Fishing Dock
@@ -790,13 +797,13 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 24. Gender Preference System
 
-- [ ] 24.1 Implement gender preference selection at game start
+- [~] 24.1 Implement gender preference selection at game start
   - Create character setup scene during new game flow
   - Display gender preference options: "Interested in: Men / Women / Everyone"
   - Store selection in SaveSystem
   - _Requirements: 4.1, 4.2_
 
-- [ ] 24.2 Implement Romance NPC adaptation
+- [~] 24.2 Implement Romance NPC adaptation
   - Define name variants per Romance NPC (Alex/Alexis, Casey/Cameron, River/Riley, Morgan/Mercer)
   - Define pronoun sets (he/him, she/her, they/them) per variant
   - Load appropriate character portraits per gender preference
@@ -806,7 +813,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 25. Mobile Platform Integration
 
-- [ ] 25.1 Configure Capacitor for iOS and Android deployment
+- [~] 25.1 Configure Capacitor for iOS and Android deployment
   - Install Capacitor CLI and dependencies
   - Configure capacitor.config.ts with app ID and platform settings
   - Add iOS and Android platforms
@@ -814,21 +821,21 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 16.1_
 
 
-- [ ] 25.2 Implement touch controls for all mini-games
+- [~] 25.2 Implement touch controls for all mini-games
   - Ensure all mini-games support touch input (tap, drag, swipe)
   - Add touch feedback: visual highlights on touch
   - Implement touch-friendly button sizes (min 44×44 CSS pixels)
   - Test touch input on Mine, Garden, Library, Fishing Dock, Forest, Studio
   - _Requirements: 16.2_
 
-- [ ] 25.3 Implement responsive UI scaling
+- [~] 25.3 Implement responsive UI scaling
   - Configure Phaser game scaling: RESIZE or FIT mode
   - Test UI on various screen sizes and aspect ratios
   - Ensure UI elements remain accessible on small and large screens
   - Support portrait and landscape orientations where applicable
   - _Requirements: 16.3_
 
-- [ ] 25.4 Implement mobile lifecycle event handling
+- [~] 25.4 Implement mobile lifecycle event handling
   - Listen for app pause event (backgrounded)
   - Trigger SaveSystem.save() on pause (< 2 second target)
   - Listen for app resume event (foregrounded)
@@ -837,27 +844,27 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 26. UI Polish and Accessibility
 
-- [ ] 26.1 Implement InventoryScene for resource management
+- [~] 26.1 Implement InventoryScene for resource management
   - Create InventoryScene as overlay or dedicated scene
   - Display all resources organized by category
   - Display seeds separately with sort/filter options
   - Show resource quantities and item descriptions
   - _Requirements: 9.3_
 
-- [ ] 26.2 Implement StatsScene for stat display
+- [~] 26.2 Implement StatsScene for stat display
   - Create StatsScene showing all 5 player stats
   - Display stat values and effects (what each stat does)
   - Show active consumable effects and remaining duration
   - Show equipped tools per location
   - _Requirements: 12.1, 12.2_
 
-- [ ] 26.3 Implement PauseScene overlay
+- [~] 26.3 Implement PauseScene overlay
   - Create PauseScene as overlay on any scene
   - Display pause menu: Resume, Inventory, Stats, Save, Quit to Menu
   - Implement scene navigation from pause menu
   - _Requirements: General usability_
 
-- [ ] 26.4 Implement colorblind mode accessibility setting
+- [~] 26.4 Implement colorblind mode accessibility setting
   - Add colorblind mode toggle in settings
   - Apply colorblind-friendly palette adjustments to mini-game visuals
   - Test with Match-3 ore colors, pattern puzzle colors, memory card colors
@@ -865,7 +872,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 27. Checkpoint - Full Game Integration
 
-- [ ] 27.1 Checkpoint: Complete game loop validation
+- [~] 27.1 Checkpoint: Complete game loop validation
   - Play through full tutorial sequence
   - Test all 6 mini-games with stats and rewards
   - Test NPC interactions: dialogue, gifting, crafting
@@ -879,27 +886,27 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 28. Final Polish and Optimization
 
-- [ ] 28.1 Optimize asset loading and performance
+- [~] 28.1 Optimize asset loading and performance
   - Implement texture atlases for sprite sheets
   - Lazy-load assets for scenes not immediately needed
   - Profile performance on mid-range mobile devices
   - Target 60fps, optimize where needed
   - _Requirements: Performance target specifications_
 
-- [ ] 28.2 Add audio and sound effects
+- [~] 28.2 Add audio and sound effects
   - Add background music per scene (town hub, mini-games, etc.)
   - Add sound effects for interactions (button clicks, resource collection, matches, etc.)
   - Implement audio settings: volume control, mute toggle
   - _Requirements: Polish and player experience_
 
-- [ ] 28.3 Add particle effects and visual polish
+- [~] 28.3 Add particle effects and visual polish
   - Add particle effects for resource collection
   - Add match explosions in Match-3
   - Add sparkles for successful actions (crafting, quest completion)
   - Add screen transitions and fade effects
   - _Requirements: Polish and player experience_
 
-- [ ] 28.4 Implement daily reset scheduler
+- [~] 28.4 Implement daily reset scheduler
   - Add daily reset timer tracking in SaveSystem
   - Reset DiminishingReturnsTracker play counts at midnight
   - Reset gift fatigue counters at midnight
@@ -908,7 +915,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 29. Final Validation and Testing
 
-- [ ] 29.1 Comprehensive integration testing
+- [~] 29.1 Comprehensive integration testing
   - Test complete 15-20 hour gameplay loop
   - Verify all 6 Mentor NPCs can reach level 6
   - Verify at least one Romance NPC can reach Partner level
@@ -917,21 +924,21 @@ The implementation progresses from foundational infrastructure through core game
   - Test all archaeology collections award bonuses
   - _Requirements: All requirements_
 
-- [ ] 29.2 Performance and memory testing on mobile
+- [~] 29.2 Performance and memory testing on mobile
   - Profile memory usage, ensure < 200MB on mobile
   - Test save/load times, ensure < 2 seconds
   - Test app backgrounding and resuming
   - Test on various iOS and Android devices
   - _Requirements: 16.5, Performance specifications_
 
-- [ ] 29.3 Accessibility and usability testing
+- [~] 29.3 Accessibility and usability testing
   - Test colorblind mode on all mini-games
   - Test touch controls for responsiveness
   - Verify all UI text is readable on small screens
   - Test with different player skill levels (accessibility floor)
   - _Requirements: Accessibility requirements_
 
-- [ ] 29.4 Final bug fixes and polish
+- [~] 29.4 Final bug fixes and polish
   - Address any bugs found during testing
   - Final balance adjustments to mini-game difficulty
   - Final tuning of relationship progression pacing

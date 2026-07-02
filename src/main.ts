@@ -3,6 +3,11 @@ import BootScene from './scenes/BootScene';
 import MainMenuScene from './scenes/MainMenuScene';
 import TownHubScene from './scenes/TownHubScene';
 import MineScene from './scenes/MineScene';
+import GardenScene from './scenes/GardenScene';
+import LibraryScene from './scenes/LibraryScene';
+import FishingDockScene from './scenes/FishingDockScene';
+import ForestScene from './scenes/ForestScene';
+import StudioScene from './scenes/StudioScene';
 
 /**
  * Main entry point for Cozy Town Life Sim
@@ -45,7 +50,7 @@ const config: Phaser.Types.Core.GameConfig = {
   },
 
   // Scene list - will be populated as scenes are implemented
-  scene: [BootScene, MainMenuScene, TownHubScene, MineScene],
+  scene: [BootScene, MainMenuScene, TownHubScene, MineScene, GardenScene, LibraryScene, FishingDockScene, ForestScene, StudioScene],
 
   // Performance settings
   render: {

@@ -12,8 +12,9 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
     },
   },
-  // Base public path
-  base: './',
+  // Base path: '/' for custom domain, '/repo-name/' for github pages
+  // Set VITE_BASE_PATH env var in CI if needed
+  base: process.env.VITE_BASE_PATH || './',
 
   // Path resolution for imports
   resolve: {

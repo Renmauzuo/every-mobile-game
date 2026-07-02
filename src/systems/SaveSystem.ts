@@ -173,11 +173,11 @@ export class SaveSystem {
 
     const stats = data.stats;
     if (
-      typeof stats.stamina !== 'number' ||
       typeof stats.strength !== 'number' ||
-      typeof stats.perception !== 'number' ||
-      typeof stats.dexterity !== 'number' ||
-      typeof stats.luck !== 'number'
+      typeof stats.intelligence !== 'number' ||
+      typeof stats.speed !== 'number' ||
+      typeof stats.luck !== 'number' ||
+      typeof stats.charisma !== 'number'
     ) {
       return false;
     }

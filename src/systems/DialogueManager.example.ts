@@ -115,13 +115,13 @@ export function exampleBjornDialogue() {
   console.log('Scenario 6: Master craftsman dialogue');
   relationshipLevels.set('bjorn', 6);
   statSystem.setStat('strength', 70);
-  statSystem.setStat('perception', 50);
+  statSystem.setStat('intelligence', 50);
   questFlags.set('master_quest_complete', true);
 
   const masterConditions: DialogueCondition[] = [
     { type: 'relationship', target: 'bjorn', operator: '==', value: 6 },
     { type: 'stat', target: 'strength', operator: '>=', value: 60 },
-    { type: 'stat', target: 'perception', operator: '>=', value: 40 },
+    { type: 'stat', target: 'intelligence', operator: '>=', value: 40 },
     { type: 'quest_flag', target: 'master_quest_complete', operator: '==', value: true },
   ];
 

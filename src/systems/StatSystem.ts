@@ -2,7 +2,7 @@
  * StatSystem - Manages player stats and temporary consumable effects
  * 
  * Requirements covered:
- * - 12.1: Maintain Player_Stats (stamina, strength, perception, dexterity, luck)
+ * - 12.1: Maintain Player_Stats (strength, intelligence, speed, luck, charisma)
  * - 12.2: Player_Stats affect Mini_Game performance
  * - 12.3: Player completes Quest -> improve relevant Player_Stats
  * - 12.4: Player uses crafted Tool or Food -> improve relevant Player_Stats

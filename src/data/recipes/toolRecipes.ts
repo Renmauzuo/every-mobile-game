@@ -52,7 +52,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_copper_hoe',
     name: 'Copper Hoe',
-    description: 'A basic copper hoe for tilling garden plots. +5 Stamina (2 additional plot slots).',
+    description: 'A basic copper hoe for tilling garden plots. +5 Strength (2 additional plot slots).',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_copper', quantity: 2 }
@@ -69,7 +69,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_copper_fishing_rod',
     name: 'Copper Fishing Rod',
-    description: 'A simple copper fishing rod for catching fish. +5 Dexterity (wider timing window).',
+    description: 'A simple copper fishing rod for catching fish. +5 Speed (wider timing window).',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_copper', quantity: 2 }
@@ -86,7 +86,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_copper_reading_glass',
     name: 'Copper Reading Glass',
-    description: 'A basic magnifying glass for library puzzles. +5 Perception (longer word hint duration).',
+    description: 'A basic magnifying glass for library puzzles. +5 Intelligence (longer word hint duration).',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_copper', quantity: 2 }
@@ -103,7 +103,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_copper_foraging_basket',
     name: 'Copper Foraging Basket',
-    description: 'A sturdy basket for gathering forest resources. +5 Stamina (2 additional moves in memory game).',
+    description: 'A sturdy basket for gathering forest resources. +5 Strength (2 additional moves in memory game).',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_copper', quantity: 2 }
@@ -120,7 +120,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_copper_brush_set',
     name: 'Copper Brush Set',
-    description: 'A basic set of art brushes for studio work. +5 Perception (clearer pattern overlay).',
+    description: 'A basic set of art brushes for studio work. +5 Intelligence (clearer pattern overlay).',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_copper', quantity: 2 }
@@ -161,7 +161,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_iron_hoe',
     name: 'Iron Hoe',
-    description: 'A durable iron hoe for efficient gardening. +10 Stamina (4 additional plot slots).',
+    description: 'A durable iron hoe for efficient gardening. +10 Strength (4 additional plot slots).',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_iron', quantity: 5 },
@@ -179,7 +179,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_iron_fishing_rod',
     name: 'Iron Fishing Rod',
-    description: 'A quality iron fishing rod with better mechanics. +10 Dexterity + faster bite rate.',
+    description: 'A quality iron fishing rod with better mechanics. +10 Speed + faster bite rate.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_iron', quantity: 5 },
@@ -197,7 +197,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_iron_reading_glass',
     name: 'Iron Reading Glass',
-    description: 'An improved magnifying glass with clearer optics. +10 Perception + rare book drop boost.',
+    description: 'An improved magnifying glass with clearer optics. +10 Intelligence + rare book drop boost.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_iron', quantity: 5 },
@@ -215,7 +215,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_iron_foraging_basket',
     name: 'Iron Foraging Basket',
-    description: 'A reinforced basket for carrying more foraged goods. +10 Stamina + rare mushroom chance boost.',
+    description: 'A reinforced basket for carrying more foraged goods. +10 Strength + rare mushroom chance boost.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_iron', quantity: 5 },
@@ -233,7 +233,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_iron_brush_set',
     name: 'Iron Brush Set',
-    description: 'Professional-grade brushes with fine iron ferrules. +10 Perception + precision snap-to-grid.',
+    description: 'Professional-grade brushes with fine iron ferrules. +10 Intelligence + precision snap-to-grid.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_iron', quantity: 5 },
@@ -276,7 +276,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_silver_hoe',
     name: 'Silver Hoe',
-    description: 'An elegant silver hoe that promotes abundant harvests. +15 Stamina (6 additional plots) + seeds always yield 2-3.',
+    description: 'An elegant silver hoe that promotes abundant harvests. +15 Strength (6 additional plots) + seeds always yield 2-3.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_silver', quantity: 8 },
@@ -295,7 +295,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_silver_fishing_rod',
     name: 'Silver Fishing Rod',
-    description: 'A masterfully crafted silver fishing rod. +15 Dexterity + perfect catch bonus: 3x fish size.',
+    description: 'A masterfully crafted silver fishing rod. +15 Speed + perfect catch bonus: 3x fish size.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_silver', quantity: 8 },
@@ -314,7 +314,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_silver_reading_glass',
     name: 'Silver Reading Glass',
-    description: 'A sophisticated silver-framed magnifying glass. +15 Perception + reveals all 4+ letter words.',
+    description: 'A sophisticated silver-framed magnifying glass. +15 Intelligence + reveals all 4+ letter words.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_silver', quantity: 8 },
@@ -333,7 +333,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_silver_foraging_basket',
     name: 'Silver Foraging Basket',
-    description: 'A prestigious silver-adorned foraging basket. +15 Stamina + truffle chance significantly increased.',
+    description: 'A prestigious silver-adorned foraging basket. +15 Strength + truffle chance significantly increased.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_silver', quantity: 8 },
@@ -352,7 +352,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_silver_brush_set',
     name: 'Silver Brush Set',
-    description: 'Exquisite silver brushes favored by master artists. +15 Perception + "undo last placement" feature unlocked.',
+    description: 'Exquisite silver brushes favored by master artists. +15 Intelligence + "undo last placement" feature unlocked.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_silver', quantity: 8 },
@@ -397,7 +397,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_gold_hoe',
     name: 'Gold Hoe',
-    description: 'A radiant gold hoe blessed with agricultural magic. +20 Stamina (8 additional plots) + crop growth time -20%.',
+    description: 'A radiant gold hoe blessed with agricultural magic. +20 Strength (8 additional plots) + crop growth time -20%.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_gold', quantity: 10 },
@@ -417,7 +417,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_gold_fishing_rod',
     name: 'Gold Fishing Rod',
-    description: 'A mythical gold fishing rod said to attract legendary fish. +20 Dexterity + legendary fish unlocked.',
+    description: 'A mythical gold fishing rod said to attract legendary fish. +20 Speed + legendary fish unlocked.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_gold', quantity: 10 },
@@ -437,7 +437,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_gold_reading_glass',
     name: 'Gold Reading Glass',
-    description: 'A magnificent gold reading glass that illuminates hidden words. +20 Perception + bonus points for all 5+ letter words doubled.',
+    description: 'A magnificent gold reading glass that illuminates hidden words. +20 Intelligence + bonus points for all 5+ letter words doubled.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_gold', quantity: 10 },
@@ -457,7 +457,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_gold_foraging_basket',
     name: 'Gold Foraging Basket',
-    description: 'A divine gold basket that guarantees bountiful foraging. +20 Stamina + guaranteed rare resource every session.',
+    description: 'A divine gold basket that guarantees bountiful foraging. +20 Strength + guaranteed rare resource every session.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_gold', quantity: 10 },
@@ -477,7 +477,7 @@ export const TOOL_RECIPES: CraftingRecipe[] = [
   {
     id: 'tool_gold_brush_set',
     name: 'Gold Brush Set',
-    description: 'A transcendent gold brush set used by legendary artists. +20 Perception + pattern complexity hints + time limit +30s.',
+    description: 'A transcendent gold brush set used by legendary artists. +20 Intelligence + pattern complexity hints + time limit +30s.',
     mentorNPCId: 'npc_bjorn_blacksmith',
     ingredients: [
       { resourceId: 'ore_gold', quantity: 10 },

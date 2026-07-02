@@ -44,11 +44,11 @@ function createTestSaveData(overrides?: Partial<SaveData>): SaveData {
     genderPreference: 'everyone',
     playTime: 0,
     stats: {
-      stamina: 10,
       strength: 10,
-      perception: 10,
-      dexterity: 10,
+      intelligence: 10,
+      speed: 10,
       luck: 10,
+      charisma: 10,
     },
     inventory: {
       items: [],
@@ -151,7 +151,7 @@ describe('SaveSystem', () => {
       
       expect(loaded).not.toBeNull();
       expect(loaded!.playerName).toBe('LoadTest');
-      expect(loaded!.stats.stamina).toBe(20);
+      expect(loaded!.stats.strength).toBe(10);
     });
 
     it('should return null when no save exists', async () => {
@@ -311,11 +311,11 @@ describe('SaveSystem', () => {
     it('should initialize with default stats', () => {
       const newSave = saveSystem.createNewSave('Bob', 'men');
       
-      expect(newSave.stats.stamina).toBe(20);
-      expect(newSave.stats.strength).toBe(20);
-      expect(newSave.stats.perception).toBe(20);
-      expect(newSave.stats.dexterity).toBe(20);
-      expect(newSave.stats.luck).toBe(20);
+      expect(newSave.stats.strength).toBe(10);
+      expect(newSave.stats.intelligence).toBe(10);
+      expect(newSave.stats.speed).toBe(10);
+      expect(newSave.stats.luck).toBe(10);
+      expect(newSave.stats.charisma).toBe(10);
     });
 
     it('should initialize with empty collections', () => {
@@ -527,11 +527,11 @@ describe('SaveSystem', () => {
         playerName: 'RoundTrip',
         playTime: 12345,
         stats: {
-          stamina: 50,
-          strength: 60,
-          perception: 70,
-          dexterity: 80,
-          luck: 90,
+          strength: 50,
+          intelligence: 60,
+          speed: 70,
+          luck: 80,
+          charisma: 90,
         },
         tutorialCompleted: true,
       });
@@ -633,11 +633,11 @@ describe('SaveSystem', () => {
               genderPreference: fc.constantFrom('men', 'women', 'everyone'),
               playTime: fc.integer({ min: 0, max: 100000 }),
               stats: fc.record({
-                stamina: fc.integer({ min: 0, max: 100 }),
                 strength: fc.integer({ min: 0, max: 100 }),
-                perception: fc.integer({ min: 0, max: 100 }),
-                dexterity: fc.integer({ min: 0, max: 100 }),
+                intelligence: fc.integer({ min: 0, max: 100 }),
+                speed: fc.integer({ min: 0, max: 100 }),
                 luck: fc.integer({ min: 0, max: 100 }),
+                charisma: fc.integer({ min: 0, max: 100 }),
               }),
               inventory: fc.record({
                 items: fc.array(
@@ -778,11 +778,11 @@ describe('SaveSystem', () => {
               genderPreference: fc.constantFrom('men', 'women', 'everyone'),
               playTime: fc.integer({ min: 0, max: 100000 }),
               stats: fc.record({
-                stamina: fc.integer({ min: 0, max: 100 }),
                 strength: fc.integer({ min: 0, max: 100 }),
-                perception: fc.integer({ min: 0, max: 100 }),
-                dexterity: fc.integer({ min: 0, max: 100 }),
+                intelligence: fc.integer({ min: 0, max: 100 }),
+                speed: fc.integer({ min: 0, max: 100 }),
                 luck: fc.integer({ min: 0, max: 100 }),
+                charisma: fc.integer({ min: 0, max: 100 }),
               }),
               inventory: fc.record({
                 items: fc.array(
