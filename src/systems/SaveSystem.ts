@@ -303,6 +303,8 @@ export class SaveSystem {
       romanceMilestones: [],
       partnerId: null,
       dailyGiftCounts: [],
+      // Location unlock tracking (mine always starts unlocked)
+      unlockedLocations: ['mine'],
       // Diminishing returns data
       diminishingReturns: {
         playCountsByLocation: [],

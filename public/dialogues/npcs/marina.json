@@ -1,0 +1,237 @@
+{
+  "npcId": "marina",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "marina", "value": 1 }
+      ],
+      "text": "Ahoy there! Haven't seen you around the dock before. I'm Marina — I run this pier. Looking to catch something?",
+      "characterPortrait": "marina_happy",
+      "choices": [
+        {
+          "text": "I'd love to try fishing!",
+          "nextNodeId": "fishing_intro",
+          "effects": [
+            { "type": "set_flag", "target": "marina_met", "value": true }
+          ]
+        },
+        {
+          "text": "Just admiring the view.",
+          "nextNodeId": "dock_view",
+          "effects": [
+            { "type": "set_flag", "target": "marina_met", "value": true }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "marina", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "marina", "value": 3 }
+      ],
+      "text": "Hey, you're back! The fish are biting today — I can feel it. Ready to cast a line?",
+      "characterPortrait": "marina_happy",
+      "choices": [
+        {
+          "text": "Let's go fishing!",
+          "nextNodeId": "fishing_start"
+        },
+        {
+          "text": "Can you cook up something?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Got any tasks for me?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just hanging out.",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "marina", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "marina", "value": 5 }
+      ],
+      "text": "{{playerName}}! Perfect timing — I spotted a school of silver tuna heading this way. Want first crack at 'em?",
+      "characterPortrait": "marina_happy",
+      "choices": [
+        {
+          "text": "Absolutely!",
+          "nextNodeId": "fishing_start",
+          "effects": [
+            { "type": "modify_relationship", "target": "marina", "value": 2 }
+          ]
+        },
+        {
+          "text": "Can you prepare some seafood?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Need help with anything?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "marina", "value": 5 }
+      ],
+      "text": "My star fisher! You know, I've never seen anyone take to the sea like you have. It's like you were born for it. What's on the agenda today?",
+      "characterPortrait": "marina_happy",
+      "choices": [
+        {
+          "text": "You're the best teacher!",
+          "nextNodeId": "heartfelt_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "marina", "value": 3 }
+          ]
+        },
+        {
+          "text": "Let's cook something amazing!",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any special requests?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Let's fish!",
+          "nextNodeId": "fishing_start"
+        }
+      ]
+    },
+    "fishing_intro": {
+      "id": "fishing_intro",
+      "text": "That's the spirit! Fishing here is all about timing — cast your line, wait for the bite, then reel in with perfect rhythm. I'll lend you a basic rod to start.",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "give_item", "target": "basic_fishing_rod", "value": 1 },
+        { "type": "set_flag", "target": "fishing_dock_unlocked", "value": true }
+      ]
+    },
+    "dock_view": {
+      "id": "dock_view",
+      "text": "Beautiful, isn't it? The sea's been my home for twenty years. If you ever want to try your hand at fishing, just say the word!",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "marina", "value": 2 }
+      ]
+    },
+    "fishing_start": {
+      "id": "fishing_start",
+      "text": "Head on out to the dock! Remember — wait for the splash, then match the rhythm. Good luck out there!",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null
+    },
+    "menu_crafting": {
+      "id": "menu_crafting",
+      "text": "I make the best seafood dishes in town! Grilled fish, seafood platters, stamina stews — bring me fresh catches and I'll work my magic.",
+      "characterPortrait": "marina_happy",
+      "choices": [
+        {
+          "text": "Show me what you can make.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_marina", "value": true }
+          ]
+        },
+        {
+          "text": "What fish do you need?",
+          "nextNodeId": "crafting_ingredients"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "crafting_list": {
+      "id": "crafting_list",
+      "text": "Here's my recipe book! Fresh fish makes the best dishes. The rarer the catch, the better the meal's effects.",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_marina_crafting", "value": true }
+      ]
+    },
+    "crafting_ingredients": {
+      "id": "crafting_ingredients",
+      "text": "Grilled fish just needs common catches. The seafood platter needs variety — different types of fish and some shells. Stamina stews? Those need the rare stuff from deep water.",
+      "characterPortrait": "marina_neutral",
+      "choices": [
+        {
+          "text": "Show me the crafting menu.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_marina", "value": true }
+          ]
+        },
+        {
+          "text": "I'll go catch some fish!",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "marina_has_quest", "value": true }
+      ],
+      "text": "Actually, yeah! There's something I could use help with. You game?",
+      "characterPortrait": "marina_happy",
+      "choices": [
+        {
+          "text": "What do you need?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not right now.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Check your quest log — I've added the details. You're a lifesaver!",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "marina_current_quest", "value": true }
+      ]
+    },
+    "heartfelt_chat": {
+      "id": "heartfelt_chat",
+      "text": "Honestly? Having you around has made these docks feel alive again. Used to be just me and the seagulls. Now it's an adventure every day!",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "marina", "value": 2 }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "You know what I love about the sea? It's always different. Same dock, same pier, but every day brings new fish, new weather, new surprises.",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "marina", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Catch you later! Ha — get it? Fishing humor. Anyway, good luck out there!",
+      "characterPortrait": "marina_happy",
+      "nextNodeId": null
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "npcId": "iris",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "iris", "value": 1 }
+      ],
+      "text": "Welcome to the Museum! I'm Professor Iris Hartwell — curator, historian, and occasional adventurer. Are you interested in the town's archaeological heritage?",
+      "characterPortrait": "iris_neutral",
+      "choices": [
+        {
+          "text": "Yes! Tell me about the collections.",
+          "nextNodeId": "museum_intro",
+          "effects": [
+            { "type": "set_flag", "target": "iris_met", "value": true }
+          ]
+        },
+        {
+          "text": "What's in this museum?",
+          "nextNodeId": "museum_overview",
+          "effects": [
+            { "type": "set_flag", "target": "iris_met", "value": true }
+          ]
+        },
+        {
+          "text": "Just looking around.",
+          "nextNodeId": "browse_response"
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "iris", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "iris", "value": 3 }
+      ],
+      "text": "Ah, back again! Wonderful. Have you discovered anything new at the dig sites? I'm always eager to see what emerges from the earth.",
+      "characterPortrait": "iris_neutral",
+      "choices": [
+        {
+          "text": "Tell me about the collections.",
+          "nextNodeId": "collection_status"
+        },
+        {
+          "text": "Where should I dig next?",
+          "nextNodeId": "dig_recommendation"
+        },
+        {
+          "text": "Any research I can help with?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just visiting the exhibits.",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "iris", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "iris", "value": 5 }
+      ],
+      "text": "{{playerName}}! Excellent timing. I've been cross-referencing your recent finds with historical records. The implications are fascinating!",
+      "characterPortrait": "iris_happy",
+      "choices": [
+        {
+          "text": "What have you discovered?",
+          "nextNodeId": "research_findings",
+          "effects": [
+            { "type": "modify_relationship", "target": "iris", "value": 2 }
+          ]
+        },
+        {
+          "text": "How are the collections coming along?",
+          "nextNodeId": "collection_status"
+        },
+        {
+          "text": "Need help with anything?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "iris", "value": 5 }
+      ],
+      "text": "My star archaeologist! Without you, half these display cases would still be empty. You've brought this museum — and this town's history — back to life.",
+      "characterPortrait": "iris_happy",
+      "choices": [
+        {
+          "text": "It's been an amazing journey.",
+          "nextNodeId": "heartfelt_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "iris", "value": 3 }
+          ]
+        },
+        {
+          "text": "What collections still need completing?",
+          "nextNodeId": "collection_status"
+        },
+        {
+          "text": "Any special projects?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "museum_intro": {
+      "id": "museum_intro",
+      "text": "This museum houses artifacts from six dig sites around town. Each site has a themed collection — complete a collection and you'll earn permanent stat bonuses! The Town Ruins collection is a great place to start.",
+      "characterPortrait": "iris_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "museum_visited", "value": true }
+      ]
+    },
+    "museum_overview": {
+      "id": "museum_overview",
+      "text": "Artifacts from our town's rich history! Six themed collections from dig sites across the area. Each piece tells a story, and completing a collection reveals the bigger picture — along with some practical rewards.",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "museum_visited", "value": true }
+      ]
+    },
+    "browse_response": {
+      "id": "browse_response",
+      "text": "Please, take your time! Every artifact has a placard with its history. And if you find anything at the dig sites, bring it here — I'll add it to the appropriate collection.",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "iris_met", "value": true }
+      ]
+    },
+    "collection_status": {
+      "id": "collection_status",
+      "text": "Let me check our records... Each collection provides a permanent stat bonus when completed. Would you like to view the displays?",
+      "characterPortrait": "iris_neutral",
+      "choices": [
+        {
+          "text": "Show me the collections.",
+          "nextNodeId": "view_collections",
+          "effects": [
+            { "type": "unlock_feature", "target": "museum_display", "value": true }
+          ]
+        },
+        {
+          "text": "Which collection is closest to complete?",
+          "nextNodeId": "nearest_complete"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "view_collections": {
+      "id": "view_collections",
+      "text": "Here are all our current collection displays. Empty pedestals mark artifacts still waiting to be discovered. Happy hunting!",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_collections", "value": true }
+      ]
+    },
+    "nearest_complete": {
+      "id": "nearest_complete",
+      "text": "Let me check... I'd recommend focusing on whichever dig site you've had the most success at. The tile puzzles get easier with practice and better perception stats.",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null
+    },
+    "dig_recommendation": {
+      "id": "dig_recommendation",
+      "text": "Each dig site has its own difficulty. Town Ruins are easiest — perfect for beginners. Old Library Basement and Forest Shrine are moderate. Mine Depths, Underwater Temple, and Sacred Grove are for experienced archaeologists.",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null
+    },
+    "research_findings": {
+      "id": "research_findings",
+      "text": "Your finds suggest this town was a major cultural center long before recorded history. Multiple civilizations built here, each on top of the last. We're standing on layers of forgotten worlds!",
+      "characterPortrait": "iris_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "iris", "value": 1 }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "iris_has_quest", "value": true }
+      ],
+      "text": "Actually, yes! I need some specific artifacts for a research paper. The academic world needs to know about our discoveries here.",
+      "characterPortrait": "iris_neutral",
+      "choices": [
+        {
+          "text": "What do you need?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not right now.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Splendid! The details are in your quest log. These artifacts will help prove my theory about the town's ancient origins. I'm counting on you!",
+      "characterPortrait": "iris_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "iris_current_quest", "value": true }
+      ]
+    },
+    "heartfelt_chat": {
+      "id": "heartfelt_chat",
+      "text": "You know, I came to this town hoping to find ancient history. Instead, I found something even better — a kindred spirit who shares my passion for discovery. This museum is as much yours as it is mine.",
+      "characterPortrait": "iris_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "iris", "value": 2 }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "Did you know the stonework in the town square uses a technique not seen anywhere else in this region? Every corner of this town holds a mystery.",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "iris", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Happy exploring! Remember — even the smallest shard can rewrite history. Bring anything you find to me!",
+      "characterPortrait": "iris_neutral",
+      "nextNodeId": null
+    }
+  }
+}

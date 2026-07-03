@@ -20,4 +20,11 @@ export {
 // Future exports:
 // export * from './mentorQuests';
 // export * from './romanceQuests';
-// export * from './questArcs';
+
+export {
+  COMMUNITY_CENTER_ARC,
+  ABANDONED_MINE_ARC,
+  TOWN_FESTIVAL_ARC,
+  ANCIENT_TREE_ARC,
+  ALL_QUEST_ARCS
+} from './questArcs';

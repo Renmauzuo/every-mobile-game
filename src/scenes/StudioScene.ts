@@ -82,13 +82,24 @@ export default class StudioScene extends Phaser.Scene {
   private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
   private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
 
+  // Hub-passed diminishing returns modifier (from SceneTransitionManager)
+  private hubDiminishingModifier: number = 100;
+  // Save data for return-to-hub flow
+  private returnSaveData: any = undefined;
+
   constructor() {
     super({ key: 'StudioScene' });
   }
 
-  init(data: { playerStats?: PlayerStats }): void {
+  init(data: { playerStats?: PlayerStats; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string; saveData?: any }): void {
     if (data.playerStats) {
       this.playerStats = { ...data.playerStats };
+    }
+    
+    // Store hub-passed data
+    this.returnSaveData = data.saveData;
+    if (data.diminishingReturnsModifier !== undefined) {
+      this.hubDiminishingModifier = data.diminishingReturnsModifier;
     }
     
     this.timeRemaining = this.TIME_LIMIT;
@@ -98,6 +109,7 @@ export default class StudioScene extends Phaser.Scene {
     this.selectedColor = COLOR_PALETTE[0].hex;
     
     if (__DEV__) console.log('StudioScene initialized with stats:', this.playerStats);
+    if (__DEV__) console.log('Diminishing returns modifier:', this.hubDiminishingModifier);
   }
 
   create(): void {
@@ -606,7 +618,7 @@ export default class StudioScene extends Phaser.Scene {
 
     quitButton.on('pointerdown', () => {
       this.timerEvent.remove();
-      this.scene.start('TownHubScene');
+      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
 
     // Check button
@@ -840,7 +852,7 @@ export default class StudioScene extends Phaser.Scene {
     continueBtn.on('pointerover', () => continueBtn.setScale(1.05));
     continueBtn.on('pointerout', () => continueBtn.setScale(1.0));
     continueBtn.on('pointerdown', () => {
-      this.scene.start('TownHubScene');
+      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
   }
 }

@@ -314,6 +314,46 @@ export interface Quest {
 }
 
 // ============================================================================
+// Quest Arc System (Requirements 14.1-14.6)
+// ============================================================================
+
+export type QuestArcId = 'community_center' | 'abandoned_mine' | 'town_festival' | 'ancient_tree';
+
+export type QuestArcStatus = 'locked' | 'available' | 'in_progress' | 'completed';
+
+/**
+ * A single step within a Quest Arc
+ * Each step has its own requirements and optional intermediate rewards
+ */
+export interface QuestArcStep {
+  id: string;
+  title: string;
+  description: string;
+  requirements: QuestRequirement[];
+  rewards: QuestReward[];  // Intermediate rewards for completing this step
+  completed: boolean;
+}
+
+/**
+ * A long-term quest arc spanning multiple objectives
+ * Requirements 14.1-14.6: Optional multi-objective quest sequences
+ */
+export interface QuestArc {
+  id: QuestArcId;
+  title: string;
+  description: string;
+  steps: QuestArcStep[];
+  completionRewards: QuestReward[];  // Significant rewards on full arc completion
+  status: QuestArcStatus;
+  currentStepIndex: number;
+  unlocksAt: {
+    relationshipLevel?: number;
+    npcId?: string;
+    questCompleted?: string;  // Prerequisite quest ID
+  };
+}
+
+// ============================================================================
 // Crafting System
 // ============================================================================
 
@@ -428,6 +468,8 @@ export interface SaveData {
   romanceMilestones: [string, any[]][]; // Serialized Map<npcId, milestones>
   partnerId: string | null; // Current Partner NPC ID if chosen
   dailyGiftCounts: [string, [string, number][]][]; // Serialized Map<npcId, Map<itemId, count>>
+  // Location unlock tracking (Requirements 19.2, 20.14)
+  unlockedLocations: string[]; // Array of unlocked location IDs (e.g., 'mine', 'garden', 'library')
   // Diminishing returns tracking data (Requirements 8.1-8.6)
   diminishingReturns: {
     playCountsByLocation: [string, number][]; // Serialized Map<locationId, playCount>

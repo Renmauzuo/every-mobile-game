@@ -100,6 +100,11 @@ export default class MineScene extends Phaser.Scene {
   private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
   private isProcessing: boolean = false;
   
+  // Hub-passed diminishing returns modifier (from SceneTransitionManager)
+  private hubDiminishingModifier: number = 100;
+  // Save data for return-to-hub flow
+  private returnSaveData: any = undefined;
+  
   // Ore spawn chance (affected by luck)
   private readonly BASE_ORE_CHANCE = 0.25; // 25% base chance (higher for easier first playthroughs)
 
@@ -107,12 +112,20 @@ export default class MineScene extends Phaser.Scene {
     super({ key: 'MineScene' });
   }
 
-  init(data: { playerStats?: PlayerStats; mineTier?: MineTier }): void {
+  init(data: { playerStats?: PlayerStats; mineTier?: MineTier; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string; saveData?: any }): void {
     if (data.playerStats) {
       this.playerStats = { ...data.playerStats };
     }
     
     this.mineTier = data.mineTier || 1;
+    
+    // Store diminishing returns modifier passed from TownHubScene
+    if (data.diminishingReturnsModifier !== undefined) {
+      this.hubDiminishingModifier = data.diminishingReturnsModifier;
+    }
+
+    // Store save data for return-to-hub flow
+    this.returnSaveData = data.saveData;
     
     // Calculate moves based on strength (Task 12.3)
     // Base 8 moves + strength bonus (starts at 10 strength = 1 extra, scales up)
@@ -124,6 +137,7 @@ export default class MineScene extends Phaser.Scene {
     if (__DEV__) {
       console.log('MineScene initialized with stats:', this.playerStats);
       console.log('Moves available:', this.movesRemaining);
+      console.log('Diminishing returns modifier:', this.hubDiminishingModifier);
     }
   }
 
@@ -1085,7 +1099,7 @@ export default class MineScene extends Phaser.Scene {
     });
     
     continueButton.on('pointerup', () => {
-      this.scene.start('TownHubScene');
+      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
   }
 

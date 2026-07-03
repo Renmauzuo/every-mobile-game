@@ -1,0 +1,255 @@
+{
+  "npcId": "finn",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "finn", "value": 1 }
+      ],
+      "text": "...Oh. Didn't hear you approach. I'm Finn — the ranger. You shouldn't be in the forest alone without knowing what's out here.",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "Can you teach me about the forest?",
+          "nextNodeId": "forest_intro",
+          "effects": [
+            { "type": "set_flag", "target": "finn_met", "value": true }
+          ]
+        },
+        {
+          "text": "Sorry for startling you.",
+          "nextNodeId": "no_worry",
+          "effects": [
+            { "type": "set_flag", "target": "finn_met", "value": true }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "finn", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "finn", "value": 3 }
+      ],
+      "text": "You're back. Good — the forest gets easier to read each time you visit. What brings you out today?",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "I want to forage.",
+          "nextNodeId": "forage_start"
+        },
+        {
+          "text": "Can you brew something for me?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Need help with anything?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just exploring.",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "finn", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "finn", "value": 5 }
+      ],
+      "text": "{{playerName}}. I marked a new trail this morning — leads to a patch of rare mushrooms. Thought you'd want to know.",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "Thanks for thinking of me!",
+          "nextNodeId": "menu_main",
+          "effects": [
+            { "type": "modify_relationship", "target": "finn", "value": 2 }
+          ]
+        },
+        {
+          "text": "Can you craft me something?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Got any tasks?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "finn", "value": 5 }
+      ],
+      "text": "There you are. You know... most people never learn to move through the forest like you do. You've earned the woods' respect. And mine.",
+      "characterPortrait": "finn_happy",
+      "choices": [
+        {
+          "text": "That means everything to me, Finn.",
+          "nextNodeId": "heartfelt_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "finn", "value": 3 }
+          ]
+        },
+        {
+          "text": "Let's brew something special.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any work today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "forest_intro": {
+      "id": "forest_intro",
+      "text": "The forest is a memory game. Remember where things are, what patterns the mushrooms follow, where berries grow. Pay attention and you'll find treasures others miss.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "forest_unlocked", "value": true }
+      ]
+    },
+    "no_worry": {
+      "id": "no_worry",
+      "text": "No bother. Just... watch your step out here. The forest hides things in plain sight. Come back when you're ready to learn its secrets.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "forest_unlocked", "value": true }
+      ]
+    },
+    "forage_start": {
+      "id": "forage_start",
+      "text": "Good. Remember: watch the patterns. The forest reveals itself to those who pay attention.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null
+    },
+    "menu_main": {
+      "id": "menu_main",
+      "text": "What do you need?",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "Can you brew something?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any work available?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Tell me about the forest.",
+          "nextNodeId": "casual_chat_acquaintance"
+        },
+        {
+          "text": "I'll head out.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "menu_crafting": {
+      "id": "menu_crafting",
+      "text": "I work with what the forest provides. Dexterity draughts from rare herbs, perception tonics from forest berries, stamina elixirs from deep-wood mushrooms. All natural.",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "Show me what you can make.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_finn", "value": true }
+          ]
+        },
+        {
+          "text": "What ingredients do I need?",
+          "nextNodeId": "crafting_ingredients"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "crafting_list": {
+      "id": "crafting_list",
+      "text": "Here's what I can prepare. Bring the right ingredients and I'll have it ready before the sun sets.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_finn_crafting", "value": true }
+      ]
+    },
+    "crafting_ingredients": {
+      "id": "crafting_ingredients",
+      "text": "Dexterity Draughts need rare mushrooms and special herbs. Perception tonics use forest berries and medicinal herbs. The deeper into the forest you go, the better the ingredients.",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "Show me the crafting menu.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_finn", "value": true }
+          ]
+        },
+        {
+          "text": "I'll go gathering.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "finn_has_quest", "value": true }
+      ],
+      "text": "There's something that needs doing. It requires someone who knows the forest. You in?",
+      "characterPortrait": "finn_neutral",
+      "choices": [
+        {
+          "text": "Tell me what you need.",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not today.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Check your log. Take your time out there — rushing in the forest gets you lost.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "finn_current_quest", "value": true }
+      ]
+    },
+    "heartfelt_chat": {
+      "id": "heartfelt_chat",
+      "text": "I don't say much. Never have. But you... you listen to the silence the same way I do. That's rare. And I'm grateful for the company.",
+      "characterPortrait": "finn_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "finn", "value": 2 }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "Every tree tells a story. The old oak by the creek? It's older than this town. If you listen closely, the forest speaks.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "finn", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Watch your step on the way back. The forest shifts at dusk.",
+      "characterPortrait": "finn_neutral",
+      "nextNodeId": null
+    }
+  }
+}

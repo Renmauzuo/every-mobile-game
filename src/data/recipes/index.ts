@@ -3,27 +3,30 @@
  * 
  * This module provides access to all crafting recipes in the game:
  * - Tool recipes (permanent equipment upgrades)
- * - Consumable recipes (temporary stat boosts) - TODO: Task 5.3
- * - Gift recipes (relationship boosters) - TODO: Task 5.4
+ * - Consumable recipes (temporary stat boosts)
+ * - Gift recipes (relationship boosters)
  */
 
 import { TOOL_RECIPES, getToolRecipesByTier, getToolRecipesByLocation, getToolRecipe } from './toolRecipes';
+import { CONSUMABLE_RECIPES, getConsumableRecipesByNPC, getFoodRecipes, getPotionRecipes, getSpecialRecipes, CONSUMABLE_EFFECTS } from './consumableRecipes';
+import { GIFT_RECIPES, getGiftRecipesByNPC, getBasicGiftRecipes, getSpecialGiftRecipes, getLegendaryGiftRecipes, getGiftsLovedByNPC, getGiftPointsForNPC, getGiftRecipesByTier, GIFT_NPC_MAPPINGS } from './giftRecipes';
 import { CraftingRecipe } from '../../types';
 
 /**
  * All crafting recipes in the game
- * This array will be expanded as more recipe types are added
  */
 export const ALL_RECIPES: CraftingRecipe[] = [
   ...TOOL_RECIPES,
-  // TODO: Add CONSUMABLE_RECIPES when Task 5.3 is complete
-  // TODO: Add GIFT_RECIPES when Task 5.4 is complete
+  ...CONSUMABLE_RECIPES,
+  ...GIFT_RECIPES,
 ];
 
 /**
  * Export individual recipe collections
  */
 export { TOOL_RECIPES, getToolRecipesByTier, getToolRecipesByLocation, getToolRecipe };
+export { CONSUMABLE_RECIPES, getConsumableRecipesByNPC, getFoodRecipes, getPotionRecipes, getSpecialRecipes, CONSUMABLE_EFFECTS };
+export { GIFT_RECIPES, getGiftRecipesByNPC, getBasicGiftRecipes, getSpecialGiftRecipes, getLegendaryGiftRecipes, getGiftsLovedByNPC, getGiftPointsForNPC, getGiftRecipesByTier, GIFT_NPC_MAPPINGS };
 
 /**
  * Get all recipes by mentor NPC ID

@@ -597,6 +597,7 @@ export class RelationshipSystem {
     romanceMilestones: [string, RomanceMilestone[]][];
     partnerId: string | null;
     dailyGiftCounts: [string, [string, number][]][];
+    unlockedCosmetics: [string, string[]][];
   } {
     return {
       relationshipPoints: Array.from(this.relationshipPoints.entries()),
@@ -604,7 +605,8 @@ export class RelationshipSystem {
       partnerId: this.partnerId,
       dailyGiftCounts: Array.from(this.dailyGiftCounts.entries()).map(
         ([npcId, gifts]) => [npcId, Array.from(gifts.entries())]
-      )
+      ),
+      unlockedCosmetics: Array.from(this.unlockedCosmetics.entries())
     };
   }
 
@@ -617,6 +619,7 @@ export class RelationshipSystem {
     romanceMilestones: [string, RomanceMilestone[]][];
     partnerId: string | null;
     dailyGiftCounts: [string, [string, number][]][];
+    unlockedCosmetics?: [string, string[]][];
   }): void {
     this.relationshipPoints = new Map(data.relationshipPoints);
     this.romanceMilestones = new Map(data.romanceMilestones);
@@ -626,6 +629,7 @@ export class RelationshipSystem {
         ([npcId, gifts]) => [npcId, new Map(gifts)]
       )
     );
+    this.unlockedCosmetics = new Map(data.unlockedCosmetics || []);
     
     console.log('[RelationshipSystem] Data imported successfully');
   }
@@ -639,6 +643,7 @@ export class RelationshipSystem {
     this.romanceMilestones.clear();
     this.partnerId = null;
     this.dailyGiftCounts.clear();
+    this.unlockedCosmetics.clear();
     console.log('[RelationshipSystem] All relationship data cleared');
   }
 
@@ -800,6 +805,162 @@ export class RelationshipSystem {
     }
     
     return 0.5; // Standard 50% for levels 0-3
+  }
+
+  // ==========================================================================
+  // Task 3.7: Romance NPC Cosmetic Rewards and Benefits
+  // ==========================================================================
+
+  /**
+   * Track unlocked cosmetic outfits per Romance NPC
+   * Key: npcId, Value: array of cosmetic outfit IDs
+   */
+  private unlockedCosmetics: Map<string, string[]> = new Map();
+
+  /**
+   * Cosmetic outfit definitions available at each Romance relationship level tier
+   * These are unlocked progressively as the player advances Romance NPC relationships
+   */
+  private static readonly ROMANCE_COSMETIC_TIERS: Record<number, string[]> = {
+    // Level 6 (Romantic Interest start): First cosmetic unlock
+    6: ['casual_outfit'],
+    // Level 7: Additional cosmetic
+    7: ['formal_outfit'],
+    // Level 8: More cosmetics
+    8: ['seasonal_outfit'],
+    // Level 9 (Partner): Exclusive partner cosmetics
+    9: ['partner_outfit', 'matching_accessory'],
+    // Level 10 (Partner+): Ultimate cosmetic
+    10: ['legendary_outfit'],
+  };
+
+  /**
+   * Task 3.7: Get mini-game performance bonus multiplier for a Romance NPC
+   * 
+   * Based on design document:
+   * - Level 0-3: 0% (no bonus)
+   * - Level 4 (Friend): +5% performance bonus
+   * - Level 5 (Close Friend): +10% performance bonus
+   * - Level 6-8 (Romantic Interest): +15% performance bonus
+   * - Level 9+ (Partner): +20% performance bonus
+   * 
+   * Applied as score multiplier: finalScore = rawScore * (1 + bonus)
+   * 
+   * Requirement 7.1: Minor mini-game performance bonuses at Close_Friend (5) or higher
+   * Requirement 7.8: Bonuses smaller than Mentor NPC gameplay benefits
+   *   - Compare: Mentor drop rate bonus goes up to +25%, but affects DROP RATES directly
+   *   - Romance bonus is only a score multiplier (+5% to +20%), much smaller net effect
+   * 
+   * @param npcId - Romance NPC identifier
+   * @returns Performance multiplier (e.g., 1.05 for +5%, 1.0 for no bonus)
+   */
+  getMinigameBonus(npcId: string): number {
+    const level = this.getRomanceLevel(npcId);
+
+    // Map Romance level to performance bonus multiplier
+    const bonusByLevel: Record<number, number> = {
+      0: 1.0,    // Stranger: no bonus
+      1: 1.0,    // no bonus
+      2: 1.0,    // no bonus
+      3: 1.0,    // no bonus
+      4: 1.05,   // Friend: +5%
+      5: 1.10,   // Close Friend: +10%
+      6: 1.15,   // Romantic Interest: +15%
+      7: 1.15,   // Romantic Interest: +15%
+      8: 1.15,   // Romantic Interest: +15%
+      9: 1.20,   // Partner: +20%
+      10: 1.20,  // Partner+: +20%
+    };
+
+    return bonusByLevel[level] ?? 1.0;
+  }
+
+  /**
+   * Task 3.7: Get unlocked cosmetic outfits for a Romance NPC based on relationship level
+   * 
+   * Cosmetic outfits unlock progressively:
+   * - Level 6 (Romantic Interest): First cosmetic outfit unlock
+   * - Level 7: Additional outfit
+   * - Level 8: Seasonal outfit
+   * - Level 9 (Partner): Exclusive partner cosmetics
+   * - Level 10+: Legendary outfit
+   * 
+   * Requirement 7.2: Unlock cosmetic outfit options at Romantic_Interest (6-8)
+   * Requirement 7.5: Unlock exclusive cosmetic items at Partner (9+)
+   * Requirement 7.7: No exclusive gameplay mechanics gated behind cosmetics
+   * 
+   * @param npcId - Romance NPC identifier
+   * @returns Array of unlocked cosmetic outfit IDs (cumulative)
+   */
+  getUnlockedCosmetics(npcId: string): string[] {
+    const level = this.getRomanceLevel(npcId);
+    const cosmetics: string[] = [];
+
+    // Accumulate cosmetics from all unlocked tiers
+    for (const [tierLevel, outfits] of Object.entries(RelationshipSystem.ROMANCE_COSMETIC_TIERS)) {
+      if (level >= parseInt(tierLevel, 10)) {
+        cosmetics.push(...outfits);
+      }
+    }
+
+    // Also include any manually unlocked cosmetics (e.g., from special events)
+    const manualUnlocks = this.unlockedCosmetics.get(npcId) || [];
+    for (const cosmetic of manualUnlocks) {
+      if (!cosmetics.includes(cosmetic)) {
+        cosmetics.push(cosmetic);
+      }
+    }
+
+    return cosmetics;
+  }
+
+  /**
+   * Task 3.7: Check if a Romance NPC has companion presence (appears at locations)
+   * 
+   * Companion presence is available only at Partner level (9+).
+   * The Partner NPC will occasionally appear at the player's visited locations.
+   * 
+   * Requirement 7.6: Companion presence features where Partner occasionally appears at Locations
+   * 
+   * @param npcId - Romance NPC identifier
+   * @returns true if the NPC has companion presence (is the player's Partner at level 9+)
+   */
+  hasCompanionPresence(npcId: string): boolean {
+    // Only the chosen Partner has companion presence
+    if (this.partnerId !== npcId) {
+      return false;
+    }
+
+    // Partner must be at level 9 or higher
+    const level = this.getRomanceLevel(npcId);
+    return level >= 9;
+  }
+
+  /**
+   * Manually unlock a cosmetic outfit for a Romance NPC
+   * Used for special events, achievements, or store purchases
+   * 
+   * @param npcId - Romance NPC identifier
+   * @param cosmeticId - Cosmetic outfit ID to unlock
+   */
+  unlockCosmetic(npcId: string, cosmeticId: string): void {
+    if (!this.unlockedCosmetics.has(npcId)) {
+      this.unlockedCosmetics.set(npcId, []);
+    }
+
+    const cosmetics = this.unlockedCosmetics.get(npcId)!;
+    if (!cosmetics.includes(cosmeticId)) {
+      cosmetics.push(cosmeticId);
+      console.log(`[RelationshipSystem] Cosmetic unlocked for ${npcId}: ${cosmeticId}`);
+    }
+  }
+
+  /**
+   * Get all cosmetic tier definitions (useful for UI display)
+   * @returns The static cosmetic tier definitions
+   */
+  static getCosmeticTierDefinitions(): Record<number, string[]> {
+    return { ...RelationshipSystem.ROMANCE_COSMETIC_TIERS };
   }
 
   /**

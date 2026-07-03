@@ -1,0 +1,274 @@
+{
+  "npcId": "rosemary",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "rosemary", "value": 1 }
+      ],
+      "text": "Oh! A visitor! Welcome to my garden, dear. I'm Rosemary. Are you new in town?",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "Yes, I just moved here.",
+          "nextNodeId": "welcome_new",
+          "effects": [
+            { "type": "set_flag", "target": "rosemary_met", "value": true }
+          ]
+        },
+        {
+          "text": "What a beautiful garden!",
+          "nextNodeId": "garden_praise",
+          "effects": [
+            { "type": "set_flag", "target": "rosemary_met", "value": true },
+            { "type": "modify_relationship", "target": "rosemary", "value": 5 }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "rosemary", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "rosemary", "value": 3 }
+      ],
+      "text": "Hello, dear! The sunflowers are blooming nicely today. What can I help you with?",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "Can you cook something for me?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any gardening tips?",
+          "nextNodeId": "garden_tips"
+        },
+        {
+          "text": "Do you need help with anything?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just enjoying the garden.",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "rosemary", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "rosemary", "value": 5 }
+      ],
+      "text": "{{playerName}}, sweetheart! I just put the kettle on. Perfect timing! Come sit with me.",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "I'd love some tea!",
+          "nextNodeId": "tea_time",
+          "effects": [
+            { "type": "modify_relationship", "target": "rosemary", "value": 3 }
+          ]
+        },
+        {
+          "text": "Could you make something for me?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any tasks I can help with?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "rosemary", "value": 5 }
+      ],
+      "text": "There's my favorite gardener! You know, you remind me of my own grandchildren. Always so eager to help. What shall we make today?",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "That's so sweet of you to say.",
+          "nextNodeId": "heartfelt_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "rosemary", "value": 3 }
+          ]
+        },
+        {
+          "text": "Let's cook something special!",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Need any help today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "welcome_new": {
+      "id": "welcome_new",
+      "text": "How lovely! This town is wonderful — you'll feel right at home in no time. If you ever want to learn about gardening or cooking, my door is always open.",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "I'd love to learn!",
+          "nextNodeId": "garden_intro",
+          "effects": [
+            { "type": "set_flag", "target": "garden_unlocked", "value": true }
+          ]
+        },
+        {
+          "text": "Thank you, Rosemary.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "garden_praise": {
+      "id": "garden_praise",
+      "text": "Why thank you, dear! Sixty years of love and patience went into these beds. Would you like me to show you how to start your own plot?",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "Yes please!",
+          "nextNodeId": "garden_intro",
+          "effects": [
+            { "type": "set_flag", "target": "garden_unlocked", "value": true }
+          ]
+        },
+        {
+          "text": "Maybe another time.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "garden_intro": {
+      "id": "garden_intro",
+      "text": "Here are some starter seeds. Plant them, tend them, and harvest when they're ripe. You'll get both vegetables and new seeds — the cycle of life! Come back when you have some produce and I'll show you some recipes.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "give_item", "target": "carrot_seeds", "value": 3 },
+        { "type": "give_item", "target": "tomato_seeds", "value": 2 },
+        { "type": "start_quest", "target": "getting_started", "value": true }
+      ]
+    },
+    "menu_crafting": {
+      "id": "menu_crafting",
+      "text": "Let's see what we can whip up! I can make all sorts of foods and herbal remedies. Soups, stews, potions — you name it, Grandma Rosemary can cook it!",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "Show me what you can make.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_rosemary", "value": true }
+          ]
+        },
+        {
+          "text": "What ingredients do I need?",
+          "nextNodeId": "crafting_ingredients"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "crafting_list": {
+      "id": "crafting_list",
+      "text": "Here's everything I can prepare with the right ingredients. Fresh herbs make the best potions, and garden vegetables make hearty meals!",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_rosemary_crafting", "value": true }
+      ]
+    },
+    "crafting_ingredients": {
+      "id": "crafting_ingredients",
+      "text": "Most of my recipes use vegetables, herbs, and berries from the garden and forest. Soups need carrots and herbs, potions need special mushrooms and berries. Grow your own or forage — either works!",
+      "characterPortrait": "rosemary_neutral",
+      "choices": [
+        {
+          "text": "Show me the crafting menu.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_rosemary", "value": true }
+          ]
+        },
+        {
+          "text": "Thanks, I'll gather some ingredients.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "garden_tips": {
+      "id": "garden_tips",
+      "text": "The secret to a great garden? Patience and variety! Plant different crops to get bonus yields. And don't forget — the seeds you harvest can sometimes be better than what you planted.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "rosemary", "value": 1 }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "rosemary_has_quest", "value": true }
+      ],
+      "text": "Actually, yes! I need some fresh ingredients for a special recipe. Would you be a dear and help?",
+      "characterPortrait": "rosemary_happy",
+      "choices": [
+        {
+          "text": "Of course! What do you need?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not right now, sorry.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Wonderful! Check your quest log for the details. I know you won't let me down.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "rosemary_current_quest", "value": true }
+      ]
+    },
+    "tea_time": {
+      "id": "tea_time",
+      "text": "Here you are — chamomile with a dash of honey. Now, tell me about your adventures today.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "give_item", "target": "chamomile_tea", "value": 1 }
+      ]
+    },
+    "heartfelt_chat": {
+      "id": "heartfelt_chat",
+      "text": "You've brought so much life back to this town, dear. Before you came, these old bones were getting lonely. Now every day feels like an adventure again.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "rosemary", "value": 2 }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "It's a lovely day for it! Did you know that talking to your plants helps them grow? At least, that's what I believe.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "rosemary", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Take care, dear! Don't forget to water your plants. And come back anytime — the tea is always warm.",
+      "characterPortrait": "rosemary_happy",
+      "nextNodeId": null
+    }
+  }
+}

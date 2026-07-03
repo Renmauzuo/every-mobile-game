@@ -1,0 +1,263 @@
+{
+  "npcId": "morgan",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "morgan", "value": 1 }
+      ],
+      "text": "Well, well. Fresh face in town. The name's Morgan — Mercer, if you're formal about it. I'm a traveling merchant. I deal in rare goods and rarer conversations.",
+      "characterPortrait": "morgan_neutral",
+      "choices": [
+        {
+          "text": "What kind of rare goods?",
+          "nextNodeId": "merchant_intro",
+          "effects": [
+            { "type": "set_flag", "target": "morgan_met", "value": true }
+          ]
+        },
+        {
+          "text": "You seem interesting.",
+          "nextNodeId": "interesting_response",
+          "effects": [
+            { "type": "set_flag", "target": "morgan_met", "value": true },
+            { "type": "modify_relationship", "target": "morgan", "value": 5 }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "morgan", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "morgan", "value": 4 }
+      ],
+      "text": "Ah, my favorite local! Back for more tales from the road? Or perhaps you're after something... specific?",
+      "characterPortrait": "morgan_neutral",
+      "choices": [
+        {
+          "text": "Tell me about your travels!",
+          "nextNodeId": "travel_tales",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 2 }
+          ]
+        },
+        {
+          "text": "Do you have any tasks for me?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just catching up.",
+          "nextNodeId": "casual_chat"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "morgan", "value": 4 },
+        { "type": "relationship", "operator": "<", "target": "morgan", "value": 6 }
+      ],
+      "text": "{{playerName}}. You know, I've been to dozens of towns in my travels. This is the first one I've actually wanted to stay in. I wonder why...",
+      "characterPortrait": "morgan_happy",
+      "choices": [
+        {
+          "text": "Maybe you found a reason to stay?",
+          "nextNodeId": "reason_to_stay",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 5 }
+          ]
+        },
+        {
+          "text": "It's a special place.",
+          "nextNodeId": "special_place",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 3 }
+          ]
+        },
+        {
+          "text": "Any work available?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_romantic_interest": {
+      "id": "greeting_romantic_interest",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "morgan", "value": 6 },
+        { "type": "relationship", "operator": "<", "target": "morgan", "value": 9 }
+      ],
+      "text": "You're here. Good. I brought something back from my last trip — and before you ask, yes, it's for you. No, I won't tell you what it is yet. A merchant never reveals their hand too early.",
+      "characterPortrait": "morgan_happy",
+      "choices": [
+        {
+          "text": "You brought me a gift from your travels?",
+          "nextNodeId": "romance_gift",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 5 }
+          ]
+        },
+        {
+          "text": "Always so mysterious. I love it.",
+          "nextNodeId": "romance_mystery",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 5 }
+          ]
+        },
+        {
+          "text": "Got any jobs today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_partner": {
+      "id": "greeting_partner",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "morgan", "value": 9 }
+      ],
+      "text": "There's my anchor. You know, every merchant needs a home port. I never had one before. Now I do. And it's wherever you are.",
+      "characterPortrait": "morgan_happy",
+      "choices": [
+        {
+          "text": "I'll always be here waiting for you.",
+          "nextNodeId": "partner_waiting",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 5 }
+          ]
+        },
+        {
+          "text": "Next trip, take me with you.",
+          "nextNodeId": "partner_together",
+          "effects": [
+            { "type": "modify_relationship", "target": "morgan", "value": 5 }
+          ]
+        }
+      ]
+    },
+    "merchant_intro": {
+      "id": "merchant_intro",
+      "text": "Whatever you need, wherever it comes from. Exotic spices, rare minerals, forgotten curiosities. I travel the trade routes and bring the best back here. Build good relations with the local crafters, and I might have something truly special for you.",
+      "characterPortrait": "morgan_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 2 }
+      ]
+    },
+    "interesting_response": {
+      "id": "interesting_response",
+      "text": "Interesting? Careful — that's how it starts. People get curious about the merchant, then they can't stop coming back. But I don't mind. Especially when the company is this good.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 2 }
+      ]
+    },
+    "travel_tales": {
+      "id": "travel_tales",
+      "text": "Last month I crossed the Eastern Pass — merchants usually avoid it, too dangerous. But the view from the top? Crystal blue lakes as far as the eye can see. Some things are worth the risk.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 1 }
+      ]
+    },
+    "reason_to_stay": {
+      "id": "reason_to_stay",
+      "text": "Maybe I did. The road has always been my home, but lately... it feels less like freedom and more like running. And now there's someone worth stopping for. Don't make me spell it out.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 3 }
+      ]
+    },
+    "special_place": {
+      "id": "special_place",
+      "text": "It is. But it's the people that make a place special. One person in particular, if I'm being honest. And I'm rarely honest — occupational hazard.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 2 }
+      ]
+    },
+    "romance_gift": {
+      "id": "romance_gift",
+      "text": "I saw it in a market three towns over and thought of you immediately. That's never happened to me before — thinking of someone while I'm away. It's... unsettling. In the best way.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "give_item", "target": "exotic_trinket", "value": 1 },
+        { "type": "modify_relationship", "target": "morgan", "value": 3 }
+      ]
+    },
+    "romance_mystery": {
+      "id": "romance_mystery",
+      "text": "Mysterious? Me? I'm an open book. ...Okay, fine, a book with a locked cover and invisible ink. But you... you've figured out how to read between the lines. Nobody else has managed that.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 3 }
+      ]
+    },
+    "partner_waiting": {
+      "id": "partner_waiting",
+      "text": "And I'll always come back. Every road leads to you now. I used to think freedom meant never settling down. Turns out, freedom is choosing where your heart belongs.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 2 }
+      ]
+    },
+    "partner_together": {
+      "id": "partner_together",
+      "text": "I was hoping you'd say that. There are places I want to show you — sunsets over distant seas, markets full of wonders. But honestly? The best part of any trip would just be having you there.",
+      "characterPortrait": "morgan_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 2 }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "morgan_has_quest", "value": true }
+      ],
+      "text": "As a matter of fact... I have a trade proposal that requires some local expertise. Interested in a mutually beneficial arrangement?",
+      "characterPortrait": "morgan_neutral",
+      "choices": [
+        {
+          "text": "What's the deal?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not today.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Check your quest log. The details are there. And trust me — the payoff will be worth your time. I always deliver on my promises.",
+      "characterPortrait": "morgan_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "morgan_current_quest", "value": true }
+      ]
+    },
+    "casual_chat": {
+      "id": "casual_chat",
+      "text": "You know what I appreciate about this town? Everyone's genuine. In the trade business, you meet a lot of masks. But here? People mean what they say. It's refreshing.",
+      "characterPortrait": "morgan_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "morgan", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Until next time. And there will always be a next time — you can count on that.",
+      "characterPortrait": "morgan_neutral",
+      "nextNodeId": null
+    }
+  }
+}

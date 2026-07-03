@@ -1,0 +1,265 @@
+{
+  "npcId": "alex",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "alex", "value": 1 }
+      ],
+      "text": "Hey! Watch your step — there are artifacts everywhere. I'm Alex... well, Alexis, depending on who you ask. I'm the town archaeologist. And you are?",
+      "characterPortrait": "alex_neutral",
+      "choices": [
+        {
+          "text": "I'm new in town. What's all this?",
+          "nextNodeId": "archaeology_intro",
+          "effects": [
+            { "type": "set_flag", "target": "alex_met", "value": true }
+          ]
+        },
+        {
+          "text": "An archaeologist? That sounds fascinating!",
+          "nextNodeId": "passion_response",
+          "effects": [
+            { "type": "set_flag", "target": "alex_met", "value": true },
+            { "type": "modify_relationship", "target": "alex", "value": 5 }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "alex", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "alex", "value": 4 }
+      ],
+      "text": "Oh hey! I just unearthed something incredible at the Town Ruins. Want to hear about it? Or are you here to dig?",
+      "characterPortrait": "alex_happy",
+      "choices": [
+        {
+          "text": "Tell me everything!",
+          "nextNodeId": "discovery_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "alex", "value": 2 }
+          ]
+        },
+        {
+          "text": "I'd like to explore the dig sites.",
+          "nextNodeId": "dig_site_info"
+        },
+        {
+          "text": "Just stopping by to say hi.",
+          "nextNodeId": "casual_chat"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "alex", "value": 4 },
+        { "type": "relationship", "operator": "<", "target": "alex", "value": 6 }
+      ],
+      "text": "{{playerName}}! Perfect timing! I've been dying to show someone this pottery shard. Look at the inscriptions — they match nothing in my reference books!",
+      "characterPortrait": "alex_happy",
+      "choices": [
+        {
+          "text": "That's amazing! What do you think it means?",
+          "nextNodeId": "friend_discovery",
+          "effects": [
+            { "type": "modify_relationship", "target": "alex", "value": 3 }
+          ]
+        },
+        {
+          "text": "Want help cataloguing your finds?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "You really light up when you talk about this.",
+          "nextNodeId": "romance_hint_friend"
+        }
+      ]
+    },
+    "greeting_romantic_interest": {
+      "id": "greeting_romantic_interest",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "alex", "value": 6 },
+        { "type": "relationship", "operator": "<", "target": "alex", "value": 9 }
+      ],
+      "text": "There you are... I was hoping you'd come by. I, um, actually cleaned up the dig site a little. For once. Don't read too much into it.",
+      "characterPortrait": "alex_happy",
+      "choices": [
+        {
+          "text": "You cleaned up? For me?",
+          "nextNodeId": "romance_fluster",
+          "effects": [
+            { "type": "modify_relationship", "target": "alex", "value": 5 }
+          ]
+        },
+        {
+          "text": "It looks great! Want to explore together?",
+          "nextNodeId": "romance_explore",
+          "effects": [
+            { "type": "modify_relationship", "target": "alex", "value": 3 }
+          ]
+        },
+        {
+          "text": "Any new discoveries?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_partner": {
+      "id": "greeting_partner",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "alex", "value": 9 }
+      ],
+      "text": "My favorite adventurer! Every day with you feels like discovering a new world. I saved us a spot by the dig site — thought we could work together today.",
+      "characterPortrait": "alex_happy",
+      "choices": [
+        {
+          "text": "I'd love that. Let's discover something amazing.",
+          "nextNodeId": "partner_adventure",
+          "effects": [
+            { "type": "modify_relationship", "target": "alex", "value": 5 }
+          ]
+        },
+        {
+          "text": "You always know how to make my day.",
+          "nextNodeId": "partner_affection",
+          "effects": [
+            { "type": "modify_relationship", "target": "alex", "value": 3 }
+          ]
+        }
+      ]
+    },
+    "archaeology_intro": {
+      "id": "archaeology_intro",
+      "text": "This town sits on layers of history! Ancient civilizations, forgotten temples, buried treasures. I came here to uncover it all. If you're interested, the Town Ruins are a great place to start digging.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "town_ruins_unlocked", "value": true }
+      ]
+    },
+    "passion_response": {
+      "id": "passion_response",
+      "text": "Right?! Most people just see old rocks and dirt. But every artifact tells a story! The Town Ruins have barely been scratched. Come dig with me sometime — I'll show you the ropes!",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "town_ruins_unlocked", "value": true }
+      ]
+    },
+    "discovery_chat": {
+      "id": "discovery_chat",
+      "text": "So I found this fragment of a tablet with symbols I've never seen before. It might be from a civilization that predates the town by centuries! I need to find more pieces to confirm.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 1 }
+      ]
+    },
+    "dig_site_info": {
+      "id": "dig_site_info",
+      "text": "The Town Ruins are the easiest site. As you get better at tile puzzles, I can show you more challenging sites — the Old Library Basement, Forest Shrine, and beyond!",
+      "characterPortrait": "alex_neutral",
+      "nextNodeId": null
+    },
+    "friend_discovery": {
+      "id": "friend_discovery",
+      "text": "I have a theory that this town was built on top of an even older settlement. These inscriptions could prove it! You know... you're the only person who actually gets excited about this stuff with me.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 2 }
+      ]
+    },
+    "romance_hint_friend": {
+      "id": "romance_hint_friend",
+      "text": "I— yeah, I guess I do. It's just... it's nice having someone who listens. Really listens. Most people tune out after the first pottery shard. But you... you ask questions. It's... nice.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 5 }
+      ]
+    },
+    "romance_fluster": {
+      "id": "romance_fluster",
+      "text": "I said don't read into it! ...Okay fine, maybe a little. You just... you make me want to be less of a mess. Is that weird? That's weird. Forget I said anything. Want to dig?",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 3 }
+      ]
+    },
+    "romance_explore": {
+      "id": "romance_explore",
+      "text": "Together? Yeah! I mean — yes. Professionally. Two archaeologists, side by side, uncovering history. Very professional. ...This is going to be the best dig ever.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 2 }
+      ]
+    },
+    "partner_adventure": {
+      "id": "partner_adventure",
+      "text": "You know what the best discovery I ever made was? Coming to this town and finding you. ...That was cheesy, wasn't it? I don't care. Let's go make history!",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 2 }
+      ]
+    },
+    "partner_affection": {
+      "id": "partner_affection",
+      "text": "And you always know exactly what to say. I used to think artifacts were the only things worth uncovering. Turns out the real treasure was... okay I'll stop. But you know what I mean.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 2 }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "alex_has_quest", "value": true }
+      ],
+      "text": "Actually — yes! I need help with a dig. It's going to be amazing. You in?",
+      "characterPortrait": "alex_happy",
+      "choices": [
+        {
+          "text": "Always! What's the plan?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not today, sorry.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Check your quest log! This one's going to be special — I can feel it in my bones. ...Archaeologist humor. Sorry.",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "alex_current_quest", "value": true }
+      ]
+    },
+    "casual_chat": {
+      "id": "casual_chat",
+      "text": "Just saying hi? Well, hi back! Did you know the rocks near the town square are actually ancient foundation stones? This whole place is built on history!",
+      "characterPortrait": "alex_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "alex", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "See you around! If you find anything interesting in the ground, bring it to me — even if it looks like just a rock. Especially if it looks like just a rock!",
+      "characterPortrait": "alex_neutral",
+      "nextNodeId": null
+    }
+  }
+}

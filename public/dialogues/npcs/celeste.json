@@ -1,0 +1,233 @@
+{
+  "npcId": "celeste",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "celeste", "value": 1 }
+      ],
+      "text": "Oh! Hello! Welcome to my studio! I'm Celeste. Watch your step — wet paint everywhere. Are you an artist too?",
+      "characterPortrait": "celeste_happy",
+      "choices": [
+        {
+          "text": "I'd love to try!",
+          "nextNodeId": "studio_intro",
+          "effects": [
+            { "type": "set_flag", "target": "celeste_met", "value": true }
+          ]
+        },
+        {
+          "text": "I'm more of an admirer.",
+          "nextNodeId": "admirer_response",
+          "effects": [
+            { "type": "set_flag", "target": "celeste_met", "value": true },
+            { "type": "modify_relationship", "target": "celeste", "value": 5 }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "celeste", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "celeste", "value": 3 }
+      ],
+      "text": "Hey! Come in, come in! I've been experimenting with new patterns. The colors are just singing today!",
+      "characterPortrait": "celeste_happy",
+      "choices": [
+        {
+          "text": "I want to try pattern puzzles!",
+          "nextNodeId": "pattern_start"
+        },
+        {
+          "text": "Can you craft a gift for someone?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Got any creative projects for me?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just visiting!",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "celeste", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "celeste", "value": 5 }
+      ],
+      "text": "{{playerName}}! You have to see this — I made a new pigment from crushed shells. It shimmers! Want to use some in today's puzzle?",
+      "characterPortrait": "celeste_happy",
+      "choices": [
+        {
+          "text": "That's gorgeous!",
+          "nextNodeId": "pattern_start",
+          "effects": [
+            { "type": "modify_relationship", "target": "celeste", "value": 2 }
+          ]
+        },
+        {
+          "text": "Can you craft something for me?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any projects I can help with?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "celeste", "value": 5 }
+      ],
+      "text": "My muse has arrived! You know, your visits always inspire my best work. I've been saving my finest materials for something special — for you.",
+      "characterPortrait": "celeste_happy",
+      "choices": [
+        {
+          "text": "You're too kind, Celeste!",
+          "nextNodeId": "heartfelt_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "celeste", "value": 3 }
+          ]
+        },
+        {
+          "text": "Let's create something amazing!",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any special projects?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "studio_intro": {
+      "id": "studio_intro",
+      "text": "Everyone's an artist — they just don't know it yet! The puzzles here are about patterns. Match the shapes and colors to the target, and you'll create something beautiful!",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "studio_unlocked", "value": true }
+      ]
+    },
+    "admirer_response": {
+      "id": "admirer_response",
+      "text": "An admirer? That's just an artist who hasn't picked up a brush yet! Come back anytime — I'll have a canvas ready for you.",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "studio_unlocked", "value": true }
+      ]
+    },
+    "pattern_start": {
+      "id": "pattern_start",
+      "text": "Wonderful! Head to the easel — today's pattern is ready. Match the shapes and colors as closely as you can. I believe in you!",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null
+    },
+    "menu_crafting": {
+      "id": "menu_crafting",
+      "text": "I craft the finest gifts in town! Handmade items with real artistic flair. Friendship bracelets, painted canvases, decorative pieces — each one made with love.",
+      "characterPortrait": "celeste_happy",
+      "choices": [
+        {
+          "text": "Show me what you can make.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_celeste", "value": true }
+          ]
+        },
+        {
+          "text": "What materials do I need?",
+          "nextNodeId": "crafting_materials"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "crafting_list": {
+      "id": "crafting_list",
+      "text": "Here's everything I can create! Each piece is unique. The better the materials, the more stunning the result.",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_celeste_crafting", "value": true }
+      ]
+    },
+    "crafting_materials": {
+      "id": "crafting_materials",
+      "text": "Basic gifts need art supplies and pigments from the studio. Fancier pieces need rare materials — exotic pigments, quality canvas, sometimes gems for decoration. The best gifts combine materials from everywhere!",
+      "characterPortrait": "celeste_neutral",
+      "choices": [
+        {
+          "text": "Show me the crafting menu.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_celeste", "value": true }
+          ]
+        },
+        {
+          "text": "I'll gather supplies!",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "celeste_has_quest", "value": true }
+      ],
+      "text": "Yes! I have the most exciting project idea, but I need some help gathering inspiration. Interested?",
+      "characterPortrait": "celeste_happy",
+      "choices": [
+        {
+          "text": "I'm in!",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not right now.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Wonderful! Check your quest log — I've written down what I need. This is going to be so fun!",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "celeste_current_quest", "value": true }
+      ]
+    },
+    "heartfelt_chat": {
+      "id": "heartfelt_chat",
+      "text": "You know what? Before you came to town, I felt like I was painting for nobody. Now every piece I make... I think about whether you'd like it. You've given my art meaning again.",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "celeste", "value": 2 }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "I'm working on a mural for the town square! It's going to show all the seasons. Spring is the hardest — so many greens! How do you capture hope in paint?",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "celeste", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Bye-bye! Keep your eyes open for beauty — it's everywhere if you look!",
+      "characterPortrait": "celeste_happy",
+      "nextNodeId": null
+    }
+  }
+}

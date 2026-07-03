@@ -1,0 +1,261 @@
+{
+  "npcId": "aldous",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "aldous", "value": 1 }
+      ],
+      "text": "Ah, a new face among the stacks. Welcome to the library. I am Aldous, the keeper of these tomes. How may I assist you?",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "What kind of books do you have?",
+          "nextNodeId": "library_intro",
+          "effects": [
+            { "type": "set_flag", "target": "aldous_met", "value": true }
+          ]
+        },
+        {
+          "text": "Just browsing, thank you.",
+          "nextNodeId": "farewell_stranger"
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "aldous", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "aldous", "value": 3 }
+      ],
+      "text": "Good day. I've set aside some interesting volumes since your last visit. The pursuit of knowledge waits for no one.",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "I'd like to try the word puzzles.",
+          "nextNodeId": "puzzle_intro"
+        },
+        {
+          "text": "Can you craft something for me?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any research tasks?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just here to read.",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "aldous", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "aldous", "value": 5 }
+      ],
+      "text": "{{playerName}}! Excellent timing. I've been cataloguing some rare texts and thought of you. Your vocabulary has grown remarkably.",
+      "characterPortrait": "aldous_happy",
+      "choices": [
+        {
+          "text": "That means a lot coming from you!",
+          "nextNodeId": "menu_main",
+          "effects": [
+            { "type": "modify_relationship", "target": "aldous", "value": 2 }
+          ]
+        },
+        {
+          "text": "I'd like to craft something.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Need help with anything?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "aldous", "value": 5 }
+      ],
+      "text": "My dear friend! You know, in seventy years of tending this library, I've never met someone with such a genuine thirst for knowledge. It warms this old heart.",
+      "characterPortrait": "aldous_happy",
+      "choices": [
+        {
+          "text": "You've taught me so much, Aldous.",
+          "nextNodeId": "heartfelt_chat",
+          "effects": [
+            { "type": "modify_relationship", "target": "aldous", "value": 3 }
+          ]
+        },
+        {
+          "text": "Let's craft something special.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any work for me today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "library_intro": {
+      "id": "library_intro",
+      "text": "Everything from ancient histories to modern recipes. But the real treasure here is the word puzzle collection — solving them sharpens the mind and yields rare knowledge. Care to try?",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "I'd love to try!",
+          "nextNodeId": "puzzle_intro",
+          "effects": [
+            { "type": "set_flag", "target": "library_unlocked", "value": true }
+          ]
+        },
+        {
+          "text": "Another time, perhaps.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "puzzle_intro": {
+      "id": "puzzle_intro",
+      "text": "The puzzles are arranged by difficulty. Form words from the letter grid — longer words earn rarer texts. Your perception will sharpen with practice.",
+      "characterPortrait": "aldous_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "library_unlocked", "value": true }
+      ]
+    },
+    "menu_main": {
+      "id": "menu_main",
+      "text": "How may I be of service today?",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "I'd like to craft something.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any research tasks?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Tell me about the town's history.",
+          "nextNodeId": "casual_chat_acquaintance"
+        },
+        {
+          "text": "I should go.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "menu_crafting": {
+      "id": "menu_crafting",
+      "text": "I can prepare focus potions from rare herbs, bind gift books from collected texts, and create knowledge-based elixirs. The written word holds more power than most realize.",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "Show me what you can make.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_aldous", "value": true }
+          ]
+        },
+        {
+          "text": "What materials do I need?",
+          "nextNodeId": "crafting_materials"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "crafting_list": {
+      "id": "crafting_list",
+      "text": "Here is my catalogue of craftable items. Focus potions, rare book collections, and knowledge elixirs — each requires specific texts and herbs.",
+      "characterPortrait": "aldous_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_aldous_crafting", "value": true }
+      ]
+    },
+    "crafting_materials": {
+      "id": "crafting_materials",
+      "text": "Focus Potions require rare herbs from the forest. Gift books need collected texts from the word puzzles. The rarer the ingredients, the more potent the result.",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "Show me the crafting menu.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_aldous", "value": true }
+          ]
+        },
+        {
+          "text": "I'll gather what I need.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "aldous_has_quest", "value": true }
+      ],
+      "text": "As a matter of fact, I have a research project that could use a keen mind. Interested?",
+      "characterPortrait": "aldous_neutral",
+      "choices": [
+        {
+          "text": "Tell me more.",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not today, thank you.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "I need certain rare texts tracked down. The details are in your quest log. Take your time — scholarship cannot be rushed.",
+      "characterPortrait": "aldous_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "aldous_current_quest", "value": true }
+      ]
+    },
+    "heartfelt_chat": {
+      "id": "heartfelt_chat",
+      "text": "And you have taught me that knowledge is best when shared. This library was lonely before you started visiting. Now it feels alive again.",
+      "characterPortrait": "aldous_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "aldous", "value": 2 }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "This town has a rich history — ancient ruins, forgotten traditions, mysteries in every corner. The answers are all here in these books, if one knows where to look.",
+      "characterPortrait": "aldous_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "aldous", "value": 1 }
+      ]
+    },
+    "farewell_stranger": {
+      "id": "farewell_stranger",
+      "text": "The doors are always open. Knowledge awaits those who seek it.",
+      "characterPortrait": "aldous_neutral",
+      "nextNodeId": null
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Until next time. May your words be long and your knowledge deep.",
+      "characterPortrait": "aldous_neutral",
+      "nextNodeId": null
+    }
+  }
+}

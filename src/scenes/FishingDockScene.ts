@@ -113,13 +113,24 @@ export default class FishingDockScene extends Phaser.Scene {
   private timingIndicator: Phaser.GameObjects.Rectangle | null = null;
   private reelPromptText: Phaser.GameObjects.Text | null = null;
 
+  // Hub-passed diminishing returns modifier (from SceneTransitionManager)
+  private hubDiminishingModifier: number = 100;
+  // Save data for return-to-hub flow
+  private returnSaveData: any = undefined;
+
   constructor() {
     super({ key: 'FishingDockScene' });
   }
 
-  init(data: { playerStats?: PlayerStats }): void {
+  init(data: { playerStats?: PlayerStats; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string; saveData?: any }): void {
     if (data.playerStats) {
       this.playerStats = { ...data.playerStats };
+    }
+    
+    // Store hub-passed data
+    this.returnSaveData = data.saveData;
+    if (data.diminishingReturnsModifier !== undefined) {
+      this.hubDiminishingModifier = data.diminishingReturnsModifier;
     }
     
     // Calculate session time based on strength (bonus time)
@@ -137,6 +148,7 @@ export default class FishingDockScene extends Phaser.Scene {
     if (__DEV__) {
       console.log('FishingDockScene initialized with stats:', this.playerStats);
       console.log('Session time:', this.sessionTime, 'seconds');
+      console.log('Diminishing returns modifier:', this.hubDiminishingModifier);
     }
   }
 
@@ -1325,7 +1337,7 @@ export default class FishingDockScene extends Phaser.Scene {
     // Click handler
     hitZone.on('pointerup', () => {
       if (__DEV__) console.log('Returning to TownHubScene');
-      this.scene.start('TownHubScene');
+      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
   }
 
@@ -1355,7 +1367,7 @@ export default class FishingDockScene extends Phaser.Scene {
     
     quitButton.on('pointerup', () => {
       if (__DEV__) console.log('Quitting to TownHubScene');
-      this.scene.start('TownHubScene');
+      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
   }
 }

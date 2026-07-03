@@ -1,0 +1,271 @@
+{
+  "npcId": "river",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "river", "value": 1 }
+      ],
+      "text": "Shh! Don't move — there's a rare blue jay right there! ...Okay, it flew away. Hi! I'm River. Riley to some. I photograph wildlife around here.",
+      "characterPortrait": "river_happy",
+      "choices": [
+        {
+          "text": "A wildlife photographer? That's so cool!",
+          "nextNodeId": "photo_intro",
+          "effects": [
+            { "type": "set_flag", "target": "river_met", "value": true },
+            { "type": "modify_relationship", "target": "river", "value": 5 }
+          ]
+        },
+        {
+          "text": "Sorry about the bird!",
+          "nextNodeId": "bird_apology",
+          "effects": [
+            { "type": "set_flag", "target": "river_met", "value": true }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "river", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "river", "value": 4 }
+      ],
+      "text": "Hey! I just saw the most amazing sunset over the garden. Nature never stops showing off, you know?",
+      "characterPortrait": "river_happy",
+      "choices": [
+        {
+          "text": "Show me your latest photos!",
+          "nextNodeId": "show_photos",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 2 }
+          ]
+        },
+        {
+          "text": "Want to explore the forest together?",
+          "nextNodeId": "forest_suggestion"
+        },
+        {
+          "text": "Just enjoying the outdoors.",
+          "nextNodeId": "casual_chat"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "river", "value": 4 },
+        { "type": "relationship", "operator": "<", "target": "river", "value": 6 }
+      ],
+      "text": "{{playerName}}! Come look at this — I caught a photo of a fox family at dawn. The little kits were playing in the meadow!",
+      "characterPortrait": "river_happy",
+      "choices": [
+        {
+          "text": "That's adorable! You're so talented.",
+          "nextNodeId": "friend_compliment",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 5 }
+          ]
+        },
+        {
+          "text": "Can you take me to where you found them?",
+          "nextNodeId": "friend_adventure",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 3 }
+          ]
+        },
+        {
+          "text": "Need help with anything?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_romantic_interest": {
+      "id": "greeting_romantic_interest",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "river", "value": 6 },
+        { "type": "relationship", "operator": "<", "target": "river", "value": 9 }
+      ],
+      "text": "Hey you! I saved us a spot under the big oak tree. I packed snacks and my camera. Thought maybe we could just... be. Together. In nature.",
+      "characterPortrait": "river_happy",
+      "choices": [
+        {
+          "text": "That sounds perfect.",
+          "nextNodeId": "romance_picnic",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 5 }
+          ]
+        },
+        {
+          "text": "I'd follow you anywhere outdoors.",
+          "nextNodeId": "romance_follow",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 5 }
+          ]
+        },
+        {
+          "text": "Any adventures planned?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_partner": {
+      "id": "greeting_partner",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "river", "value": 9 }
+      ],
+      "text": "My favorite person in the whole wide world! I took a photo of us yesterday — the light was perfect, and your smile... I'm keeping it forever. Ready for today's adventure?",
+      "characterPortrait": "river_happy",
+      "choices": [
+        {
+          "text": "Every day with you is an adventure.",
+          "nextNodeId": "partner_adventure",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 5 }
+          ]
+        },
+        {
+          "text": "Lead the way, partner.",
+          "nextNodeId": "partner_lead",
+          "effects": [
+            { "type": "modify_relationship", "target": "river", "value": 3 }
+          ]
+        }
+      ]
+    },
+    "photo_intro": {
+      "id": "photo_intro",
+      "text": "Right?! I moved here because the wildlife is incredible. Deer, foxes, rare birds — the forest and garden are teeming with life. If you're ever out there, keep your eyes open!",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "bird_apology": {
+      "id": "bird_apology",
+      "text": "Oh, don't worry! It'll come back — they always do. That's the thing about nature: it's patient. We should be too. Come by anytime, I'll show you the best spots!",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "show_photos": {
+      "id": "show_photos",
+      "text": "Look at this one — a butterfly landing on a wildflower. And this! A deer at the creek at golden hour. Nature is the greatest artist there is.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 1 }
+      ]
+    },
+    "forest_suggestion": {
+      "id": "forest_suggestion",
+      "text": "Yes! I know a clearing where mushrooms grow in perfect circles — fairy rings! The forest has so many secrets. Meet me there anytime.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "friend_compliment": {
+      "id": "friend_compliment",
+      "text": "Aw, thanks! Honestly, having someone to share these moments with makes them even better. Photography used to be a solo thing for me, but... I like sharing it with you.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "friend_adventure": {
+      "id": "friend_adventure",
+      "text": "Really? It's a bit of a hike, but the view is worth it! Early morning is best. I'll mark the spot on your map. It's... kind of become our place now, hasn't it?",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "romance_picnic": {
+      "id": "romance_picnic",
+      "text": "I love how you just get it. No need for fancy plans or big gestures. Just you, me, and the sky. That's all I need to be happy.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 3 }
+      ]
+    },
+    "romance_follow": {
+      "id": "romance_follow",
+      "text": "And I'd photograph every step of the journey. With you, even a rainy day feels like an adventure. You make the world brighter — and I mean that literally. The light is always better when you're around.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 3 }
+      ]
+    },
+    "partner_adventure": {
+      "id": "partner_adventure",
+      "text": "You know what I realized? My best photos are all from days we spent together. You're my good luck charm, my muse, and my favorite adventure buddy. All in one amazing person.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "partner_lead": {
+      "id": "partner_lead",
+      "text": "Let's go! I heard there's a waterfall past the Forest Shrine that nobody's photographed yet. First ones there get to name it. I'm thinking... something with both our names in it.",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 2 }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "river_has_quest", "value": true }
+      ],
+      "text": "Actually yes! I'm tracking a rare animal and could use a hiking buddy. Want to come along?",
+      "characterPortrait": "river_happy",
+      "choices": [
+        {
+          "text": "I'd love to help!",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not today, sorry.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "Awesome! Check your quest log — I've marked what we need. This is going to be so fun!",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "river_current_quest", "value": true }
+      ]
+    },
+    "casual_chat": {
+      "id": "casual_chat",
+      "text": "Same here! There's nothing better than fresh air and birdsong. Did you know there are over forty species of birds in these woods? I'm trying to photograph them all!",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "river", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "See you out there! Remember — slow down and look around sometimes. The best moments are the ones you almost miss!",
+      "characterPortrait": "river_happy",
+      "nextNodeId": null
+    }
+  }
+}

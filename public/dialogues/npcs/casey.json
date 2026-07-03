@@ -1,0 +1,271 @@
+{
+  "npcId": "casey",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "casey", "value": 1 }
+      ],
+      "text": "Oh— sorry, I didn't see you there. I was lost in thought. I'm Casey... Cameron sometimes. I write. Or try to, anyway. Welcome to town.",
+      "characterPortrait": "casey_neutral",
+      "choices": [
+        {
+          "text": "What are you writing?",
+          "nextNodeId": "writing_intro",
+          "effects": [
+            { "type": "set_flag", "target": "casey_met", "value": true }
+          ]
+        },
+        {
+          "text": "Nice to meet you! I'm new here.",
+          "nextNodeId": "welcome_new",
+          "effects": [
+            { "type": "set_flag", "target": "casey_met", "value": true }
+          ]
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "casey", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "casey", "value": 4 }
+      ],
+      "text": "Hey. I found a quiet bench by the library today. The words were flowing for once. How's your day going?",
+      "characterPortrait": "casey_neutral",
+      "choices": [
+        {
+          "text": "That's great! What are you working on?",
+          "nextNodeId": "writing_progress",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 2 }
+          ]
+        },
+        {
+          "text": "I love the library too!",
+          "nextNodeId": "library_bond"
+        },
+        {
+          "text": "Just wanted to say hi.",
+          "nextNodeId": "casual_chat"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "casey", "value": 4 },
+        { "type": "relationship", "operator": "<", "target": "casey", "value": 6 }
+      ],
+      "text": "{{playerName}}! I was just thinking about you — not in a weird way! I mean, I was writing a character inspired by... never mind. How are you?",
+      "characterPortrait": "casey_happy",
+      "choices": [
+        {
+          "text": "A character inspired by me? I'm flattered!",
+          "nextNodeId": "character_inspiration",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 5 }
+          ]
+        },
+        {
+          "text": "I'd love to read something of yours.",
+          "nextNodeId": "share_writing",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 3 }
+          ]
+        },
+        {
+          "text": "Need any help today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_romantic_interest": {
+      "id": "greeting_romantic_interest",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "casey", "value": 6 },
+        { "type": "relationship", "operator": "<", "target": "casey", "value": 9 }
+      ],
+      "text": "I wrote you a poem. It's terrible. Please don't read it. ...Okay, you can read it. But close your eyes first. Wait, that doesn't work. Just... be gentle?",
+      "characterPortrait": "casey_happy",
+      "choices": [
+        {
+          "text": "I'm sure it's wonderful.",
+          "nextNodeId": "romance_poem",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 5 }
+          ]
+        },
+        {
+          "text": "You wrote a poem... for me?",
+          "nextNodeId": "romance_surprised",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 5 }
+          ]
+        },
+        {
+          "text": "Any quests today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_partner": {
+      "id": "greeting_partner",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "casey", "value": 9 }
+      ],
+      "text": "You know that feeling when the perfect sentence comes together? That's what seeing you feels like. Every single time. I never want to stop writing our story.",
+      "characterPortrait": "casey_happy",
+      "choices": [
+        {
+          "text": "That's the most beautiful thing anyone's ever said to me.",
+          "nextNodeId": "partner_warmth",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 5 }
+          ]
+        },
+        {
+          "text": "Our story is my favorite one.",
+          "nextNodeId": "partner_story",
+          "effects": [
+            { "type": "modify_relationship", "target": "casey", "value": 5 }
+          ]
+        }
+      ]
+    },
+    "writing_intro": {
+      "id": "writing_intro",
+      "text": "A novel. Maybe. Or a collection of short stories about this town. There's so much history here, so many stories waiting to be told. The library is my sanctuary.",
+      "characterPortrait": "casey_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 2 }
+      ]
+    },
+    "welcome_new": {
+      "id": "welcome_new",
+      "text": "New? Lucky you — this town is full of stories. The library, the studio, the old ruins... every corner has a tale. Maybe I'll write about you someday.",
+      "characterPortrait": "casey_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 2 }
+      ]
+    },
+    "writing_progress": {
+      "id": "writing_progress",
+      "text": "A story about two strangers who meet in a small town. One's a writer with too many thoughts, and the other is... well, someone who actually listens to them. Fiction, of course.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 1 }
+      ]
+    },
+    "library_bond": {
+      "id": "library_bond",
+      "text": "Really? We should go together sometime! I mean — Aldous lets me use the back reading room. It's quiet. Good for thinking. Or... not thinking. Both are good.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 3 }
+      ]
+    },
+    "character_inspiration": {
+      "id": "character_inspiration",
+      "text": "You're not mad? I just... the way you approach everything with curiosity and kindness. It makes for a compelling character. You make everything more interesting.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 2 }
+      ]
+    },
+    "share_writing": {
+      "id": "share_writing",
+      "text": "You... really? Nobody's ever asked before. Okay. Here — it's rough. Very rough. Don't judge the handwriting, I was writing in the dark. I'm rambling. Just... read it.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "give_item", "target": "casey_manuscript_page", "value": 1 },
+        { "type": "modify_relationship", "target": "casey", "value": 5 }
+      ]
+    },
+    "romance_poem": {
+      "id": "romance_poem",
+      "text": "It goes: 'In a town of ancient stones and stories, I found one I never expected — yours, tangled with mine, a sentence I never want to end.' ...Too much?",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 3 }
+      ]
+    },
+    "romance_surprised": {
+      "id": "romance_surprised",
+      "text": "I write about everything that matters to me. And lately... that's mostly been you. Every metaphor leads back to you somehow. It's kind of annoying, actually. In the best way.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 3 }
+      ]
+    },
+    "partner_warmth": {
+      "id": "partner_warmth",
+      "text": "I spent my whole life trying to find the right words. Turns out the right words are just your name. Everything else is just... filling space between the moments I get to see you.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 2 }
+      ]
+    },
+    "partner_story": {
+      "id": "partner_story",
+      "text": "Mine too. And the best part? It's still being written. Every day, a new page. I wouldn't change a single word.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 2 }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "casey_has_quest", "value": true }
+      ],
+      "text": "Actually... I'm working on a project and could use some help. It involves the library. Would you be interested?",
+      "characterPortrait": "casey_neutral",
+      "choices": [
+        {
+          "text": "Of course! What do you need?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not right now.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "I need some rare texts from the library puzzles for research. The details are in your quest log. Thank you — this means more than you know.",
+      "characterPortrait": "casey_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "start_quest", "target": "casey_current_quest", "value": true }
+      ]
+    },
+    "casual_chat": {
+      "id": "casual_chat",
+      "text": "Just hi? That's... nice. Simple. I overthink everything, so 'just hi' is actually kind of refreshing. Hi back.",
+      "characterPortrait": "casey_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "casey", "value": 1 }
+      ]
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "See you later. I'll probably be here... or the library... or wherever the words take me. Bye!",
+      "characterPortrait": "casey_neutral",
+      "nextNodeId": null
+    }
+  }
+}

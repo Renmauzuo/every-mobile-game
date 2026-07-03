@@ -68,13 +68,24 @@ export default class ForestScene extends Phaser.Scene {
   private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
   private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
 
+  // Hub-passed diminishing returns modifier (from SceneTransitionManager)
+  private hubDiminishingModifier: number = 100;
+  // Save data for return-to-hub flow
+  private returnSaveData: any = undefined;
+
   constructor() {
     super({ key: 'ForestScene' });
   }
 
-  init(data: { playerStats?: PlayerStats }): void {
+  init(data: { playerStats?: PlayerStats; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string; saveData?: any }): void {
     if (data.playerStats) {
       this.playerStats = { ...data.playerStats };
+    }
+    
+    // Store hub-passed data
+    this.returnSaveData = data.saveData;
+    if (data.diminishingReturnsModifier !== undefined) {
+      this.hubDiminishingModifier = data.diminishingReturnsModifier;
     }
     
     // Calculate moves based on strength (Task 16.1)
@@ -89,6 +100,7 @@ export default class ForestScene extends Phaser.Scene {
     if (__DEV__) {
       console.log('ForestScene initialized with stats:', this.playerStats);
       console.log('Moves available:', this.movesRemaining);
+      console.log('Diminishing returns modifier:', this.hubDiminishingModifier);
     }
   }
 
@@ -509,7 +521,7 @@ export default class ForestScene extends Phaser.Scene {
     returnButton.on('pointerover', () => returnButton.setScale(1.05));
     returnButton.on('pointerout', () => returnButton.setScale(1.0));
     returnButton.on('pointerdown', () => {
-      this.scene.start('TownHubScene');
+      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
   }
 

@@ -11,7 +11,7 @@
  * Architecture: Core Systems Layer
  */
 
-import { Quest, QuestStatus, QuestRequirement, QuestReward, PlayerStats } from '../types';
+import { Quest, QuestStatus, QuestRequirement, QuestReward, PlayerStats, QuestArc, QuestArcId, QuestArcStatus, QuestArcStep } from '../types';
 
 /**
  * Result of attempting to start or complete a quest
@@ -509,5 +509,348 @@ export class QuestSystem {
    */
   hasQuest(questId: string): boolean {
     return this.quests.has(questId);
+  }
+
+  // ==========================================================================
+  // Quest Arc System (Requirements 14.1-14.6)
+  // ==========================================================================
+
+  private questArcs: Map<QuestArcId, QuestArc> = new Map();
+
+  /**
+   * Register a quest arc in the system
+   * Requirement 14.1: Provide optional Quest_Arc content
+   * 
+   * @param arc - Quest arc to register
+   */
+  addQuestArc(arc: QuestArc): void {
+    this.questArcs.set(arc.id, { ...arc, steps: arc.steps.map(s => ({ ...s })) });
+    if (__DEV__) console.log(`[QuestSystem] Registered quest arc: ${arc.title} (ID: ${arc.id})`);
+  }
+
+  /**
+   * Register multiple quest arcs at once
+   * 
+   * @param arcs - Array of quest arcs to register
+   */
+  addQuestArcs(arcs: QuestArc[]): void {
+    arcs.forEach(arc => this.addQuestArc(arc));
+    if (__DEV__) console.log(`[QuestSystem] Registered ${arcs.length} quest arcs`);
+  }
+
+  /**
+   * Get a quest arc by its ID
+   * 
+   * @param arcId - Quest arc ID to retrieve
+   * @returns QuestArc or undefined if not found
+   */
+  getQuestArc(arcId: QuestArcId): QuestArc | undefined {
+    return this.questArcs.get(arcId);
+  }
+
+  /**
+   * Get all quest arcs
+   * 
+   * @returns Array of all quest arcs
+   */
+  getAllQuestArcs(): QuestArc[] {
+    return Array.from(this.questArcs.values());
+  }
+
+  /**
+   * Get all quest arcs with a specific status
+   * 
+   * @param status - Quest arc status to filter by
+   * @returns Array of quest arcs with matching status
+   */
+  getQuestArcsByStatus(status: QuestArcStatus): QuestArc[] {
+    return Array.from(this.questArcs.values()).filter(arc => arc.status === status);
+  }
+
+  /**
+   * Update quest arc availability based on prerequisites
+   * Locked arcs become available when unlock conditions are met
+   */
+  updateQuestArcAvailability(): void {
+    for (const arc of this.questArcs.values()) {
+      if (arc.status === 'locked') {
+        if (this.checkArcUnlockConditions(arc)) {
+          arc.status = 'available';
+          if (__DEV__) console.log(`[QuestSystem] Quest arc unlocked: ${arc.title}`);
+        }
+      }
+    }
+  }
+
+  /**
+   * Check if a quest arc's unlock conditions are met
+   * 
+   * @param arc - The quest arc to check
+   * @returns true if all unlock conditions are satisfied
+   */
+  private checkArcUnlockConditions(arc: QuestArc): boolean {
+    const unlock = arc.unlocksAt;
+
+    // Check relationship level requirement
+    if (unlock.relationshipLevel !== undefined && unlock.npcId) {
+      if (!this.relationshipProvider) return false;
+      const npcLevel = this.relationshipProvider.getLevel(unlock.npcId);
+      if (npcLevel < unlock.relationshipLevel) return false;
+    }
+
+    // Check prerequisite quest completion
+    if (unlock.questCompleted) {
+      const prereqQuest = this.quests.get(unlock.questCompleted);
+      if (!prereqQuest || prereqQuest.status !== 'completed') return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * Start a quest arc
+   * 
+   * @param arcId - ID of the quest arc to start
+   * @returns Result of the start attempt
+   */
+  startQuestArc(arcId: QuestArcId): QuestActionResult {
+    const arc = this.questArcs.get(arcId);
+
+    if (!arc) {
+      return { success: false, message: `Quest arc ${arcId} not found` };
+    }
+
+    if (arc.status !== 'available') {
+      return {
+        success: false,
+        message: `Quest arc "${arc.title}" is not available (status: ${arc.status})`
+      };
+    }
+
+    arc.status = 'in_progress';
+    arc.currentStepIndex = 0;
+    if (__DEV__) console.log(`[QuestSystem] Started quest arc: ${arc.title}`);
+
+    return {
+      success: true,
+      message: `Started quest arc: ${arc.title}`,
+      questId: arc.id
+    };
+  }
+
+  /**
+   * Get the current step of a quest arc
+   * 
+   * @param arcId - ID of the quest arc
+   * @returns Current step or null if arc not found or completed
+   */
+  getCurrentArcStep(arcId: QuestArcId): QuestArcStep | null {
+    const arc = this.questArcs.get(arcId);
+    if (!arc || arc.status !== 'in_progress') return null;
+    if (arc.currentStepIndex >= arc.steps.length) return null;
+    return arc.steps[arc.currentStepIndex] ?? null;
+  }
+
+  /**
+   * Check if the current step of a quest arc can be completed
+   * 
+   * @param arcId - ID of the quest arc
+   * @returns Object with canComplete boolean and reason if false
+   */
+  canCompleteArcStep(arcId: QuestArcId): { canComplete: boolean; reason?: string } {
+    const arc = this.questArcs.get(arcId);
+
+    if (!arc) {
+      return { canComplete: false, reason: `Quest arc ${arcId} not found` };
+    }
+
+    if (arc.status !== 'in_progress') {
+      return { canComplete: false, reason: `Quest arc "${arc.title}" is not in progress` };
+    }
+
+    if (arc.currentStepIndex >= arc.steps.length) {
+      return { canComplete: false, reason: `Quest arc "${arc.title}" has no more steps` };
+    }
+
+    const currentStep = arc.steps[arc.currentStepIndex]!;
+
+    for (const requirement of currentStep.requirements) {
+      const checkResult = this.checkRequirement(requirement);
+      if (!checkResult.met) {
+        return { canComplete: false, reason: checkResult.reason };
+      }
+    }
+
+    return { canComplete: true };
+  }
+
+  /**
+   * Complete the current step of a quest arc
+   * If this is the final step, also completes the arc and awards completion rewards
+   * Requirement 14.6: Significant rewards on arc completion
+   * 
+   * @param arcId - ID of the quest arc
+   * @returns Result of the step completion attempt
+   */
+  completeArcStep(arcId: QuestArcId): QuestActionResult {
+    const arc = this.questArcs.get(arcId);
+
+    if (!arc) {
+      return { success: false, message: `Quest arc ${arcId} not found` };
+    }
+
+    const canComplete = this.canCompleteArcStep(arcId);
+    if (!canComplete.canComplete) {
+      return { success: false, message: canComplete.reason || 'Cannot complete step' };
+    }
+
+    const currentStep = arc.steps[arc.currentStepIndex]!;
+
+    // Deduct required resources for this step
+    for (const requirement of currentStep.requirements) {
+      if (requirement.type === 'resource' && this.inventoryProvider) {
+        const success = this.inventoryProvider.removeItem(
+          requirement.resourceId!,
+          requirement.quantity || 0
+        );
+        if (!success) {
+          return {
+            success: false,
+            message: `Failed to deduct required resource: ${requirement.resourceId}`
+          };
+        }
+      }
+    }
+
+    // Award step rewards
+    const rewardResults: string[] = [];
+    for (const reward of currentStep.rewards) {
+      const result = this.awardReward(reward, '');
+      if (result) rewardResults.push(result);
+    }
+
+    // Mark step as completed
+    currentStep.completed = true;
+    arc.currentStepIndex++;
+
+    if (__DEV__) console.log(`[QuestSystem] Completed arc step: ${currentStep.title} (${arc.currentStepIndex}/${arc.steps.length})`);
+
+    // Check if arc is fully completed
+    if (arc.currentStepIndex >= arc.steps.length) {
+      return this.finalizeArcCompletion(arc, rewardResults);
+    }
+
+    return {
+      success: true,
+      message: `Completed step: ${currentStep.title}\nRewards: ${rewardResults.join(', ')}\nNext step: ${arc.steps[arc.currentStepIndex]!.title}`,
+      questId: arc.id
+    };
+  }
+
+  /**
+   * Finalize a quest arc completion and award significant completion rewards
+   * Requirement 14.6: Significant rewards on arc completion
+   * 
+   * @param arc - The completed quest arc
+   * @param stepRewardResults - Reward descriptions from the final step
+   * @returns Result of the arc completion
+   */
+  private finalizeArcCompletion(arc: QuestArc, stepRewardResults: string[]): QuestActionResult {
+    arc.status = 'completed';
+
+    // Award completion rewards (the significant ones)
+    const completionRewardResults: string[] = [];
+    for (const reward of arc.completionRewards) {
+      const result = this.awardReward(reward, '');
+      if (result) completionRewardResults.push(result);
+    }
+
+    if (__DEV__) console.log(`[QuestSystem] Quest arc completed: ${arc.title}`);
+    if (__DEV__) console.log(`[QuestSystem] Arc completion rewards: ${completionRewardResults.join(', ')}`);
+
+    return {
+      success: true,
+      message: `Quest arc completed: ${arc.title}\nStep rewards: ${stepRewardResults.join(', ')}\nArc completion rewards: ${completionRewardResults.join(', ')}`,
+      questId: arc.id
+    };
+  }
+
+  /**
+   * Get progress info for a quest arc
+   * 
+   * @param arcId - ID of the quest arc
+   * @returns Progress information including step completion status
+   */
+  getArcProgress(arcId: QuestArcId): {
+    arc: QuestArc;
+    completedSteps: number;
+    totalSteps: number;
+    percentComplete: number;
+    currentStep: QuestArcStep | null;
+  } | null {
+    const arc = this.questArcs.get(arcId);
+    if (!arc) return null;
+
+    const completedSteps = arc.steps.filter(s => s.completed).length;
+    const totalSteps = arc.steps.length;
+    const currentStep = arc.status === 'in_progress' && arc.currentStepIndex < arc.steps.length
+      ? (arc.steps[arc.currentStepIndex] ?? null)
+      : null;
+
+    return {
+      arc,
+      completedSteps,
+      totalSteps,
+      percentComplete: totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0,
+      currentStep
+    };
+  }
+
+  /**
+   * Export quest arc data for saving
+   * 
+   * @returns Serializable quest arc data
+   */
+  exportArcData(): QuestArc[] {
+    return Array.from(this.questArcs.values()).map(arc => ({
+      ...arc,
+      steps: arc.steps.map(s => ({ ...s }))
+    }));
+  }
+
+  /**
+   * Import quest arc data from save
+   * 
+   * @param arcs - Array of saved quest arc data
+   */
+  importArcData(arcs: QuestArc[]): void {
+    this.questArcs.clear();
+    arcs.forEach(arc => this.questArcs.set(arc.id, {
+      ...arc,
+      steps: arc.steps.map(s => ({ ...s }))
+    }));
+    if (__DEV__) console.log(`[QuestSystem] Imported ${arcs.length} quest arcs`);
+  }
+
+  /**
+   * Clear all quest arcs
+   */
+  clearQuestArcs(): void {
+    this.questArcs.clear();
+    if (__DEV__) console.log('[QuestSystem] All quest arcs cleared');
+  }
+
+  /**
+   * Get total number of quest arcs
+   */
+  getQuestArcCount(): number {
+    return this.questArcs.size;
+  }
+
+  /**
+   * Check if a quest arc exists
+   */
+  hasQuestArc(arcId: QuestArcId): boolean {
+    return this.questArcs.has(arcId);
   }
 }

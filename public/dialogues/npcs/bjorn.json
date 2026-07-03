@@ -1,0 +1,318 @@
+{
+  "npcId": "bjorn",
+  "defaultNodeId": "greeting_stranger",
+  "dialogueNodes": {
+    "greeting_stranger": {
+      "id": "greeting_stranger",
+      "conditions": [
+        { "type": "relationship", "operator": "<", "target": "bjorn", "value": 1 }
+      ],
+      "text": "Hmm? Need something, stranger? I've got work to do at the forge.",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "I heard you could repair tools?",
+          "nextNodeId": "explain_repair",
+          "effects": [
+            { "type": "set_flag", "target": "bjorn_met", "value": true }
+          ]
+        },
+        {
+          "text": "Just looking around.",
+          "nextNodeId": "farewell_stranger"
+        }
+      ]
+    },
+    "greeting_acquaintance": {
+      "id": "greeting_acquaintance",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "bjorn", "value": 1 },
+        { "type": "relationship", "operator": "<", "target": "bjorn", "value": 3 }
+      ],
+      "text": "Back again, eh? The forge is always hot and ready. What brings you by?",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "I'd like to craft something.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Do you have any work for me?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just saying hello.",
+          "nextNodeId": "casual_chat_acquaintance"
+        }
+      ]
+    },
+    "greeting_friend": {
+      "id": "greeting_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "bjorn", "value": 3 },
+        { "type": "relationship", "operator": "<", "target": "bjorn", "value": 5 }
+      ],
+      "text": "{{playerName}}! Good to see you. That pickaxe holding up well?",
+      "characterPortrait": "bjorn_happy",
+      "choices": [
+        {
+          "text": "It's working great, thanks!",
+          "nextNodeId": "menu_main",
+          "effects": [
+            { "type": "modify_relationship", "target": "bjorn", "value": 2 }
+          ]
+        },
+        {
+          "text": "Can you craft something for me?",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Got any jobs today?",
+          "nextNodeId": "quest_check"
+        }
+      ]
+    },
+    "greeting_close_friend": {
+      "id": "greeting_close_friend",
+      "conditions": [
+        { "type": "relationship", "operator": ">=", "target": "bjorn", "value": 5 }
+      ],
+      "text": "Ah, my favorite miner! Come in, come in. I've been working on something special I think you'll like.",
+      "characterPortrait": "bjorn_happy",
+      "choices": [
+        {
+          "text": "What have you been working on?",
+          "nextNodeId": "special_offer"
+        },
+        {
+          "text": "I need some crafting done.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Any quests available?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just stopping by to chat.",
+          "nextNodeId": "casual_chat_close"
+        }
+      ]
+    },
+    "explain_repair": {
+      "id": "explain_repair",
+      "text": "Aye, I'm the only smith in town. But I'm running low on ore. Tell you what — bring me some copper from the mine and I'll fix those tools of yours.",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "I'll head to the mine right away.",
+          "nextNodeId": "quest_tutorial_start",
+          "effects": [
+            { "type": "start_quest", "target": "tool_trouble", "value": true },
+            { "type": "set_flag", "target": "mine_unlocked", "value": true }
+          ]
+        },
+        {
+          "text": "Where is the mine?",
+          "nextNodeId": "mine_directions"
+        }
+      ]
+    },
+    "mine_directions": {
+      "id": "mine_directions",
+      "text": "Head north past the town square. You can't miss it — big cave entrance with rail tracks. Watch your step in there.",
+      "characterPortrait": "bjorn_neutral",
+      "nextNodeId": "quest_tutorial_start",
+      "effects": [
+        { "type": "start_quest", "target": "tool_trouble", "value": true },
+        { "type": "set_flag", "target": "mine_unlocked", "value": true }
+      ]
+    },
+    "quest_tutorial_start": {
+      "id": "quest_tutorial_start",
+      "text": "Bring me 2 copper ore and I'll get started on those repairs. Good luck in there!",
+      "characterPortrait": "bjorn_neutral",
+      "nextNodeId": null
+    },
+    "quest_tutorial_return": {
+      "id": "quest_tutorial_return",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "tool_trouble_active", "value": true },
+        { "type": "inventory", "operator": ">=", "target": "copper_ore", "value": 2 }
+      ],
+      "text": "You got the copper! Excellent work. Let me fire up the forge...",
+      "characterPortrait": "bjorn_happy",
+      "nextNodeId": "quest_tutorial_complete",
+      "effects": [
+        { "type": "take_item", "target": "copper_ore", "value": 2 },
+        { "type": "give_item", "target": "basic_pickaxe", "value": 1 },
+        { "type": "set_flag", "target": "tool_trouble_complete", "value": true },
+        { "type": "modify_relationship", "target": "bjorn", "value": 50 }
+      ]
+    },
+    "quest_tutorial_complete": {
+      "id": "quest_tutorial_complete",
+      "text": "There you go — a proper pickaxe! Should make your mining much easier. Come back anytime you need gear crafted.",
+      "characterPortrait": "bjorn_happy",
+      "nextNodeId": null
+    },
+    "menu_main": {
+      "id": "menu_main",
+      "text": "What can I do for you today?",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "I'd like to craft something.",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "Do you have any work for me?",
+          "nextNodeId": "quest_check"
+        },
+        {
+          "text": "Just wanted to chat.",
+          "nextNodeId": "casual_chat_acquaintance"
+        },
+        {
+          "text": "I'll see you later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "menu_crafting": {
+      "id": "menu_crafting",
+      "text": "Let's see what we can make. I specialize in tools — pickaxes, axes, fishing rods, you name it. Bring me the right materials and I'll forge something fine.",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "Show me what you can craft.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_bjorn", "value": true }
+          ]
+        },
+        {
+          "text": "What materials do I need?",
+          "nextNodeId": "crafting_materials"
+        },
+        {
+          "text": "Maybe later.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "crafting_list": {
+      "id": "crafting_list",
+      "text": "Here's what I can make with the right materials. Higher tier gear needs rarer ores, but the results speak for themselves.",
+      "characterPortrait": "bjorn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "set_flag", "target": "viewed_bjorn_crafting", "value": true }
+      ]
+    },
+    "crafting_materials": {
+      "id": "crafting_materials",
+      "text": "Copper tools need just copper ore. Iron needs iron and coal. Silver takes silver, iron, and gems. Gold? Well... that takes everything and more. Start with copper and work your way up.",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "Show me the crafting menu.",
+          "nextNodeId": "crafting_list",
+          "effects": [
+            { "type": "unlock_feature", "target": "crafting_menu_bjorn", "value": true }
+          ]
+        },
+        {
+          "text": "Thanks for the info.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "conditions": [
+        { "type": "quest_flag", "operator": "==", "target": "bjorn_has_quest", "value": true }
+      ],
+      "text": "Actually, yes. I've got a job that could use your skills. Interested?",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "What do you need?",
+          "nextNodeId": "quest_offer"
+        },
+        {
+          "text": "Not right now, thanks.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "text": "I need some materials for a special order. Think you can handle it?",
+      "characterPortrait": "bjorn_neutral",
+      "choices": [
+        {
+          "text": "Count me in!",
+          "nextNodeId": "quest_accepted",
+          "effects": [
+            { "type": "start_quest", "target": "bjorn_current_quest", "value": true }
+          ]
+        },
+        {
+          "text": "Let me think about it.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "quest_accepted": {
+      "id": "quest_accepted",
+      "text": "Good! Check your quest log for the details. I'll be here when you're ready to turn in.",
+      "characterPortrait": "bjorn_happy",
+      "nextNodeId": null
+    },
+    "special_offer": {
+      "id": "special_offer",
+      "text": "I've been experimenting with a new alloy. If you bring me some rare materials, I can forge something truly exceptional.",
+      "characterPortrait": "bjorn_happy",
+      "choices": [
+        {
+          "text": "That sounds amazing!",
+          "nextNodeId": "menu_crafting"
+        },
+        {
+          "text": "I'll keep an eye out for those materials.",
+          "nextNodeId": "farewell"
+        }
+      ]
+    },
+    "casual_chat_acquaintance": {
+      "id": "casual_chat_acquaintance",
+      "text": "Can't complain. Forge keeps me busy. You know, this town's been quiet lately. Good to have fresh faces around.",
+      "characterPortrait": "bjorn_neutral",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "bjorn", "value": 1 }
+      ]
+    },
+    "casual_chat_close": {
+      "id": "casual_chat_close",
+      "text": "You know, I've been smithing for thirty years now. Never thought I'd find someone who appreciated the craft as much as you do. It means a lot.",
+      "characterPortrait": "bjorn_happy",
+      "nextNodeId": null,
+      "effects": [
+        { "type": "modify_relationship", "target": "bjorn", "value": 2 }
+      ]
+    },
+    "farewell_stranger": {
+      "id": "farewell_stranger",
+      "text": "Hmph. Well, come back if you need anything forged.",
+      "characterPortrait": "bjorn_neutral",
+      "nextNodeId": null
+    },
+    "farewell": {
+      "id": "farewell",
+      "text": "Aye, take care out there. The forge'll be here when you need it.",
+      "characterPortrait": "bjorn_neutral",
+      "nextNodeId": null
+    }
+  }
+}

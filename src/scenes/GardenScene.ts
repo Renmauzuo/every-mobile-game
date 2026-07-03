@@ -96,12 +96,25 @@ export default class GardenScene extends Phaser.Scene {
   // Inventory management
   private inventory!: InventoryManager;
   private playerCoins: number = 100; // Starting coins for demo
+  
+  // Hub-passed diminishing returns modifier (from SceneTransitionManager)
+  private hubDiminishingModifier: number = 100;
+  // Save data for return-to-hub flow
+  private returnSaveData: any = undefined;
 
   constructor() {
     super({ key: 'GardenScene' });
   }
 
-  init(data: { playerStats?: PlayerStats; inventory?: InventoryManager; coins?: number; saveData?: any }): void {
+  init(data: { playerStats?: PlayerStats; inventory?: InventoryManager; coins?: number; saveData?: any; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string }): void {
+    // Store save data for return-to-hub flow
+    this.returnSaveData = data.saveData;
+    
+    // Store diminishing returns modifier from hub
+    if (data.diminishingReturnsModifier !== undefined) {
+      this.hubDiminishingModifier = data.diminishingReturnsModifier;
+    }
+
     // Try to load garden state from localStorage
     let gardenState = null;
     try {
@@ -928,8 +941,8 @@ export default class GardenScene extends Phaser.Scene {
     
     if (__DEV__) console.log('Leaving garden, saved state:', gardenState);
     
-    // Return to town hub
-    this.scene.start('TownHubScene');
+    // Return to town hub with save data
+    this.scene.start('TownHubScene', { saveData: this.returnSaveData });
   }
 
   shutdown(): void {
