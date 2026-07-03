@@ -92,7 +92,7 @@ export class DialogueManager {
     // Return cached dialogue if already loaded
     if (this.dialogueFiles.has(npcId)) {
       this.currentFile = this.dialogueFiles.get(npcId)!;
-      console.log(`[DialogueManager] Using cached dialogue for NPC: ${npcId}`);
+      if (__DEV__) console.log(`[DialogueManager] Using cached dialogue for NPC: ${npcId}`);
       return;
     }
 
@@ -114,7 +114,7 @@ export class DialogueManager {
       this.dialogueFiles.set(npcId, file);
       this.currentFile = file;
       
-      console.log(`[DialogueManager] Loaded dialogue for NPC: ${npcId}`);
+      if (__DEV__) console.log(`[DialogueManager] Loaded dialogue for NPC: ${npcId}`);
     } catch (error) {
       console.error(`[DialogueManager] Error loading dialogue for ${npcId}:`, error);
       throw error;
@@ -299,6 +299,6 @@ export class DialogueManager {
     this.dialogueFiles.clear();
     this.currentFile = null;
     this.currentNode = null;
-    console.log('[DialogueManager] Dialogue cache cleared');
+    if (__DEV__) console.log('[DialogueManager] Dialogue cache cleared');
   }
 }

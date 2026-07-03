@@ -2,6 +2,12 @@ import { defineConfig } from 'vite';
 import path from 'path';
 
 export default defineConfig({
+  // Compile-time constants: __DEV__ is replaced with true/false at build time.
+  // In production builds, `if (__DEV__)` blocks are dead-code-eliminated entirely.
+  define: {
+    __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),
+  },
+
   // Test configuration
   test: {
     globals: true,

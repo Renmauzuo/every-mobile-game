@@ -15,7 +15,8 @@
 
 import Phaser from 'phaser';
 import { PlayerStats } from '../types';
-import { PerformanceCalculator } from '../systems/PerformanceCalculator';
+import { PerformanceCalculator, GeneratedReward } from '../systems/PerformanceCalculator';
+import { DiminishingReturnsTracker } from '../systems/DiminishingReturnsTracker';
 
 // Dirt block types by tier (more types = harder to match)
 const DIRT_TYPES_BY_TIER = {
@@ -96,6 +97,7 @@ export default class MineScene extends Phaser.Scene {
   };
   
   private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
+  private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
   private isProcessing: boolean = false;
   
   // Ore spawn chance (affected by luck)
@@ -119,8 +121,10 @@ export default class MineScene extends Phaser.Scene {
     this.oreCollected.clear();
     this.comboMultiplier = 1;
     
-    console.log('MineScene initialized with stats:', this.playerStats);
-    console.log('Moves available:', this.movesRemaining);
+    if (__DEV__) {
+      console.log('MineScene initialized with stats:', this.playerStats);
+      console.log('Moves available:', this.movesRemaining);
+    }
   }
 
   create(): void {
@@ -167,17 +171,17 @@ export default class MineScene extends Phaser.Scene {
     // Quit button
     this.createQuitButton();
 
-    console.log('MineScene created');
-    
-    // Debug: Log the actual board state
-    console.log('=== INITIAL BOARD STATE ===');
-    for (let row = 0; row < this.GRID_SIZE; row++) {
-      const rowStr = [];
-      for (let col = 0; col < this.GRID_SIZE; col++) {
-        const tile = this.grid[row]?.[col];
-        rowStr.push(tile ? tile.typeIndex : 'X');
+    if (__DEV__) {
+      console.log('MineScene created');
+      console.log('=== INITIAL BOARD STATE ===');
+      for (let row = 0; row < this.GRID_SIZE; row++) {
+        const rowStr = [];
+        for (let col = 0; col < this.GRID_SIZE; col++) {
+          const tile = this.grid[row]?.[col];
+          rowStr.push(tile ? tile.typeIndex : 'X');
+        }
+        console.log(`Row ${row}: [${rowStr.join(', ')}]`);
       }
-      console.log(`Row ${row}: [${rowStr.join(', ')}]`);
     }
   }
 
@@ -429,9 +433,11 @@ export default class MineScene extends Phaser.Scene {
       oreId: tile2.oreId,
     };
     
-    console.log(`=== SWAP START ===`);
-    console.log(`tile1: pos=(${pos1.row},${pos1.col}), tileType=${tile1State.tileType}, typeIndex=${tile1State.typeIndex}, oreId=${tile1State.oreId}`);
-    console.log(`tile2: pos=(${pos2.row},${pos2.col}), tileType=${tile2State.tileType}, typeIndex=${tile2State.typeIndex}, oreId=${tile2State.oreId}`);
+    if (__DEV__) {
+      console.log(`=== SWAP START ===`);
+      console.log(`tile1: pos=(${pos1.row},${pos1.col}), tileType=${tile1State.tileType}, typeIndex=${tile1State.typeIndex}, oreId=${tile1State.oreId}`);
+      console.log(`tile2: pos=(${pos2.row},${pos2.col}), tileType=${tile2State.tileType}, typeIndex=${tile2State.typeIndex}, oreId=${tile2State.oreId}`);
+    }
     
     // SIMPLE: Swap all tile properties
     tile1.tileType = tile2State.tileType;
@@ -447,11 +453,11 @@ export default class MineScene extends Phaser.Scene {
     const matches2 = this.findMatches(pos2.row, pos2.col);
     const allMatches = [...matches1, ...matches2];
     
-    console.log(`After swap check: matches1=${matches1.length}, matches2=${matches2.length}`);
+    if (__DEV__) console.log(`After swap check: matches1=${matches1.length}, matches2=${matches2.length}`);
     
     if (allMatches.length === 0) {
       // No matches - swap back
-      console.log('No matches, reverting swap');
+      if (__DEV__) console.log('No matches, reverting swap');
       tile1.tileType = tile1State.tileType;
       tile1.typeIndex = tile1State.typeIndex;
       tile1.oreId = tile1State.oreId;
@@ -463,7 +469,7 @@ export default class MineScene extends Phaser.Scene {
       this.isProcessing = false;
     } else {
       // Valid move!
-      console.log(`Valid match! Processing ${allMatches.length} matched tiles`);
+      if (__DEV__) console.log(`Valid match! Processing ${allMatches.length} matched tiles`);
       this.movesRemaining--;
       this.movesText.setText(`Moves: ${this.movesRemaining}`);
       
@@ -488,7 +494,7 @@ export default class MineScene extends Phaser.Scene {
    * Destroys and recreates the sprite and text to ensure visual update
    */
   private updateTileVisual(tile: Tile): void {
-    console.log(`updateTileVisual called for tile at (${tile.row},${tile.col}), tileType=${tile.tileType}, typeIndex=${tile.typeIndex}, oreId=${tile.oreId}`);
+    if (__DEV__) console.log(`updateTileVisual called for tile at (${tile.row},${tile.col}), tileType=${tile.tileType}, typeIndex=${tile.typeIndex}, oreId=${tile.oreId}`);
     
     // Calculate correct screen position from tile's grid position
     const width = this.cameras.main.width;
@@ -508,7 +514,7 @@ export default class MineScene extends Phaser.Scene {
     if (tile.tileType === 'dirt') {
       const dirtTypes = DIRT_TYPES_BY_TIER[this.mineTier];
       const dirt = dirtTypes[tile.typeIndex!]!;
-      console.log(`  Creating dirt: ${dirt.name} (${dirt.color.toString(16)}) symbol=${dirt.symbol}`);
+      if (__DEV__) console.log(`  Creating dirt: ${dirt.name} (${dirt.color.toString(16)}) symbol=${dirt.symbol}`);
       
       // Create new sprite
       tile.sprite = this.add.rectangle(x, y, this.TILE_SIZE, this.TILE_SIZE, dirt.color);
@@ -529,7 +535,7 @@ export default class MineScene extends Phaser.Scene {
     } else {
       // Find ore by ID
       const ore = this.getOreById(tile.oreId!);
-      console.log(`  Creating ore: ${ore.name} (${ore.color.toString(16)}) symbol=${ore.symbol}`);
+      if (__DEV__) console.log(`  Creating ore: ${ore.name} (${ore.color.toString(16)}) symbol=${ore.symbol}`);
       
       // Create new sprite
       tile.sprite = this.add.rectangle(x, y, this.TILE_SIZE, this.TILE_SIZE, ore.color);
@@ -549,7 +555,7 @@ export default class MineScene extends Phaser.Scene {
       tile.text.setOrigin(0.5);
     }
     
-    console.log(`  New sprite created at (${tile.sprite.x}, ${tile.sprite.y}) with color ${tile.sprite.fillColor?.toString(16)}`);
+    if (__DEV__) console.log(`  New sprite created at (${tile.sprite.x}, ${tile.sprite.y}) with color ${tile.sprite.fillColor?.toString(16)}`);
   }
 
   /**
@@ -571,7 +577,7 @@ export default class MineScene extends Phaser.Scene {
    */
   private findMatches(row: number, col: number): Tile[] {
     const tile = this.grid[row]?.[col];
-    console.log(`findMatches(${row},${col}): tile exists? ${!!tile}, type: ${tile?.tileType}, typeIndex: ${tile?.typeIndex}`);
+    if (__DEV__) console.log(`findMatches(${row},${col}): tile exists? ${!!tile}, type: ${tile?.tileType}, typeIndex: ${tile?.typeIndex}`);
     
     if (!tile || tile.tileType !== 'dirt') return [];
     
@@ -584,7 +590,7 @@ export default class MineScene extends Phaser.Scene {
     // Check left
     for (let c = col - 1; c >= 0; c--) {
       const checkTile = this.grid[row]?.[c];
-      console.log(`  Check left (${row},${c}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
+      if (__DEV__) console.log(`  Check left (${row},${c}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
       if (checkTile && checkTile.tileType === 'dirt' && checkTile.typeIndex === typeIndex) {
         horizontalMatches.push(checkTile);
       } else {
@@ -595,7 +601,7 @@ export default class MineScene extends Phaser.Scene {
     // Check right
     for (let c = col + 1; c < this.GRID_SIZE; c++) {
       const checkTile = this.grid[row]?.[c];
-      console.log(`  Check right (${row},${c}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
+      if (__DEV__) console.log(`  Check right (${row},${c}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
       if (checkTile && checkTile.tileType === 'dirt' && checkTile.typeIndex === typeIndex) {
         horizontalMatches.push(checkTile);
       } else {
@@ -603,7 +609,7 @@ export default class MineScene extends Phaser.Scene {
       }
     }
     
-    console.log(`  Horizontal matches: ${horizontalMatches.length}`);
+    if (__DEV__) console.log(`  Horizontal matches: ${horizontalMatches.length}`);
     if (horizontalMatches.length >= 3) {
       matches.push(...horizontalMatches);
     }
@@ -614,7 +620,7 @@ export default class MineScene extends Phaser.Scene {
     // Check up
     for (let r = row - 1; r >= 0; r--) {
       const checkTile = this.grid[r]?.[col];
-      console.log(`  Check up (${r},${col}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
+      if (__DEV__) console.log(`  Check up (${r},${col}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
       if (checkTile && checkTile.tileType === 'dirt' && checkTile.typeIndex === typeIndex) {
         verticalMatches.push(checkTile);
       } else {
@@ -625,7 +631,7 @@ export default class MineScene extends Phaser.Scene {
     // Check down
     for (let r = row + 1; r < this.GRID_SIZE; r++) {
       const checkTile = this.grid[r]?.[col];
-      console.log(`  Check down (${r},${col}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
+      if (__DEV__) console.log(`  Check down (${r},${col}): typeIndex ${checkTile?.typeIndex} vs ${typeIndex}`);
       if (checkTile && checkTile.tileType === 'dirt' && checkTile.typeIndex === typeIndex) {
         verticalMatches.push(checkTile);
       } else {
@@ -633,14 +639,14 @@ export default class MineScene extends Phaser.Scene {
       }
     }
     
-    console.log(`  Vertical matches: ${verticalMatches.length}`);
+    if (__DEV__) console.log(`  Vertical matches: ${verticalMatches.length}`);
     if (verticalMatches.length >= 3) {
       matches.push(...verticalMatches);
     }
     
     // Remove duplicates
     const result = Array.from(new Set(matches));
-    console.log(`  Total unique matches: ${result.length}`);
+    if (__DEV__) console.log(`  Total unique matches: ${result.length}`);
     return result;
   }
 
@@ -917,7 +923,7 @@ export default class MineScene extends Phaser.Scene {
    * Task 12.4
    */
   private endGame(): void {
-    console.log('Game Over! Ore collected:', this.oreCollected);
+    if (__DEV__) console.log('Game Over! Ore collected:', this.oreCollected);
     
     // Calculate score based on ore collected (weighted by ore value)
     let totalValue = 0;
@@ -936,19 +942,29 @@ export default class MineScene extends Phaser.Scene {
     const tier = this.performanceCalc.calculateRewardTier(normalizedScore, 'mine', this.playerStats);
     const rewards = this.performanceCalc.generateRewards(tier, 'mine', this.playerStats.luck);
     
-    console.log('Total ore value:', totalValue);
-    console.log('Normalized score:', normalizedScore);
-    console.log('Tier:', tier.name);
-    console.log('Rewards:', rewards);
+    // Apply diminishing returns modifier
+    this.diminishingReturns.recordPlay('mine');
+    const dropRateModifier = this.diminishingReturns.getDropRateModifier('mine', 0) / 100;
+    const adjustedRewards = rewards.map(r => ({
+      ...r,
+      quantity: Math.max(1, Math.round(r.quantity * dropRateModifier))
+    }));
+    
+    if (__DEV__) {
+      console.log('Total ore value:', totalValue);
+      console.log('Normalized score:', normalizedScore);
+      console.log('Tier:', tier.name);
+      console.log('Rewards:', adjustedRewards);
+    }
     
     // Show results screen
-    this.showResultsScreen(tier.name, rewards);
+    this.showResultsScreen(tier.name, adjustedRewards);
   }
 
   /**
    * Show results screen with rewards
    */
-  private showResultsScreen(tierName: string, rewards: any[]): void {
+  private showResultsScreen(tierName: string, rewards: GeneratedReward[]): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     

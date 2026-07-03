@@ -15,6 +15,8 @@
 
 import Phaser from 'phaser';
 import { PlayerStats } from '../types';
+import { PerformanceCalculator, GeneratedReward } from '../systems/PerformanceCalculator';
+import { DiminishingReturnsTracker } from '../systems/DiminishingReturnsTracker';
 
 // Resource types for the Forest
 const FOREST_RESOURCES = [
@@ -63,6 +65,8 @@ export default class ForestScene extends Phaser.Scene {
   };
   
   private isProcessing: boolean = false;
+  private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
+  private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
 
   constructor() {
     super({ key: 'ForestScene' });
@@ -82,8 +86,10 @@ export default class ForestScene extends Phaser.Scene {
     this.cards = [];
     this.revealedCards = [];
     
-    console.log('ForestScene initialized with stats:', this.playerStats);
-    console.log('Moves available:', this.movesRemaining);
+    if (__DEV__) {
+      console.log('ForestScene initialized with stats:', this.playerStats);
+      console.log('Moves available:', this.movesRemaining);
+    }
   }
 
   create(): void {
@@ -125,7 +131,7 @@ export default class ForestScene extends Phaser.Scene {
     // Quit button
     this.createQuitButton();
 
-    console.log('ForestScene created');
+    if (__DEV__) console.log('ForestScene created');
   }
 
   /**
@@ -354,7 +360,7 @@ export default class ForestScene extends Phaser.Scene {
     card1.sprite.setStrokeStyle(3, 0x00ff00);
     card2.sprite.setStrokeStyle(3, 0x00ff00);
     
-    console.log(`Match found! Pairs: ${this.pairsMatched}/8, Streak: ${this.consecutiveMatches}`);
+    if (__DEV__) console.log(`Match found! Pairs: ${this.pairsMatched}/8, Streak: ${this.consecutiveMatches}`);
   }
 
   /**
@@ -398,60 +404,101 @@ export default class ForestScene extends Phaser.Scene {
     
     // Calculate score (Task 16.4)
     // Score = (pairsMatched × 100) - (movesUsed × 5) + streakBonus
-    // Note: consecutiveMatches represents the final streak, but we want cumulative streak bonus
-    // For simplicity, we'll use a streak bonus formula based on final consecutive matches
     const streakBonus = this.consecutiveMatches > 1 ? (this.consecutiveMatches * 50) : 0;
-    const finalScore = (this.pairsMatched * 100) - (movesUsed * 5) + streakBonus;
+    const finalScore = Math.max(0, (this.pairsMatched * 100) - (movesUsed * 5) + streakBonus);
     
-    console.log('Forest game ended');
-    console.log('Pairs matched:', this.pairsMatched);
-    console.log('Moves used:', movesUsed);
-    console.log('Streak bonus:', streakBonus);
-    console.log('Final score:', finalScore);
+    // Normalize score and calculate rewards using PerformanceCalculator
+    const normalizedScore = this.performanceCalc.normalizeScore(finalScore, 'forest');
+    const tier = this.performanceCalc.calculateRewardTier(normalizedScore, 'forest', this.playerStats);
+    const rewards = this.performanceCalc.generateRewards(tier, 'forest', this.playerStats.luck);
     
-    // TODO: Normalize score using PerformanceCalculator
-    // TODO: Generate rewards (mushrooms, berries, herbs)
-    // TODO: Apply diminishing returns modifier
-    // TODO: Add resources to inventory
+    // Apply diminishing returns modifier
+    this.diminishingReturns.recordPlay('forest');
+    const dropRateModifier = this.diminishingReturns.getDropRateModifier('forest', 0) / 100;
+    const adjustedRewards = rewards.map(r => ({
+      ...r,
+      quantity: Math.max(1, Math.round(r.quantity * dropRateModifier))
+    }));
     
-    // Show completion message
+    if (__DEV__) {
+      console.log('Forest game ended');
+      console.log('Pairs matched:', this.pairsMatched);
+      console.log('Moves used:', movesUsed);
+      console.log('Streak bonus:', streakBonus);
+      console.log('Final score:', finalScore);
+      console.log('Tier:', tier.name);
+      console.log('Rewards:', adjustedRewards);
+    }
+    
+    // Show completion screen with rewards
+    this.showResultsScreen(tier.name, adjustedRewards, finalScore);
+  }
+  
+  private showResultsScreen(tierName: string, rewards: GeneratedReward[], score: number): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     
     this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
     
+    // Results box
+    const boxWidth = 400;
+    const boxHeight = 400;
+    const box = this.add.graphics();
+    box.fillStyle(0x2d4a2d, 1);
+    box.fillRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 12);
+    box.lineStyle(3, 0x90ee90, 1);
+    box.strokeRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 12);
+    
     const resultText = this.pairsMatched === 8 
       ? 'All Pairs Matched!' 
       : `Game Over - ${this.pairsMatched} / 8 Pairs`;
     
-    const message = this.add.text(width / 2, height / 2 - 100, resultText, {
+    this.add.text(width / 2, height / 2 - 160, resultText, {
       fontFamily: 'Arial',
-      fontSize: '32px',
+      fontSize: '28px',
       color: this.pairsMatched === 8 ? '#00ff00' : '#ffff00',
       fontStyle: 'bold',
-    });
-    message.setOrigin(0.5);
+    }).setOrigin(0.5);
     
-    // Show score details
-    const scoreDetails = this.add.text(width / 2, height / 2 - 40, 
-      `Score: ${finalScore}\n` +
-      `Moves: ${movesUsed} | Streak Bonus: +${streakBonus}`,
-      {
-        fontFamily: 'Arial',
-        fontSize: '18px',
-        color: '#ffffff',
-        align: 'center',
-        lineSpacing: 8,
+    // Score and tier
+    this.add.text(width / 2, height / 2 - 110, `Score: ${score}  |  ${tierName}`, {
+      fontFamily: 'Arial',
+      fontSize: '18px',
+      color: '#90ee90',
+    }).setOrigin(0.5);
+    
+    // Rewards section
+    let yOffset = height / 2 - 70;
+    this.add.text(width / 2, yOffset, 'Rewards:', {
+      fontFamily: 'Arial',
+      fontSize: '20px',
+      color: '#ffffff',
+    }).setOrigin(0.5);
+    
+    yOffset += 30;
+    if (rewards.length > 0) {
+      for (const reward of rewards) {
+        this.add.text(width / 2, yOffset, `${reward.quantity}x ${reward.resourceId}`, {
+          fontFamily: 'Arial',
+          fontSize: '16px',
+          color: '#d4a574',
+        }).setOrigin(0.5);
+        yOffset += 24;
       }
-    );
-    scoreDetails.setOrigin(0.5);
+    } else {
+      this.add.text(width / 2, yOffset, 'No bonus rewards', {
+        fontFamily: 'Arial',
+        fontSize: '16px',
+        color: '#888888',
+      }).setOrigin(0.5);
+    }
     
     // Return to hub button
-    const returnButton = this.add.rectangle(width / 2, height / 2 + 50, 200, 60, 0x4a7c4a);
+    const returnButton = this.add.rectangle(width / 2, height / 2 + 150, 200, 60, 0x4a7c4a);
     returnButton.setStrokeStyle(2, 0xffffff);
     returnButton.setInteractive({ useHandCursor: true });
     
-    const returnText = this.add.text(width / 2, height / 2 + 50, 'Return to Town', {
+    const returnText = this.add.text(width / 2, height / 2 + 150, 'Return to Town', {
       fontFamily: 'Arial',
       fontSize: '20px',
       color: '#ffffff',
@@ -459,6 +506,8 @@ export default class ForestScene extends Phaser.Scene {
     });
     returnText.setOrigin(0.5);
     
+    returnButton.on('pointerover', () => returnButton.setScale(1.05));
+    returnButton.on('pointerout', () => returnButton.setScale(1.0));
     returnButton.on('pointerdown', () => {
       this.scene.start('TownHubScene');
     });

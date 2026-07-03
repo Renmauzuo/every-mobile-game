@@ -16,6 +16,8 @@
 
 import Phaser from 'phaser';
 import { PlayerStats } from '../types';
+import { PerformanceCalculator, GeneratedReward } from '../systems/PerformanceCalculator';
+import { DiminishingReturnsTracker } from '../systems/DiminishingReturnsTracker';
 
 // Shape types available in the palette
 const SHAPE_TYPES = ['circle', 'square', 'triangle', 'star'] as const;
@@ -77,6 +79,8 @@ export default class StudioScene extends Phaser.Scene {
   };
   
   private timerEvent!: Phaser.Time.TimerEvent;
+  private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
+  private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
 
   constructor() {
     super({ key: 'StudioScene' });
@@ -93,7 +97,7 @@ export default class StudioScene extends Phaser.Scene {
     this.selectedShape = 'circle';
     this.selectedColor = COLOR_PALETTE[0].hex;
     
-    console.log('StudioScene initialized with stats:', this.playerStats);
+    if (__DEV__) console.log('StudioScene initialized with stats:', this.playerStats);
   }
 
   create(): void {
@@ -147,7 +151,7 @@ export default class StudioScene extends Phaser.Scene {
     // Start timer
     this.startTimer();
 
-    console.log('StudioScene created with', this.targetPattern.length, 'shapes in target pattern');
+    if (__DEV__) console.log('StudioScene created with', this.targetPattern.length, 'shapes in target pattern');
   }
 
   /**
@@ -689,7 +693,6 @@ export default class StudioScene extends Phaser.Scene {
       );
       if (placed) {
         correctCount++;
-        // Pixel distance is 0 for exact matches (same cell)
         totalPixelDistance += 0;
       } else {
         // Find closest placed shape for this target (for distance calculation)
@@ -712,35 +715,46 @@ export default class StudioScene extends Phaser.Scene {
     const timeBonus = this.timeRemaining > 0 ? this.timeRemaining * 10 : 0;
     
     // Perfect bonus: +200 if ALL shapes match exactly (Task 17.4)
-    // "within 5px" means exact cell match in our grid system
     const isPerfect = correctCount === this.targetPattern.length;
     const perfectBonus = isPerfect ? 200 : 0;
     
     // Score = (correctPlacements × accuracy) + timeBonus + perfectBonus
     const score = (correctCount * accuracy) + timeBonus + perfectBonus;
 
-    console.log('StudioScene ended:', {
-      correctCount,
-      totalShapes: this.targetPattern.length,
-      accuracy: accuracy.toFixed(1) + '%',
-      timeBonus,
-      perfectBonus,
-      finalScore: score,
-    });
+    // Normalize score and calculate rewards using PerformanceCalculator
+    const normalizedScore = this.performanceCalc.normalizeScore(score, 'studio');
+    const tier = this.performanceCalc.calculateRewardTier(normalizedScore, 'studio', this.playerStats);
+    const rewards = this.performanceCalc.generateRewards(tier, 'studio', this.playerStats.luck);
+    
+    // Apply diminishing returns modifier
+    this.diminishingReturns.recordPlay('studio');
+    const dropRateModifier = this.diminishingReturns.getDropRateModifier('studio', 0) / 100;
+    const adjustedRewards = rewards.map(r => ({
+      ...r,
+      quantity: Math.max(1, Math.round(r.quantity * dropRateModifier))
+    }));
 
-    // TODO: Normalize score using PerformanceCalculator
-    // TODO: Generate rewards (art supplies, pigments, canvases)
-    // TODO: Apply diminishing returns modifier
-    // TODO: Add resources to inventory
+    if (__DEV__) {
+      console.log('StudioScene ended:', {
+        correctCount,
+        totalShapes: this.targetPattern.length,
+        accuracy: accuracy.toFixed(1) + '%',
+        timeBonus,
+        perfectBonus,
+        finalScore: score,
+        tier: tier.name,
+        rewards: adjustedRewards,
+      });
+    }
 
     // Show results screen
-    this.showResults(correctCount, accuracy, score, isPerfect);
+    this.showResults(correctCount, accuracy, score, isPerfect, tier.name, adjustedRewards);
   }
 
   /**
    * Show the results screen
    */
-  private showResults(correctCount: number, accuracy: number, score: number, isPerfect: boolean): void {
+  private showResults(correctCount: number, accuracy: number, score: number, isPerfect: boolean, tierName: string, rewards: GeneratedReward[]): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
@@ -748,57 +762,83 @@ export default class StudioScene extends Phaser.Scene {
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
 
     // Results panel
-    const panel = this.add.rectangle(width / 2, height / 2, 400, 350, 0xffffff);
+    const panel = this.add.rectangle(width / 2, height / 2, 400, 420, 0xffffff);
     panel.setStrokeStyle(4, 0x333333);
 
-    this.add.text(width / 2, height / 2 - 140, 'Session Complete!', {
+    this.add.text(width / 2, height / 2 - 180, 'Session Complete!', {
       fontFamily: 'Arial',
-      fontSize: '32px',
+      fontSize: '28px',
       color: '#333333',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height / 2 - 80, `Shapes Matched: ${correctCount}/${this.targetPattern.length}`, {
+    this.add.text(width / 2, height / 2 - 130, `Shapes Matched: ${correctCount}/${this.targetPattern.length}`, {
       fontFamily: 'Arial',
-      fontSize: '20px',
+      fontSize: '18px',
       color: '#333333',
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height / 2 - 50, `Accuracy: ${accuracy.toFixed(1)}%`, {
+    this.add.text(width / 2, height / 2 - 100, `Accuracy: ${accuracy.toFixed(1)}%  |  Score: ${Math.floor(score)}`, {
       fontFamily: 'Arial',
-      fontSize: '20px',
+      fontSize: '16px',
       color: '#333333',
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height / 2 - 20, `Score: ${Math.floor(score)}`, {
+    this.add.text(width / 2, height / 2 - 70, `Performance: ${tierName}`, {
       fontFamily: 'Arial',
-      fontSize: '20px',
-      color: '#333333',
+      fontSize: '16px',
+      color: '#4a7c4a',
     }).setOrigin(0.5);
     
     // Perfect bonus indicator
     if (isPerfect) {
-      this.add.text(width / 2, height / 2 + 10, '🌟 PERFECT PATTERN! 🌟', {
+      this.add.text(width / 2, height / 2 - 45, '🌟 PERFECT PATTERN! 🌟', {
         fontFamily: 'Arial',
-        fontSize: '18px',
+        fontSize: '16px',
         color: '#ffd700',
         fontStyle: 'bold',
       }).setOrigin(0.5);
     }
 
-    // TODO: Add rewards display when PerformanceCalculator is integrated
+    // Rewards section
+    let yOffset = height / 2 - 10;
+    this.add.text(width / 2, yOffset, 'Rewards:', {
+      fontFamily: 'Arial',
+      fontSize: '18px',
+      color: '#333333',
+    }).setOrigin(0.5);
+    
+    yOffset += 26;
+    if (rewards.length > 0) {
+      for (const reward of rewards) {
+        this.add.text(width / 2, yOffset, `${reward.quantity}x ${reward.resourceId}`, {
+          fontFamily: 'Arial',
+          fontSize: '15px',
+          color: '#8b5e3c',
+        }).setOrigin(0.5);
+        yOffset += 22;
+      }
+    } else {
+      this.add.text(width / 2, yOffset, 'No bonus rewards', {
+        fontFamily: 'Arial',
+        fontSize: '15px',
+        color: '#888888',
+      }).setOrigin(0.5);
+    }
 
     // Continue button
-    const continueBtn = this.add.rectangle(width / 2, height / 2 + 100, 150, 50, 0x4CAF50);
+    const continueBtn = this.add.rectangle(width / 2, height / 2 + 170, 150, 50, 0x4CAF50);
     continueBtn.setStrokeStyle(2, 0x333333);
     continueBtn.setInteractive({ useHandCursor: true });
 
-    const continueText = this.add.text(width / 2, height / 2 + 100, 'Continue', {
+    const continueText = this.add.text(width / 2, height / 2 + 170, 'Continue', {
       fontFamily: 'Arial',
-      fontSize: '24px',
+      fontSize: '22px',
       color: '#ffffff',
     }).setOrigin(0.5);
 
+    continueBtn.on('pointerover', () => continueBtn.setScale(1.05));
+    continueBtn.on('pointerout', () => continueBtn.setScale(1.0));
     continueBtn.on('pointerdown', () => {
       this.scene.start('TownHubScene');
     });

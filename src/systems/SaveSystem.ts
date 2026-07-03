@@ -89,7 +89,7 @@ export class SaveSystem {
       const json = JSON.stringify(data);
       localStorage.setItem(SAVE_KEY, json);
 
-      console.log(`[SaveSystem] Game saved successfully at ${new Date(data.timestamp).toLocaleTimeString()}`);
+      if (__DEV__) console.log(`[SaveSystem] Game saved successfully at ${new Date(data.timestamp).toLocaleTimeString()}`);
     } catch (error) {
       console.error('[SaveSystem] Save failed:', error);
       throw new Error(`Failed to save game: ${error}`);
@@ -109,7 +109,7 @@ export class SaveSystem {
       // Attempt to load primary save
       const json = localStorage.getItem(SAVE_KEY);
       if (!json) {
-        console.log('[SaveSystem] No save data found');
+        if (__DEV__) console.log('[SaveSystem] No save data found');
         return null;
       }
 
@@ -130,11 +130,11 @@ export class SaveSystem {
 
       // Check version and migrate if necessary
       if (data.version !== CURRENT_SAVE_VERSION) {
-        console.log(`[SaveSystem] Migrating save from version ${data.version} to ${CURRENT_SAVE_VERSION}`);
+        if (__DEV__) console.log(`[SaveSystem] Migrating save from version ${data.version} to ${CURRENT_SAVE_VERSION}`);
         data = await this.migrateToLatest(data);
       }
 
-      console.log(`[SaveSystem] Game loaded successfully from ${new Date(data.timestamp).toLocaleTimeString()}`);
+      if (__DEV__) console.log(`[SaveSystem] Game loaded successfully from ${new Date(data.timestamp).toLocaleTimeString()}`);
       return data;
 
     } catch (error) {
@@ -224,7 +224,7 @@ export class SaveSystem {
           // Backup is valid, restore it as primary
           localStorage.setItem(SAVE_KEY, backup);
           this.showNotification('Primary save corrupted. Loaded backup from previous session.');
-          console.log('[SaveSystem] Successfully recovered from backup');
+          if (__DEV__) console.log('[SaveSystem] Successfully recovered from backup');
           return data;
         }
       } catch (backupError) {
@@ -331,7 +331,7 @@ export class SaveSystem {
       }
     }, intervalMs);
 
-    console.log(`[SaveSystem] Auto-save started (interval: ${intervalMs}ms)`);
+    if (__DEV__) console.log(`[SaveSystem] Auto-save started (interval: ${intervalMs}ms)`);
   }
 
   /**
@@ -341,7 +341,7 @@ export class SaveSystem {
     if (this.autoSaveTimer !== null) {
       clearInterval(this.autoSaveTimer);
       this.autoSaveTimer = null;
-      console.log('[SaveSystem] Auto-save stopped');
+      if (__DEV__) console.log('[SaveSystem] Auto-save stopped');
     }
   }
 
@@ -376,7 +376,7 @@ export class SaveSystem {
   deleteSave(): void {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(BACKUP_KEY);
-    console.log('[SaveSystem] Save data deleted');
+    if (__DEV__) console.log('[SaveSystem] Save data deleted');
   }
 
   /**

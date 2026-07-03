@@ -25,7 +25,7 @@ export default class TownHubScene extends Phaser.Scene {
     this.startTutorial = data.startTutorial ?? false;
     this.saveData = data.saveData;
 
-    console.log('TownHubScene initialized:', {
+    if (__DEV__) console.log('TownHubScene initialized:', {
       isNewGame: this.isNewGame,
       startTutorial: this.startTutorial,
       hasSaveData: !!this.saveData,
@@ -76,7 +76,7 @@ export default class TownHubScene extends Phaser.Scene {
     // Back to menu button
     this.createBackButton();
 
-    console.log('TownHubScene created successfully');
+    if (__DEV__) console.log('TownHubScene created successfully');
   }
 
   /**
@@ -234,7 +234,7 @@ export default class TownHubScene extends Phaser.Scene {
 
       // Click handler
       hitZone.on('pointerup', () => {
-        console.log(`Navigating to ${name} (${sceneKey})`);
+        if (__DEV__) console.log(`Navigating to ${name} (${sceneKey})`);
         
         // Check if scene exists
         if (this.scene.get(sceneKey)) {
@@ -367,7 +367,7 @@ export default class TownHubScene extends Phaser.Scene {
 
     // Click handler
     hitZone.on('pointerup', () => {
-      console.log('Returning to MainMenuScene');
+      if (__DEV__) console.log('Returning to MainMenuScene');
       this.scene.start('MainMenuScene');
     });
   }

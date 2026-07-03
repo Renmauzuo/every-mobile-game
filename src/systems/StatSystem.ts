@@ -87,7 +87,7 @@ export class StatSystem {
     // Increase base stat with bounds checking [0, 100]
     this.baseStats[stat] = Math.min(100, this.baseStats[stat] + amount);
     
-    console.log(`[StatSystem] ${stat} increased by ${amount} to ${this.baseStats[stat]}`);
+    if (__DEV__) console.log(`[StatSystem] ${stat} increased by ${amount} to ${this.baseStats[stat]}`);
   }
 
   /**
@@ -104,7 +104,7 @@ export class StatSystem {
     // Decrease base stat with bounds checking [0, 100]
     this.baseStats[stat] = Math.max(0, this.baseStats[stat] - amount);
     
-    console.log(`[StatSystem] ${stat} decreased by ${amount} to ${this.baseStats[stat]}`);
+    if (__DEV__) console.log(`[StatSystem] ${stat} decreased by ${amount} to ${this.baseStats[stat]}`);
   }
 
   /**
@@ -118,7 +118,7 @@ export class StatSystem {
     // Clamp to valid range [0, 100]
     this.baseStats[stat] = Math.max(0, Math.min(100, value));
     
-    console.log(`[StatSystem] ${stat} set to ${this.baseStats[stat]}`);
+    if (__DEV__) console.log(`[StatSystem] ${stat} set to ${this.baseStats[stat]}`);
   }
 
   /**
@@ -145,7 +145,7 @@ export class StatSystem {
       sessionsRemaining: duration,
     });
 
-    console.log(`[StatSystem] Temporary boost applied: +${amount} ${stat} for ${duration} sessions`);
+    if (__DEV__) console.log(`[StatSystem] Temporary boost applied: +${amount} ${stat} for ${duration} sessions`);
   }
 
   /**
@@ -167,7 +167,7 @@ export class StatSystem {
     this.activeBoosts = this.activeBoosts.filter(boost => {
       if (boost.sessionsRemaining <= 0) {
         expiredStats.push(boost.stat);
-        console.log(`[StatSystem] Temporary boost expired: ${boost.stat}`);
+        if (__DEV__) console.log(`[StatSystem] Temporary boost expired: ${boost.stat}`);
         return false;
       }
       return true;
@@ -195,7 +195,7 @@ export class StatSystem {
     this.activeBoosts = [];
     
     if (count > 0) {
-      console.log(`[StatSystem] Cleared ${count} active boost(s)`);
+      if (__DEV__) console.log(`[StatSystem] Cleared ${count} active boost(s)`);
     }
   }
 
@@ -206,7 +206,7 @@ export class StatSystem {
    */
   loadBoosts(boosts: Array<{ stat: keyof PlayerStats; amount: number; sessionsRemaining: number }>): void {
     this.activeBoosts = boosts.map(b => ({ ...b }));
-    console.log(`[StatSystem] Loaded ${boosts.length} active boost(s)`);
+    if (__DEV__) console.log(`[StatSystem] Loaded ${boosts.length} active boost(s)`);
   }
 
   /**
@@ -216,7 +216,7 @@ export class StatSystem {
   resetToDefaults(): void {
     this.baseStats = { ...DEFAULT_STATS };
     this.activeBoosts = [];
-    console.log('[StatSystem] Stats reset to defaults');
+    if (__DEV__) console.log('[StatSystem] Stats reset to defaults');
   }
 
   /**

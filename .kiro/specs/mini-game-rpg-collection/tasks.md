@@ -490,7 +490,7 @@ The implementation progresses from foundational infrastructure through core game
   - Apply luck to seed attribute quality in generateHarvestedSeeds()
   - _Requirements: 12.2, 12.6, 12.7, 12.10_
 
-- [~] 13.5 Implement Garden session completion and rewards
+- [x] 13.5 Implement Garden session completion and rewards
   - On session timer expires, calculate score
   - Score = (cropsHarvested × cropQuality) + perfectTimingBonus + varietyBonus
   - Normalize score, get reward tier, generate resources
@@ -498,7 +498,6 @@ The implementation progresses from foundational infrastructure through core game
   - Add resources to inventory
   - Display reward summary
   - _Requirements: 18.3, 8.1, 9.2_
-  - _Note: Score calculation and PerformanceCalculator integration complete. TODO: DiminishingReturnsTracker integration and reward generation._
 
 ### 14. Mini-Game 3: Library (Word Puzzle)
 
@@ -520,22 +519,20 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 1.8, 18.2_
 
 
-- [~] 14.3 Apply player stats to Library mini-game
+- [x] 14.3 Apply player stats to Library mini-game
   - Calculate time limit: base 120s × (1.0 + stamina / 200)
   - At perception 50+: highlight unused letters
   - At perception 70+: show word hints (partial reveals)
   - Apply luck to rare word bonus scoring
   - _Requirements: 12.2, 12.6, 12.8, 12.10_
-  - _Note: Time limit calculation complete. TODO: Perception-based features (letter highlighting, hints) and luck bonuses._
 
-- [~] 14.4 Implement Library session completion and rewards
+- [x] 14.4 Implement Library session completion and rewards
   - On time expires, calculate score: totalWords × avgWordLength × rarityMultiplier
   - Word length scoring: 3-letter=10pts, 4-letter=25pts, 5-letter=50pts, 6+=100pts
   - Normalize score, get reward tier, generate resources (books, recipes, lore items)
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
-  - _Note: Basic scoring implemented. TODO: PerformanceCalculator integration, reward generation._
 
 ### 15. Mini-Game 4: Fishing Dock (Timing/Rhythm)
 
@@ -564,14 +561,13 @@ The implementation progresses from foundational infrastructure through core game
   - Apply luck to rare fish spawn rate
   - _Requirements: 12.2, 12.6, 12.7, 12.9, 12.10_
 
-- [~] 15.4 Implement Fishing Dock session completion and rewards
+- [x] 15.4 Implement Fishing Dock session completion and rewards
   - Calculate score: sum of (fish.size × fish.rarity × perfectHitMultiplier)
   - PerfectHitMultiplier: 2x if all timing hits perfect, else 1x
   - Normalize score, get reward tier, generate resources (fish, shells, pearls)
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
-  - _Note: Score calculation and PerformanceCalculator integration complete. TODO: DiminishingReturnsTracker integration and reward generation._
 
 ### 16. Mini-Game 5: Forest (Memory/Concentration)
 
@@ -597,16 +593,14 @@ The implementation progresses from foundational infrastructure through core game
   - Apply perception to reveal duration: 2.0s base → 3.5s at 100 perception
   - Apply luck: chance for "hint" revealing one unmatched pair after failed match
   - _Requirements: 12.2, 12.6, 12.8, 12.10_
-  - _Note: Moves calculation complete. TODO: Perception reveal duration and luck hint features._
 
-- [~] 16.4 Implement Forest session completion and rewards
+- [x] 16.4 Implement Forest session completion and rewards
   - Calculate score: (pairsMatched × 100) - (moves × 5) + streakBonus
   - StreakBonus: +50 per consecutive match without failure
   - Normalize score, get reward tier, generate resources (mushrooms, berries, herbs)
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
-  - _Note: Score calculation complete. TODO: PerformanceCalculator integration, reward generation._
 
 ### 17. Mini-Game 6: Studio (Pattern Puzzle)
 
@@ -633,7 +627,7 @@ The implementation progresses from foundational infrastructure through core game
   - Apply luck to perfect placement bonus scoring
   - _Requirements: 12.2, 12.8, 12.9, 12.10_
 
-- [~] 17.4 Implement Studio session completion and rewards
+- [x] 17.4 Implement Studio session completion and rewards
   - On time expires or player clicks "Check", compare placed shapes to target
   - Calculate accuracy: pixel distance for each shape
   - Score = (correctPlacements × accuracy) + timeBonus + perfectBonus
@@ -642,7 +636,6 @@ The implementation progresses from foundational infrastructure through core game
   - Apply diminishing returns modifier
   - Add resources to inventory, display summary
   - _Requirements: 18.3, 8.1, 9.2_
-  - _Note: Score calculation and perfect bonus logic complete. TODO: PerformanceCalculator integration, reward generation._
 
 
 ### 18. Checkpoint - Mini-Games Validation

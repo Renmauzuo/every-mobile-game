@@ -108,7 +108,7 @@ export default class GardenScene extends Phaser.Scene {
       const saved = localStorage.getItem('gardenState');
       if (saved) {
         gardenState = JSON.parse(saved);
-        console.log('Loaded garden state from localStorage');
+        if (__DEV__) console.log('Loaded garden state from localStorage');
       }
     } catch (error) {
       console.error('Failed to load garden state:', error);
@@ -129,7 +129,7 @@ export default class GardenScene extends Phaser.Scene {
         this.activeSeedType = savedSeed;
       }
       (this as any).savedGardenState = gardenState.plots;
-      console.log('Loaded saved garden state with', gardenState.plots.length, 'plots, coins:', gardenState.coins);
+      if (__DEV__) console.log('Loaded saved garden state with', gardenState.plots.length, 'plots, coins:', gardenState.coins);
     } else {
       // Initialize coins (default 100 for demo, would come from save data)
       this.playerCoins = data.coins ?? 100;
@@ -138,8 +138,8 @@ export default class GardenScene extends Phaser.Scene {
     this.cropsHarvested = 0;
     this.isShopOpen = false;
     
-    console.log('GardenScene initialized with stats:', this.playerStats);
-    console.log('Starting coins:', this.playerCoins);
+    if (__DEV__) console.log('GardenScene initialized with stats:', this.playerStats);
+    if (__DEV__) console.log('Starting coins:', this.playerCoins);
   }
 
   create(): void {
@@ -200,7 +200,7 @@ export default class GardenScene extends Phaser.Scene {
     // Start periodic update to check crop growth
     this.startUpdateLoop();
 
-    console.log('GardenScene created');
+    if (__DEV__) console.log('GardenScene created');
   }
 
   /**
@@ -299,7 +299,7 @@ export default class GardenScene extends Phaser.Scene {
       }
     }
     
-    console.log(`Created ${totalPlots} plots in ${rows}x${cols} grid`);
+    if (__DEV__) console.log(`Created ${totalPlots} plots in ${rows}x${cols} grid`);
   }
 
   /**
@@ -507,7 +507,7 @@ export default class GardenScene extends Phaser.Scene {
         this.activeSeedType = crop;
         this.activeSeedText.setText(`Active: ${crop.name} (${crop.price} coins)`);
         
-        console.log(`Selected ${crop.name} seeds as active type`);
+        if (__DEV__) console.log(`Selected ${crop.name} seeds as active type`);
         
         // Close shop after selection
         this.toggleShop();
@@ -589,7 +589,7 @@ export default class GardenScene extends Phaser.Scene {
             totalEarned += earnings;
             itemsSold += quantity;
             soldItems.push(`${quantity}x ${cropConfig.name}`);
-            console.log(`Sold ${quantity}x ${cropConfig.name} for ${earnings} coins`);
+            if (__DEV__) console.log(`Sold ${quantity}x ${cropConfig.name} for ${earnings} coins`);
           }
         }
       }
@@ -601,10 +601,10 @@ export default class GardenScene extends Phaser.Scene {
       this.coinsText.setText(`Coins: ${this.playerCoins}`);
       
       // Show feedback
-      console.log(`Sold ${itemsSold} crops for ${totalEarned} coins:`, soldItems);
+      if (__DEV__) console.log(`Sold ${itemsSold} crops for ${totalEarned} coins:`, soldItems);
       this.showSellFeedback(totalEarned, itemsSold);
     } else {
-      console.log('No unlocked crops to sell');
+      if (__DEV__) console.log('No unlocked crops to sell');
       this.showSellFeedback(0, 0);
     }
   }
@@ -655,7 +655,7 @@ export default class GardenScene extends Phaser.Scene {
         }
       }
     }
-    console.log('No empty plots available!');
+    if (__DEV__) console.log('No empty plots available!');
   }
 
   /**
@@ -676,9 +676,9 @@ export default class GardenScene extends Phaser.Scene {
         this.inventory.addItem(`seed_${this.activeSeedType.id}`, 1);
         this.plantSeed(plot, seed.attributes);
         
-        console.log(`Planted ${this.activeSeedType.name} for ${this.activeSeedType.price} coins`);
+        if (__DEV__) console.log(`Planted ${this.activeSeedType.name} for ${this.activeSeedType.price} coins`);
       } else {
-        console.log(`Not enough coins! Need ${this.activeSeedType.price}, have ${this.playerCoins}`);
+        if (__DEV__) console.log(`Not enough coins! Need ${this.activeSeedType.price}, have ${this.playerCoins}`);
         // TODO: Show visual feedback for insufficient coins
       }
     }
@@ -699,7 +699,7 @@ export default class GardenScene extends Phaser.Scene {
     plot.plantedTimestamp = now;
     plot.maturityTimestamp = now + growthTimeMs;
     
-    console.log(`Planted ${seedAttributes.variety} at (${plot.row},${plot.col}), will mature in ${growthTimeMs / 1000}s`);
+    if (__DEV__) console.log(`Planted ${seedAttributes.variety} at (${plot.row},${plot.col}), will mature in ${growthTimeMs / 1000}s`);
     
     this.updatePlotVisual(plot);
   }
@@ -714,7 +714,7 @@ export default class GardenScene extends Phaser.Scene {
     }
     
     const variety = plot.seedAttributes.variety;
-    console.log(`Harvested ${variety} from (${plot.row},${plot.col})`);
+    if (__DEV__) console.log(`Harvested ${variety} from (${plot.row},${plot.col})`);
     
     // Find crop variety config for base yield
     const cropConfig = CROP_VARIETIES.find(c => c.name.toLowerCase() === variety.toLowerCase());
@@ -730,7 +730,7 @@ export default class GardenScene extends Phaser.Scene {
     // Add resources to inventory
     const resourceId = cropConfig?.id || variety.toLowerCase();
     this.inventory.addItem(`resource_${resourceId}`, finalYield);
-    console.log(`Added ${finalYield}x ${resourceId} to inventory`);
+    if (__DEV__) console.log(`Added ${finalYield}x ${resourceId} to inventory`);
     
     // Generate harvested seeds with variable attributes (Task 13.3)
     const harvestedSeedAttributes = generateHarvestedSeeds(
@@ -742,10 +742,10 @@ export default class GardenScene extends Phaser.Scene {
     harvestedSeedAttributes.forEach((seedAttrs) => {
       const seed = createHarvestedSeed(seedAttrs, resourceId);
       this.inventory.addItem(`seed_${resourceId}_gen${seedAttrs.generation}`, 1);
-      console.log(`Generated seed:`, seed.name, 'yield:', seedAttrs.yieldMultiplier.toFixed(2));
+      if (__DEV__) console.log(`Generated seed:`, seed.name, 'yield:', seedAttrs.yieldMultiplier.toFixed(2));
     });
     
-    console.log(`Generated ${harvestedSeedAttributes.length} seeds from harvest`);
+    if (__DEV__) console.log(`Generated ${harvestedSeedAttributes.length} seeds from harvest`);
     
     // Increment harvest count
     this.cropsHarvested++;
@@ -834,7 +834,7 @@ export default class GardenScene extends Phaser.Scene {
           plot.growthStage = newStage;
           this.updatePlotVisual(plot);
           if (newStage === GrowthStage.MATURE) {
-            console.log(`Crop at (${plot.row},${plot.col}) is now MATURE`);
+            if (__DEV__) console.log(`Crop at (${plot.row},${plot.col}) is now MATURE`);
           }
         }
       }
@@ -880,7 +880,7 @@ export default class GardenScene extends Phaser.Scene {
         this.updatePlotVisual(plot);
       }
     }
-    console.log('Garden state restored');
+    if (__DEV__) console.log('Garden state restored');
   }
 
   /**
@@ -921,12 +921,12 @@ export default class GardenScene extends Phaser.Scene {
     // Save to localStorage directly for persistence
     try {
       localStorage.setItem('gardenState', JSON.stringify(gardenState));
-      console.log('Garden state saved to localStorage');
+      if (__DEV__) console.log('Garden state saved to localStorage');
     } catch (error) {
       console.error('Failed to save garden state:', error);
     }
     
-    console.log('Leaving garden, saved state:', gardenState);
+    if (__DEV__) console.log('Leaving garden, saved state:', gardenState);
     
     // Return to town hub
     this.scene.start('TownHubScene');

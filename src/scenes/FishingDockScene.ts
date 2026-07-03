@@ -15,7 +15,8 @@
 
 import Phaser from 'phaser';
 import { PlayerStats } from '../types';
-import { PerformanceCalculator } from '../systems/PerformanceCalculator';
+import { PerformanceCalculator, GeneratedReward } from '../systems/PerformanceCalculator';
+import { DiminishingReturnsTracker } from '../systems/DiminishingReturnsTracker';
 
 // Fish types by depth and rarity
 interface FishType {
@@ -64,6 +65,7 @@ export default class FishingDockScene extends Phaser.Scene {
   };
   
   private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
+  private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
   
   // Session tracking
   private sessionTime: number = 120; // 2 minutes base
@@ -132,8 +134,10 @@ export default class FishingDockScene extends Phaser.Scene {
     this.castPower = 0;
     this.currentDepth = 'shallow';
     
-    console.log('FishingDockScene initialized with stats:', this.playerStats);
-    console.log('Session time:', this.sessionTime, 'seconds');
+    if (__DEV__) {
+      console.log('FishingDockScene initialized with stats:', this.playerStats);
+      console.log('Session time:', this.sessionTime, 'seconds');
+    }
   }
 
   create(): void {
@@ -196,7 +200,7 @@ export default class FishingDockScene extends Phaser.Scene {
     // Quit button
     this.createQuitButton();
 
-    console.log('FishingDockScene created');
+    if (__DEV__) console.log('FishingDockScene created');
   }
 
   /**
@@ -1138,26 +1142,34 @@ export default class FishingDockScene extends Phaser.Scene {
     // Normalize score using PerformanceCalculator
     const normalizedScore = this.performanceCalc.normalizeScore(calculatedScore, 'fishing_dock');
     const tier = this.performanceCalc.calculateRewardTier(normalizedScore, 'fishing_dock', this.playerStats);
+    const rewards = this.performanceCalc.generateRewards(tier, 'fishing_dock', this.playerStats.luck);
     
-    console.log('Fishing session ended');
-    console.log('Total score:', calculatedScore);
-    console.log('Normalized score:', normalizedScore);
-    console.log('Reward tier:', tier);
-    console.log('Fish caught:', this.fishCaught.length);
-    console.log('Perfect catch bonus:', allPerfect);
+    // Apply diminishing returns modifier
+    this.diminishingReturns.recordPlay('fishing_dock');
+    const dropRateModifier = this.diminishingReturns.getDropRateModifier('fishing_dock', 0) / 100;
+    const adjustedRewards = rewards.map(r => ({
+      ...r,
+      quantity: Math.max(1, Math.round(r.quantity * dropRateModifier))
+    }));
     
-    // TODO: Apply diminishing returns modifier (needs DiminishingReturnsTracker integration)
-    // TODO: Generate rewards based on tier (fish, shells, pearls resources)
-    // TODO: Add resources to inventory
+    if (__DEV__) {
+      console.log('Fishing session ended');
+      console.log('Total score:', calculatedScore);
+      console.log('Normalized score:', normalizedScore);
+      console.log('Reward tier:', tier.name);
+      console.log('Fish caught:', this.fishCaught.length);
+      console.log('Perfect catch bonus:', allPerfect);
+      console.log('Rewards:', adjustedRewards);
+    }
     
-    // Show end screen
-    this.showEndScreen(normalizedScore, calculatedScore, allPerfect);
+    // Show end screen with rewards
+    this.showEndScreen(normalizedScore, calculatedScore, allPerfect, tier.name, adjustedRewards);
   }
 
   /**
    * Show end of session screen with rewards
    */
-  private showEndScreen(normalizedScore: number, calculatedScore: number, allPerfect: boolean): void {
+  private showEndScreen(_normalizedScore: number, calculatedScore: number, allPerfect: boolean, tierName: string, rewards: GeneratedReward[]): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     
@@ -1167,7 +1179,7 @@ export default class FishingDockScene extends Phaser.Scene {
     
     // Results box
     const boxWidth = 400;
-    const boxHeight = 450;
+    const boxHeight = 500;
     const box = this.add.graphics();
     box.fillStyle(0x1e3a5f, 1);
     box.fillRoundedRect(
@@ -1187,7 +1199,7 @@ export default class FishingDockScene extends Phaser.Scene {
     );
     
     // Title
-    this.add.text(width / 2, height / 2 - 200, 'Fishing Complete!', {
+    this.add.text(width / 2, height / 2 - 220, 'Fishing Complete!', {
       fontFamily: 'Arial',
       fontSize: '28px',
       color: '#ffffff',
@@ -1195,24 +1207,23 @@ export default class FishingDockScene extends Phaser.Scene {
     }).setOrigin(0.5);
     
     // Stats
-    const statsY = height / 2 - 150;
-    this.add.text(width / 2, statsY, 
+    this.add.text(width / 2, height / 2 - 170, 
       `Fish Caught: ${this.fishCaught.length}\n` +
       `Total Score: ${calculatedScore}\n` +
-      `Performance: ${(normalizedScore * 100).toFixed(1)}%` +
+      `Performance: ${tierName}` +
       (allPerfect ? '\n🌟 PERFECT CATCH BONUS! 🌟' : ''),
       {
         fontFamily: 'Arial',
-        fontSize: '18px',
+        fontSize: '16px',
         color: '#ffffff',
         align: 'center',
-        lineSpacing: 10,
+        lineSpacing: 8,
       }
     ).setOrigin(0.5);
     
     // Catch list (first 5)
-    const catchListY = statsY + 80;
-    let catchText = 'Catches:\n\n';
+    const catchListY = height / 2 - 70;
+    let catchText = 'Catches:\n';
     const displayCatches = this.fishCaught.slice(0, 5);
     displayCatches.forEach(c => {
       const isFish = 'depth' in c.fish;
@@ -1227,14 +1238,40 @@ export default class FishingDockScene extends Phaser.Scene {
     
     this.add.text(width / 2, catchListY, catchText, {
       fontFamily: 'Arial',
-      fontSize: '14px',
+      fontSize: '13px',
       color: '#ffffff',
       align: 'left',
-      lineSpacing: 5,
+      lineSpacing: 4,
     }).setOrigin(0.5);
     
+    // Rewards section
+    let yOffset = height / 2 + 60;
+    this.add.text(width / 2, yOffset, 'Rewards:', {
+      fontFamily: 'Arial',
+      fontSize: '18px',
+      color: '#ffffff',
+    }).setOrigin(0.5);
+    
+    yOffset += 26;
+    if (rewards.length > 0) {
+      for (const reward of rewards) {
+        this.add.text(width / 2, yOffset, `${reward.quantity}x ${reward.resourceId}`, {
+          fontFamily: 'Arial',
+          fontSize: '15px',
+          color: '#d4a574',
+        }).setOrigin(0.5);
+        yOffset += 22;
+      }
+    } else {
+      this.add.text(width / 2, yOffset, 'No bonus rewards', {
+        fontFamily: 'Arial',
+        fontSize: '15px',
+        color: '#888888',
+      }).setOrigin(0.5);
+    }
+    
     // Continue button
-    this.createContinueButton(width / 2, height / 2 + 180);
+    this.createContinueButton(width / 2, height / 2 + 210);
   }
 
   /**
@@ -1287,7 +1324,7 @@ export default class FishingDockScene extends Phaser.Scene {
     
     // Click handler
     hitZone.on('pointerup', () => {
-      console.log('Returning to TownHubScene');
+      if (__DEV__) console.log('Returning to TownHubScene');
       this.scene.start('TownHubScene');
     });
   }
@@ -1317,7 +1354,7 @@ export default class FishingDockScene extends Phaser.Scene {
     });
     
     quitButton.on('pointerup', () => {
-      console.log('Quitting to TownHubScene');
+      if (__DEV__) console.log('Quitting to TownHubScene');
       this.scene.start('TownHubScene');
     });
   }

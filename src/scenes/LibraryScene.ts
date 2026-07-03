@@ -17,6 +17,8 @@
 
 import Phaser from 'phaser';
 import { PlayerStats } from '../types';
+import { PerformanceCalculator, GeneratedReward } from '../systems/PerformanceCalculator';
+import { DiminishingReturnsTracker } from '../systems/DiminishingReturnsTracker';
 import { DEV_MODE } from '../utils/devMode';
 
 interface ScrollWord {
@@ -57,6 +59,9 @@ export default class LibraryScene extends Phaser.Scene {
     luck: 20,
     charisma: 20,
   };
+
+  private performanceCalc: PerformanceCalculator = new PerformanceCalculator();
+  private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
 
   constructor() {
     super({ key: 'LibraryScene' });
@@ -336,14 +341,14 @@ export default class LibraryScene extends Phaser.Scene {
           this.maxInk = 5 + Math.floor(this.playerStats.intelligence / 20);
           this.ink = this.maxInk;
           this.updateInkDisplay();
-          console.log(`[CHEAT] Intelligence set to ${this.playerStats.intelligence}`);
+          if (__DEV__) console.log(`[CHEAT] Intelligence set to ${this.playerStats.intelligence}`);
           this.showFeedback(`[DEV] Intelligence: ${this.playerStats.intelligence}`, '#ff00ff');
         } else if (event.key === '0') {
           this.playerStats.intelligence = 100;
           this.maxInk = 5 + Math.floor(this.playerStats.intelligence / 20);
           this.ink = this.maxInk;
           this.updateInkDisplay();
-          console.log('[CHEAT] Intelligence set to 100');
+          if (__DEV__) console.log('[CHEAT] Intelligence set to 100');
           this.showFeedback('[DEV] Intelligence: 100', '#ff00ff');
         }
       }
@@ -586,13 +591,33 @@ export default class LibraryScene extends Phaser.Scene {
     // Disable keyboard
     this.keyboardButtons.forEach(button => button.disableInteractive());
 
-    this.showResults();
+    // Calculate rewards using PerformanceCalculator (Task 14.4)
+    const normalizedScore = this.performanceCalc.normalizeScore(this.score, 'library');
+    const tier = this.performanceCalc.calculateRewardTier(normalizedScore, 'library', this.playerStats);
+    const rewards = this.performanceCalc.generateRewards(tier, 'library', this.playerStats.luck);
+    
+    // Apply diminishing returns modifier
+    this.diminishingReturns.recordPlay('library');
+    const dropRateModifier = this.diminishingReturns.getDropRateModifier('library', 0) / 100;
+    const adjustedRewards = rewards.map(r => ({
+      ...r,
+      quantity: Math.max(1, Math.round(r.quantity * dropRateModifier))
+    }));
+    
+    if (__DEV__) {
+      console.log('Library session ended');
+      console.log('Score:', this.score, 'Words:', this.wordsCompleted);
+      console.log('Tier:', tier.name);
+      console.log('Rewards:', adjustedRewards);
+    }
+
+    this.showResults(tier.name, adjustedRewards);
   }
 
   /**
    * Show results screen
    */
-  private showResults(): void {
+  private showResults(tierName: string, rewards: GeneratedReward[]): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
@@ -600,33 +625,59 @@ export default class LibraryScene extends Phaser.Scene {
     overlay.setOrigin(0);
 
     const boxWidth = 400;
-    const boxHeight = 300;
+    const boxHeight = 380;
     const box = this.add.graphics();
     box.fillStyle(0x2c2416, 1);
     box.fillRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 10);
     box.lineStyle(3, 0xd4af37, 1);
     box.strokeRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 10);
 
-    this.add.text(width / 2, height / 2 - 100, 'Session Complete!', {
+    this.add.text(width / 2, height / 2 - 150, 'Session Complete!', {
       fontFamily: 'Georgia, serif',
       fontSize: '28px',
       color: '#d4af37',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height / 2 - 50, `Scrolls Deciphered: ${this.wordsCompleted}`, {
+    this.add.text(width / 2, height / 2 - 100, `Scrolls Deciphered: ${this.wordsCompleted}`, {
       fontFamily: 'Arial',
       fontSize: '20px',
       color: '#ffffff',
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height / 2 - 20, `Score: ${this.score}`, {
+    this.add.text(width / 2, height / 2 - 70, `Score: ${this.score}  |  ${tierName}`, {
       fontFamily: 'Arial',
-      fontSize: '20px',
-      color: '#ffffff',
+      fontSize: '18px',
+      color: '#90ee90',
     }).setOrigin(0.5);
 
-    const returnButton = this.add.text(width / 2, height / 2 + 80, 'Return to Town', {
+    // Rewards section
+    let yOffset = height / 2 - 30;
+    this.add.text(width / 2, yOffset, 'Rewards:', {
+      fontFamily: 'Arial',
+      fontSize: '18px',
+      color: '#ffffff',
+    }).setOrigin(0.5);
+    
+    yOffset += 28;
+    if (rewards.length > 0) {
+      for (const reward of rewards) {
+        this.add.text(width / 2, yOffset, `${reward.quantity}x ${reward.resourceId}`, {
+          fontFamily: 'Arial',
+          fontSize: '16px',
+          color: '#d4a574',
+        }).setOrigin(0.5);
+        yOffset += 22;
+      }
+    } else {
+      this.add.text(width / 2, yOffset, 'No bonus rewards', {
+        fontFamily: 'Arial',
+        fontSize: '16px',
+        color: '#888888',
+      }).setOrigin(0.5);
+    }
+
+    const returnButton = this.add.text(width / 2, height / 2 + 140, 'Return to Town', {
       fontFamily: 'Arial',
       fontSize: '20px',
       color: '#ffffff',

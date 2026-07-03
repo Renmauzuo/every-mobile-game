@@ -1,14 +1,28 @@
 /**
  * Dev Mode Configuration
  * 
- * In local development: DEV_MODE = true (cheats enabled)
- * In production builds: DEV_MODE = false (cheats stripped)
+ * TWO APPROACHES AVAILABLE:
  * 
- * This is controlled by the VITE_DEV_MODE env variable.
- * GitHub Actions sets VITE_DEV_MODE=false during deploy.
- * Local dev server defaults to true.
+ * 1. __DEV__ (compile-time constant, PREFERRED for debug logs)
+ *    - Replaced by Vite's `define` at build time: true in dev, false in prod
+ *    - `if (__DEV__) { ... }` blocks are COMPLETELY REMOVED from dist builds
+ *    - Zero runtime cost, zero bundle size impact in production
+ *    - Use for: console.log, debug displays, verbose logging
  * 
- * Search for "DEV_MODE" across the codebase to find all cheat usages.
+ * 2. DEV_MODE (runtime constant, for cheat/feature toggles)
+ *    - Evaluated at runtime from VITE_DEV_MODE env var
+ *    - Still useful for cheats that might be conditionally enabled
+ *    - Use for: dev-only UI, cheat codes, testing shortcuts
+ * 
+ * USAGE:
+ *   if (__DEV__) {
+ *     console.log('This line will not exist in production bundles');
+ *   }
+ * 
+ * HOW IT WORKS:
+ *   Vite replaces `__DEV__` with literal `false` during production build.
+ *   Rollup/esbuild sees `if (false) { ... }` and removes the entire block
+ *   as dead code during minification. The code never ships to users.
  * 
  * CHEAT REGISTRY:
  * ─────────────────────────────────────────────────────────────────
@@ -19,4 +33,5 @@
  * ─────────────────────────────────────────────────────────────────
  */
 
+// Runtime dev mode flag (kept for backward compatibility with cheat codes)
 export const DEV_MODE = import.meta.env.VITE_DEV_MODE !== 'false';

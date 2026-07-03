@@ -1,5 +1,7 @@
 # Cozy Town Life Sim
 
+**[Play the latest build](https://renmauzuo.github.io/every-mobile-game/)**
+
 A cozy mobile life simulation game built with Phaser 3 and TypeScript. Inherit a family home in a cozy town, gather resources through diverse mini-games, build relationships with NPCs, complete quests, craft items, and uncover the town's history through archaeology.
 
 ## Technology Stack

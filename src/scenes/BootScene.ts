@@ -216,7 +216,7 @@ export default class BootScene extends Phaser.Scene {
    */
   private onFileProgress(file: Phaser.Loader.File): void {
     if (import.meta.env.DEV) {
-      console.log('Loading:', file.key);
+      if (__DEV__) console.log('Loading:', file.key);
     }
   }
 

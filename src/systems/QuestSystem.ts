@@ -94,7 +94,7 @@ export class QuestSystem {
    */
   addQuest(quest: Quest): void {
     this.quests.set(quest.id, { ...quest });
-    console.log(`[QuestSystem] Registered quest: ${quest.title} (ID: ${quest.id})`);
+    if (__DEV__) console.log(`[QuestSystem] Registered quest: ${quest.title} (ID: ${quest.id})`);
   }
 
   /**
@@ -104,7 +104,7 @@ export class QuestSystem {
    */
   addQuests(quests: Quest[]): void {
     quests.forEach(quest => this.addQuest(quest));
-    console.log(`[QuestSystem] Registered ${quests.length} quests`);
+    if (__DEV__) console.log(`[QuestSystem] Registered ${quests.length} quests`);
   }
 
   /**
@@ -181,7 +181,7 @@ export class QuestSystem {
         const npcLevel = this.relationshipProvider.getLevel(quest.npcId);
         if (npcLevel >= quest.unlocksAt.relationshipLevel) {
           quest.status = 'available';
-          console.log(`[QuestSystem] Quest unlocked: ${quest.title}`);
+          if (__DEV__) console.log(`[QuestSystem] Quest unlocked: ${quest.title}`);
         }
       }
     }
@@ -213,7 +213,7 @@ export class QuestSystem {
 
     // Mark quest as active
     quest.status = 'active';
-    console.log(`[QuestSystem] Started quest: ${quest.title}`);
+    if (__DEV__) console.log(`[QuestSystem] Started quest: ${quest.title}`);
 
     return {
       success: true,
@@ -359,8 +359,8 @@ export class QuestSystem {
 
     // Mark quest as completed
     quest.status = 'completed';
-    console.log(`[QuestSystem] Completed quest: ${quest.title}`);
-    console.log(`[QuestSystem] Rewards: ${rewardResults.join(', ')}`);
+    if (__DEV__) console.log(`[QuestSystem] Completed quest: ${quest.title}`);
+    if (__DEV__) console.log(`[QuestSystem] Rewards: ${rewardResults.join(', ')}`);
 
     return {
       success: true,
@@ -458,7 +458,7 @@ export class QuestSystem {
    */
   clearQuests(): void {
     this.quests.clear();
-    console.log('[QuestSystem] All quests cleared');
+    if (__DEV__) console.log('[QuestSystem] All quests cleared');
   }
 
   /**
@@ -478,7 +478,7 @@ export class QuestSystem {
   importData(quests: Quest[]): void {
     this.quests.clear();
     quests.forEach(quest => this.quests.set(quest.id, { ...quest }));
-    console.log(`[QuestSystem] Imported ${quests.length} quests`);
+    if (__DEV__) console.log(`[QuestSystem] Imported ${quests.length} quests`);
   }
 
   /**
@@ -489,7 +489,7 @@ export class QuestSystem {
     for (const quest of this.quests.values()) {
       quest.status = 'locked';
     }
-    console.log('[QuestSystem] All quest states reset to locked');
+    if (__DEV__) console.log('[QuestSystem] All quest states reset to locked');
   }
 
   /**

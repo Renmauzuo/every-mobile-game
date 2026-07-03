@@ -26,7 +26,7 @@ export default class MainMenuScene extends Phaser.Scene {
     // Initialize SaveSystem
     this.saveSystem = new SaveSystem();
     this.saveSystem.setNotificationCallback((message) => {
-      console.log('[Notification]', message);
+      if (__DEV__) console.log('[Notification]', message);
       // TODO: Show in-game notification UI
     });
 
@@ -75,7 +75,7 @@ export default class MainMenuScene extends Phaser.Scene {
       );
     }
 
-    console.log('MainMenuScene created - Save data exists:', this.hasSaveData);
+    if (__DEV__) console.log('MainMenuScene created - Save data exists:', this.hasSaveData);
   }
 
   /**
@@ -186,7 +186,7 @@ export default class MainMenuScene extends Phaser.Scene {
    * Checks for existing save and starts tutorial
    */
   private onNewGame(): void {
-    console.log('New Game clicked');
+    if (__DEV__) console.log('New Game clicked');
 
     // Check if save data already exists
     if (this.hasSaveData) {
@@ -201,7 +201,7 @@ export default class MainMenuScene extends Phaser.Scene {
 
     // Start tutorial flow (will be implemented in tutorial tasks)
     // For now, transition directly to TownHubScene
-    console.log('Starting new game - transitioning to TownHubScene');
+    if (__DEV__) console.log('Starting new game - transitioning to TownHubScene');
     this.scene.start('TownHubScene', { isNewGame: true, startTutorial: true });
   }
 
@@ -210,7 +210,7 @@ export default class MainMenuScene extends Phaser.Scene {
    * Loads existing save data and transitions to TownHubScene
    */
   private async onContinue(): Promise<void> {
-    console.log('Continue clicked');
+    if (__DEV__) console.log('Continue clicked');
 
     try {
       // Load save data using SaveSystem
@@ -220,13 +220,13 @@ export default class MainMenuScene extends Phaser.Scene {
         return;
       }
 
-      console.log('Loaded save data:', saveData);
+      if (__DEV__) console.log('Loaded save data:', saveData);
 
       // Pass save data to TownHubScene via registry
       this.registry.set('saveData', saveData);
 
       // Transition to TownHubScene
-      console.log('Loading save - transitioning to TownHubScene');
+      if (__DEV__) console.log('Loading save - transitioning to TownHubScene');
       this.scene.start('TownHubScene', { isNewGame: false, saveData: saveData });
     } catch (error) {
       console.error('Error loading save data:', error);
@@ -253,7 +253,7 @@ export default class MainMenuScene extends Phaser.Scene {
     // Save to LocalStorage using SaveSystem
     try {
       await this.saveSystem.save(defaultSaveData);
-      console.log('Initialized new game save data');
+      if (__DEV__) console.log('Initialized new game save data');
     } catch (error) {
       console.error('Error saving initial game data:', error);
     }
