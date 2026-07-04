@@ -63,7 +63,7 @@ const SCENE_TO_LOCATION_MAP: Record<string, string> = {
 /**
  * Set of scene keys that are resource-gathering mini-game locations
  */
-const MINI_GAME_SCENES = new Set([
+const MINI_GAME_SCENES: Set<string> = new Set([
   SCENE_KEYS.MINE,
   SCENE_KEYS.GARDEN,
   SCENE_KEYS.LIBRARY,
@@ -139,7 +139,7 @@ export class SceneTransitionManager {
    * @param targetScene - The scene key to transition to
    * @param saveData - Current save data for extracting player context
    */
-  transitionToMiniGame(targetScene: string, saveData?: SaveData): void {
+  transitionToMiniGame(targetScene: string, saveData?: SaveData, extraData?: Record<string, unknown>): void {
     if (this.isTransitioning) return;
     this.isTransitioning = true;
 
@@ -186,7 +186,7 @@ export class SceneTransitionManager {
 
     // Perform fade-out transition, then start the target scene
     this.fadeOut(() => {
-      this.scene.scene.start(targetScene, initData);
+      this.scene.scene.start(targetScene, { ...initData, ...extraData });
       this.isTransitioning = false;
     });
   }

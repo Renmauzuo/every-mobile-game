@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732">
+  <!-- Cozy Town Life Sim Splash Screen Placeholder -->
+  <!-- Replace with actual splash artwork -->
+  <rect width="2732" height="2732" fill="#1a1a2e"/>
+  <circle cx="1366" cy="1100" r="300" fill="#e94560"/>
+  <rect x="1066" y="1350" width="600" height="450" rx="30" fill="#16213e"/>
+  <polygon points="1366,1130 1566,1350 1166,1350" fill="#0f3460"/>
+  <text x="1366" y="2000" text-anchor="middle" font-family="sans-serif" font-size="120" fill="#ffffff" font-weight="bold">Cozy Town Life Sim</text>
+  <text x="1366" y="2150" text-anchor="middle" font-family="sans-serif" font-size="60" fill="#aaaaaa">A cozy life simulation adventure</text>
+</svg>

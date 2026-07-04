@@ -8,6 +8,7 @@
  */
 
 import { Quest } from '../../types';
+import { TutorialStep } from '../../systems/TutorialSystem';
 
 /**
  * Quest 1: Tool Trouble
@@ -135,13 +136,12 @@ export const QUEST_MEET_NEIGHBORS: Quest = {
   requirements: [
     // This quest uses OR logic (visit EITHER location)
     // The action type tracks which location was visited
+    // QuestSystem treats action requirements as met when the player
+    // records either visit_library OR visit_fishing_dock action
     {
       type: 'action',
-      actionId: 'visit_library',
+      actionId: 'visit_library_or_fishing_dock',
     },
-    // NOTE: In actual implementation, QuestSystem should support OR requirements
-    // For now, we define both actions and complete on first one
-    // Alternative: could use a "visit_any_new_location" action
   ],
   rewards: [
     {
@@ -294,4 +294,111 @@ export function getUnlockedLocations(completedQuests: string[]): string[] {
   }
   
   return Array.from(unlockedLocations);
+}
+
+
+// ============================================================================
+// Tutorial Step ↔ Quest Linking (Task 23.2)
+// ============================================================================
+
+/**
+ * Maps tutorial steps to the quest that should be STARTED when
+ * that step begins. This links the narrative tutorial flow to
+ * the quest system's tracking.
+ *
+ * Requirements: 20.1-20.14
+ */
+export const TUTORIAL_STEP_QUEST_START: Partial<Record<TutorialStep, string>> = {
+  // When the player meets Bjorn and is directed to gather copper,
+  // the "Tool Trouble" quest starts
+  [TutorialStep.MEET_BJORN]: 'tutorial_tool_trouble',
+
+  // When the Garden is unlocked, "Getting Started" quest activates
+  [TutorialStep.GARDEN_UNLOCKED]: 'tutorial_getting_started',
+};
+
+/**
+ * Maps tutorial steps to the quest that should be COMPLETED when
+ * that step is finished. Completing a step awards the quest rewards.
+ *
+ * Requirements: 20.5, 20.6, 20.7, 20.9
+ */
+export const TUTORIAL_STEP_QUEST_COMPLETE: Partial<Record<TutorialStep, string>> = {
+  // When the player crafts their first tool with Bjorn,
+  // "Tool Trouble" quest completes and awards rewards
+  [TutorialStep.CRAFT_TOOL]: 'tutorial_tool_trouble',
+};
+
+/**
+ * Maps tutorial completion to the "Meet Your Neighbors" quest.
+ * This quest becomes available after the tutorial chain is complete
+ * (i.e., after GARDEN_UNLOCKED step finishes) and is completed
+ * when the player visits the Library or Fishing Dock.
+ */
+export const POST_TUTORIAL_QUEST_ACTIVATION = {
+  // After tutorial completes (GARDEN_UNLOCKED done), activate Meet Neighbors
+  activateOnTutorialComplete: 'tutorial_meet_neighbors',
+};
+
+/**
+ * Tutorial quest reward summary for reference:
+ *
+ * Tool Trouble (completed at CRAFT_TOOL step):
+ *   - copper_pickaxe (tool)
+ *   - +50 relationship with Bjorn
+ *   - +2 strength stat
+ *   - Unlocks: Garden location
+ *
+ * Getting Started (available at GARDEN_UNLOCKED step):
+ *   - 5x carrot_seeds
+ *   - 3x lettuce_seeds
+ *   - +50 relationship with Rosemary
+ *   - +3 strength stat
+ *   - Unlocks: Library, Fishing Dock
+ *
+ * Meet Your Neighbors (available after tutorial):
+ *   - 1x town_map_fragment
+ *   - 100x coins
+ *   - +30 relationship with Rosemary
+ *   - +3 intelligence stat
+ *   - Unlocks: Town Ruins (archaeology)
+ */
+
+/**
+ * Get the quest ID that should be started for a given tutorial step.
+ * Returns null if no quest maps to that step.
+ *
+ * @param step - The tutorial step being entered
+ */
+export function getQuestForTutorialStep(step: TutorialStep): string | null {
+  return TUTORIAL_STEP_QUEST_START[step] ?? null;
+}
+
+/**
+ * Get the quest ID that should be completed for a given tutorial step.
+ * Returns null if no quest completes at that step.
+ *
+ * @param step - The tutorial step being completed
+ */
+export function getQuestToCompleteForStep(step: TutorialStep): string | null {
+  return TUTORIAL_STEP_QUEST_COMPLETE[step] ?? null;
+}
+
+/**
+ * Actions that satisfy the "Meet Your Neighbors" OR requirement.
+ * Visiting either location triggers quest completion.
+ */
+export const MEET_NEIGHBORS_VALID_ACTIONS: string[] = [
+  'visit_library',
+  'visit_fishing_dock',
+];
+
+/**
+ * Check if a player action satisfies the Meet Your Neighbors quest requirement.
+ *
+ * @param actionId - The action performed by the player
+ * @returns true if the action satisfies the quest
+ */
+export function isMeetNeighborsActionValid(actionId: string): boolean {
+  return MEET_NEIGHBORS_VALID_ACTIONS.includes(actionId);
 }

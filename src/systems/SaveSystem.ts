@@ -13,7 +13,7 @@
  * Architecture: Data Management Layer
  */
 
-import { SaveData, DEFAULT_STATS } from '../types';
+import { SaveData, DEFAULT_STATS, DEFAULT_AUDIO_SETTINGS } from '../types';
 
 /**
  * Current save format version
@@ -262,6 +262,11 @@ export class SaveSystem {
     //   data = this.migrateFrom1_1_0(data);
     // }
 
+    // Ensure colorblindMode exists (added in accessibility update)
+    if (!data.colorblindMode) {
+      data.colorblindMode = 'off';
+    }
+
     // Update version to current
     data.version = CURRENT_SAVE_VERSION;
     
@@ -284,6 +289,8 @@ export class SaveSystem {
       genderPreference,
       playTime: 0,
       stats: { ...DEFAULT_STATS },
+      colorblindMode: 'off',
+      audioSettings: { ...DEFAULT_AUDIO_SETTINGS },
       inventory: {
         items: [], // Empty inventory
       },

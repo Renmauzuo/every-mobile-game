@@ -12,9 +12,16 @@ export {
   TUTORIAL_QUEST_CHAIN,
   TUTORIAL_QUEST_PROGRESSION,
   TUTORIAL_LOCATION_UNLOCKS,
+  TUTORIAL_STEP_QUEST_START,
+  TUTORIAL_STEP_QUEST_COMPLETE,
+  POST_TUTORIAL_QUEST_ACTIVATION,
+  MEET_NEIGHBORS_VALID_ACTIONS,
   isTutorialComplete,
   getNextTutorialQuest,
   getUnlockedLocations,
+  getQuestForTutorialStep,
+  getQuestToCompleteForStep,
+  isMeetNeighborsActionValid,
 } from './tutorialQuests';
 
 // Future exports:

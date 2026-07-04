@@ -436,6 +436,90 @@ export interface DigSiteCollection {
 }
 
 // ============================================================================
+// Audio System
+// ============================================================================
+
+/**
+ * Audio settings stored in SaveData for persistence
+ */
+export interface AudioSettings {
+  masterVolume: number;  // 0.0 to 1.0
+  musicVolume: number;   // 0.0 to 1.0
+  sfxVolume: number;     // 0.0 to 1.0
+  isMuted: boolean;
+}
+
+export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
+  masterVolume: 1.0,
+  musicVolume: 0.7,
+  sfxVolume: 1.0,
+  isMuted: false,
+};
+
+/**
+ * Scene music keys for background music per scene
+ */
+export type SceneMusicKey =
+  | 'music_main_menu'
+  | 'music_town_hub'
+  | 'music_mine'
+  | 'music_garden'
+  | 'music_library'
+  | 'music_fishing_dock'
+  | 'music_forest'
+  | 'music_studio'
+  | 'music_dig_site'
+  | 'music_museum'
+  | 'music_player_home'
+  | 'music_dialogue';
+
+/**
+ * Sound effect keys for interaction feedback
+ */
+export type SoundEffectKey =
+  | 'sfx_button_click'
+  | 'sfx_button_hover'
+  | 'sfx_resource_collect'
+  | 'sfx_match_3'
+  | 'sfx_match_4'
+  | 'sfx_match_5'
+  | 'sfx_combo'
+  | 'sfx_tile_swap'
+  | 'sfx_tile_land'
+  | 'sfx_plant_seed'
+  | 'sfx_harvest'
+  | 'sfx_word_valid'
+  | 'sfx_word_invalid'
+  | 'sfx_fish_bite'
+  | 'sfx_fish_catch'
+  | 'sfx_fish_escape'
+  | 'sfx_reel_tick'
+  | 'sfx_card_flip'
+  | 'sfx_card_match'
+  | 'sfx_card_mismatch'
+  | 'sfx_pattern_place'
+  | 'sfx_pattern_correct'
+  | 'sfx_dig_brush'
+  | 'sfx_artifact_found'
+  | 'sfx_quest_complete'
+  | 'sfx_quest_start'
+  | 'sfx_craft_success'
+  | 'sfx_gift_give'
+  | 'sfx_relationship_up'
+  | 'sfx_level_up'
+  | 'sfx_save'
+  | 'sfx_error'
+  | 'sfx_open_menu'
+  | 'sfx_close_menu'
+  | 'sfx_reward_reveal'
+  | 'sfx_coin_collect';
+
+/**
+ * Union type for all audio keys
+ */
+export type AudioKey = SceneMusicKey | SoundEffectKey;
+
+// ============================================================================
 // Save Data
 // ============================================================================
 
@@ -446,6 +530,10 @@ export interface SaveData {
   genderPreference: GenderPreference;
   playTime: number; // in seconds
   stats: PlayerStats;
+  // Accessibility settings (Requirement: Accessibility best practices)
+  colorblindMode: 'off' | 'deuteranopia' | 'protanopia' | 'tritanopia';
+  // Audio settings (Requirement: Polish and player experience)
+  audioSettings: AudioSettings;
   inventory: {
     items: [string, InventoryItem][]; // Serialized Map
   };

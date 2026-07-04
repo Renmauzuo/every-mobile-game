@@ -183,7 +183,7 @@ export default class MainMenuScene extends Phaser.Scene {
 
   /**
    * Handle "New Game" button click
-   * Checks for existing save and starts tutorial
+   * Checks for existing save and transitions to CharacterSetupScene
    */
   private onNewGame(): void {
     if (__DEV__) console.log('New Game clicked');
@@ -196,13 +196,10 @@ export default class MainMenuScene extends Phaser.Scene {
       // For now, proceed with new game
     }
 
-    // Initialize new save data with default values
-    this.initializeNewGame();
-
-    // Start tutorial flow (will be implemented in tutorial tasks)
-    // For now, transition directly to TownHubScene
-    if (__DEV__) console.log('Starting new game - transitioning to TownHubScene');
-    this.scene.start('TownHubScene', { isNewGame: true, startTutorial: true });
+    // Transition to CharacterSetupScene for gender preference selection
+    // Save initialization now happens in CharacterSetupScene after preference is chosen
+    if (__DEV__) console.log('Starting new game - transitioning to CharacterSetupScene');
+    this.scene.start('CharacterSetupScene');
   }
 
   /**
@@ -237,28 +234,4 @@ export default class MainMenuScene extends Phaser.Scene {
     }
   }
 
-  /**
-   * Initialize new game with default save data
-   */
-  private async initializeNewGame(): Promise<void> {
-    // Create new save data using SaveSystem
-    const defaultSaveData = this.saveSystem.createNewSave('Player', 'everyone');
-    
-    // Set tutorial flags
-    defaultSaveData.gameFlags = {
-      tutorialStarted: true,
-      tutorialCompleted: false,
-    };
-
-    // Save to LocalStorage using SaveSystem
-    try {
-      await this.saveSystem.save(defaultSaveData);
-      if (__DEV__) console.log('Initialized new game save data');
-    } catch (error) {
-      console.error('Error saving initial game data:', error);
-    }
-
-    // Store in registry for immediate use
-    this.registry.set('saveData', defaultSaveData);
-  }
 }

@@ -114,7 +114,6 @@ export default class StudioScene extends Phaser.Scene {
 
   create(): void {
     const width = this.cameras.main.width;
-    const height = this.cameras.main.height;
 
     // Background
     this.cameras.main.setBackgroundColor('#f5f5dc'); // Beige canvas background
@@ -281,7 +280,6 @@ export default class StudioScene extends Phaser.Scene {
    * Task 17.1
    */
   private createShapePalette(): void {
-    const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     const paletteY = height - 180;
     const startX = 60;
@@ -307,10 +305,20 @@ export default class StudioScene extends Phaser.Scene {
       graphics.fillStyle(0x333333, 1);
       this.drawShape(graphics, x + 25, y + 25, shapeType, 20);
 
-      // Click to select
+      // Click to select (with touch feedback - Task 25.2)
       box.on('pointerdown', () => {
+        box.setScale(0.9);
+        box.setStrokeStyle(3, 0xffff00);
         this.selectedShape = shapeType;
         this.updateSelectionDisplay();
+      });
+      box.on('pointerup', () => {
+        box.setScale(1.0);
+        box.setStrokeStyle(2, 0x333333);
+      });
+      box.on('pointerout', () => {
+        box.setScale(1.0);
+        box.setStrokeStyle(2, 0x333333);
       });
     });
   }
@@ -320,7 +328,6 @@ export default class StudioScene extends Phaser.Scene {
    * Task 17.1
    */
   private createColorPalette(): void {
-    const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     const paletteY = height - 100;
     const startX = 60;
@@ -336,14 +343,24 @@ export default class StudioScene extends Phaser.Scene {
       const x = startX + index * 50;
       const y = paletteY;
 
-      const colorBox = this.add.rectangle(x + 20, y + 20, 40, 40, color.hex);
+      const colorBox = this.add.rectangle(x + 22, y + 22, 44, 44, color.hex);
       colorBox.setStrokeStyle(2, 0x333333);
       colorBox.setInteractive({ useHandCursor: true });
 
-      // Click to select
+      // Click to select (with touch feedback - Task 25.2)
       colorBox.on('pointerdown', () => {
+        colorBox.setScale(0.9);
+        colorBox.setStrokeStyle(3, 0xffff00);
         this.selectedColor = color.hex;
         this.updateSelectionDisplay();
+      });
+      colorBox.on('pointerup', () => {
+        colorBox.setScale(1.0);
+        colorBox.setStrokeStyle(2, 0x333333);
+      });
+      colorBox.on('pointerout', () => {
+        colorBox.setScale(1.0);
+        colorBox.setStrokeStyle(2, 0x333333);
       });
     });
   }
@@ -504,7 +521,7 @@ export default class StudioScene extends Phaser.Scene {
     let dragStartRow = shape.row;
     let dragStartCol = shape.col;
 
-    shape.container.on('dragstart', (pointer: Phaser.Input.Pointer) => {
+    shape.container.on('dragstart', (_pointer: Phaser.Input.Pointer) => {
       dragStartRow = shape.row;
       dragStartCol = shape.col;
       
@@ -515,12 +532,12 @@ export default class StudioScene extends Phaser.Scene {
       shape.container.setScale(1.1);
     });
 
-    shape.container.on('drag', (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+    shape.container.on('drag', (_pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
       shape.container.x = dragX;
       shape.container.y = dragY;
     });
 
-    shape.container.on('dragend', (pointer: Phaser.Input.Pointer) => {
+    shape.container.on('dragend', (_pointer: Phaser.Input.Pointer) => {
       // Reset scale
       shape.container.setScale(1.0);
 
@@ -605,35 +622,55 @@ export default class StudioScene extends Phaser.Scene {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
-    // Quit button
-    const quitButton = this.add.rectangle(width - 100, height - 30, 80, 40, 0x666666);
+    // Quit button (min 44px height for touch targets - Task 25.2)
+    const quitButton = this.add.rectangle(width - 100, height - 30, 80, 44, 0x666666);
     quitButton.setStrokeStyle(2, 0x333333);
     quitButton.setInteractive({ useHandCursor: true });
 
-    const quitText = this.add.text(width - 100, height - 30, 'Quit', {
+    this.add.text(width - 100, height - 30, 'Quit', {
       fontFamily: 'Arial',
       fontSize: '18px',
       color: '#ffffff',
     }).setOrigin(0.5);
 
     quitButton.on('pointerdown', () => {
+      quitButton.setScale(0.95);
+      quitButton.setStrokeStyle(3, 0xffff00);
       this.timerEvent.remove();
       this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });
+    quitButton.on('pointerup', () => {
+      quitButton.setScale(1.0);
+      quitButton.setStrokeStyle(2, 0x333333);
+    });
+    quitButton.on('pointerout', () => {
+      quitButton.setScale(1.0);
+      quitButton.setStrokeStyle(2, 0x333333);
+    });
 
-    // Check button
-    const checkButton = this.add.rectangle(width - 200, height - 30, 80, 40, 0x4CAF50);
+    // Check button (min 44px height for touch targets - Task 25.2)
+    const checkButton = this.add.rectangle(width - 200, height - 30, 80, 44, 0x4CAF50);
     checkButton.setStrokeStyle(2, 0x333333);
     checkButton.setInteractive({ useHandCursor: true });
 
-    const checkText = this.add.text(width - 200, height - 30, 'Check', {
+    this.add.text(width - 200, height - 30, 'Check', {
       fontFamily: 'Arial',
       fontSize: '18px',
       color: '#ffffff',
     }).setOrigin(0.5);
 
     checkButton.on('pointerdown', () => {
+      checkButton.setScale(0.95);
+      checkButton.setStrokeStyle(3, 0xffff00);
       this.checkPattern();
+    });
+    checkButton.on('pointerup', () => {
+      checkButton.setScale(1.0);
+      checkButton.setStrokeStyle(2, 0x333333);
+    });
+    checkButton.on('pointerout', () => {
+      checkButton.setScale(1.0);
+      checkButton.setStrokeStyle(2, 0x333333);
     });
   }
 
@@ -771,7 +808,7 @@ export default class StudioScene extends Phaser.Scene {
     const height = this.cameras.main.height;
 
     // Dim overlay
-    const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
+    this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
 
     // Results panel
     const panel = this.add.rectangle(width / 2, height / 2, 400, 420, 0xffffff);
@@ -843,7 +880,7 @@ export default class StudioScene extends Phaser.Scene {
     continueBtn.setStrokeStyle(2, 0x333333);
     continueBtn.setInteractive({ useHandCursor: true });
 
-    const continueText = this.add.text(width / 2, height / 2 + 170, 'Continue', {
+    this.add.text(width / 2, height / 2 + 170, 'Continue', {
       fontFamily: 'Arial',
       fontSize: '22px',
       color: '#ffffff',

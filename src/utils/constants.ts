@@ -11,6 +11,7 @@ export const SCENE_KEYS = {
   BOOT: 'BootScene',
   MAIN_MENU: 'MainMenuScene',
   TOWN_HUB: 'TownHubScene',
+  TOWN_PROPER: 'TownProperScene',
   PLAYER_HOME: 'PlayerHomeScene',
   MUSEUM: 'MuseumScene',
 

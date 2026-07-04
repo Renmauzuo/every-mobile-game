@@ -103,17 +103,20 @@ export function generateHarvestedSeeds(
   if (Math.random() < (luck / 100) && seeds.length > 0) {
     // Select a random seed to be "lucky"
     const luckyIndex = randomInt(0, seeds.length - 1);
+    const luckySeed = seeds[luckyIndex];
     
     // Apply +0.1 yield bonus, still respecting the maximum cap
     // Validate the modified seed to ensure it stays within bounds
-    seeds[luckyIndex] = validateSeedAttributes({
-      ...seeds[luckyIndex],
-      yieldMultiplier: clamp(
-        seeds[luckyIndex].yieldMultiplier + 0.1,
-        0.8,
-        1.5
-      )
-    });
+    if (luckySeed) {
+      seeds[luckyIndex] = validateSeedAttributes({
+        ...luckySeed,
+        yieldMultiplier: clamp(
+          luckySeed.yieldMultiplier + 0.1,
+          0.8,
+          1.5
+        )
+      });
+    }
   }
 
   return seeds;

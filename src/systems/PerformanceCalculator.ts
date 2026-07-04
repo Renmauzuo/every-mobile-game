@@ -14,7 +14,7 @@
  * - 42.3: Ensure minimal progress regardless of skill level
  */
 
-import { PlayerStats, RewardTier, ResourceDrop, ResourceRarity } from '../types/index';
+import { PlayerStats, RewardTier, ResourceRarity } from '../types/index';
 
 /**
  * Score normalization ranges for each mini-game location
@@ -175,8 +175,8 @@ export class PerformanceCalculator {
    */
   calculateRewardTier(
     normalizedScore: number,
-    location: string,
-    playerStats: PlayerStats
+    _location: string,
+    _playerStats: PlayerStats
   ): RewardTier {
     // Convert normalized score [0, 1] to percentage [0, 100]
     const percentage = normalizedScore * 100;
@@ -190,7 +190,7 @@ export class PerformanceCalculator {
     if (!tier) {
       // Fallback to accessibility floor if no tier found (shouldn't happen)
       console.warn(`No tier found for percentage ${percentage}, using Accessibility Floor`);
-      return REWARD_TIERS[0];
+      return REWARD_TIERS[0]!;
     }
     
     return tier;
@@ -243,11 +243,13 @@ export class PerformanceCalculator {
           // Randomly select one resource from the available pool
           const resourceId = availableResources[Math.floor(Math.random() * availableResources.length)];
           
-          rewards.push({
-            resourceId,
-            quantity,
-            rarity: drop.type
-          });
+          if (resourceId) {
+            rewards.push({
+              resourceId,
+              quantity,
+              rarity: drop.type
+            });
+          }
         }
       }
     }
@@ -265,11 +267,13 @@ export class PerformanceCalculator {
         
         if (commonResources && commonResources.length > 0) {
           const resourceId = commonResources[Math.floor(Math.random() * commonResources.length)];
-          rewards.push({
-            resourceId,
-            quantity: needed,
-            rarity: 'common'
-          });
+          if (resourceId) {
+            rewards.push({
+              resourceId,
+              quantity: needed,
+              rarity: 'common'
+            });
+          }
         }
       }
     }

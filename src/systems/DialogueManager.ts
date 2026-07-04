@@ -32,7 +32,7 @@
  * - Execute all effects when node/choice selected
  */
 
-import { DialogueFile, DialogueNode, DialogueCondition, DialogueEffect, PlayerStats } from '../types';
+import { DialogueFile, DialogueNode, DialogueChoice, DialogueCondition, DialogueEffect, PlayerStats } from '../types';
 import { StatSystem } from './StatSystem';
 import { InventoryManager } from '../managers/InventoryManager';
 
@@ -376,6 +376,25 @@ export class DialogueManager {
   }
 
   /**
+   * Get available choices for the current dialogue node, filtered by conditions
+   * Requirement 26.5: Support conditional player choice options
+   * 
+   * Evaluates each choice's conditions and returns only those that pass.
+   * If the node has no choices, returns an empty array.
+   * 
+   * @returns Array of DialogueChoice objects whose conditions are met
+   */
+  getAvailableChoices(): DialogueChoice[] {
+    if (!this.currentNode || !this.currentNode.choices) {
+      return [];
+    }
+
+    return this.currentNode.choices.filter(
+      (choice, _index) => this.checkConditions(choice.conditions)
+    );
+  }
+
+  /**
    * Clear all cached dialogue files
    * Useful for testing or memory management
    */
@@ -666,6 +685,10 @@ export class DialogueManager {
     }
 
     const choice = this.currentNode.choices[choiceIndex];
+    if (!choice) {
+      if (__DEV__) console.warn(`[DialogueManager] Choice at index ${choiceIndex} is undefined`);
+      return null;
+    }
 
     // Validate choice conditions before allowing selection
     if (!this.checkConditions(choice.conditions)) {

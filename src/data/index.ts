@@ -8,6 +8,9 @@
 // Quest data
 export * from './quests';
 
+// Dig site data
+export * from './digSites';
+
 // Future data exports:
 // export * from './npcs';
 // export * from './items';

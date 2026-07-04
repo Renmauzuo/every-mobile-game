@@ -161,8 +161,9 @@ export class RelationshipSystem {
     
     // Find the highest level the NPC has reached
     for (let i = MENTOR_LEVELS.length - 1; i >= 0; i--) {
-      if (points >= MENTOR_LEVELS[i].totalPointsFromStart) {
-        return MENTOR_LEVELS[i].level;
+      const level = MENTOR_LEVELS[i];
+      if (level && points >= level.totalPointsFromStart) {
+        return level.level;
       }
     }
     
@@ -182,8 +183,9 @@ export class RelationshipSystem {
     
     // Find the highest level the NPC has reached
     for (let i = ROMANCE_LEVELS.length - 1; i >= 0; i--) {
-      if (points >= ROMANCE_LEVELS[i].totalPointsFromStart) {
-        return ROMANCE_LEVELS[i].level;
+      const level = ROMANCE_LEVELS[i];
+      if (level && points >= level.totalPointsFromStart) {
+        return level.level;
       }
     }
     
@@ -203,7 +205,8 @@ export class RelationshipSystem {
     // Find current level
     let currentLevel = 0;
     for (let i = levels.length - 1; i >= 0; i--) {
-      if (currentPoints >= levels[i].totalPointsFromStart) {
+      const lvl = levels[i];
+      if (lvl && currentPoints >= lvl.totalPointsFromStart) {
         currentLevel = i;
         break;
       }
@@ -215,8 +218,9 @@ export class RelationshipSystem {
     }
     
     // Calculate points needed
-    const nextLevelPoints = levels[currentLevel + 1].totalPointsFromStart;
-    return nextLevelPoints - currentPoints;
+    const nextLevel = levels[currentLevel + 1];
+    if (!nextLevel) return 0;
+    return nextLevel.totalPointsFromStart - currentPoints;
   }
 
   /**
@@ -485,7 +489,7 @@ export class RelationshipSystem {
    * Should be called during daily reset
    */
   resetDailyGifts(): void {
-    for (const [npcId, gifts] of this.dailyGiftCounts) {
+    for (const [, gifts] of this.dailyGiftCounts) {
       gifts.clear();
     }
     console.log('[RelationshipSystem] Daily gift counts reset');
@@ -542,7 +546,6 @@ export class RelationshipSystem {
     this.initializeNPC(npcId);
     
     const oldLevel = this.getMentorLevel(npcId); // Assuming mentor for now
-    const oldPoints = this.getPoints(npcId);
 
     // Determine preference
     const preference = this.getGiftPreference(npcId, itemId);

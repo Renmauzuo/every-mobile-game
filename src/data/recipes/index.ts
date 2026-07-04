@@ -74,7 +74,7 @@ export function getRecipeStats(): {
     stats.byUnlockLevel[level] = (stats.byUnlockLevel[level] || 0) + 1;
 
     // Count by type (extract from recipe ID prefix)
-    const type = recipe.id.split('_')[0]; // 'tool', 'consumable', or 'gift'
+    const type = recipe.id.split('_')[0] ?? 'unknown'; // 'tool', 'consumable', or 'gift'
     stats.byType[type] = (stats.byType[type] || 0) + 1;
   });
 

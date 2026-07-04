@@ -112,12 +112,17 @@ export default class MineScene extends Phaser.Scene {
     super({ key: 'MineScene' });
   }
 
-  init(data: { playerStats?: PlayerStats; mineTier?: MineTier; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string; saveData?: any }): void {
+  // Tutorial mode: infinite moves, ends when 2 copper ore collected
+  private isTutorialMode: boolean = false;
+  private readonly TUTORIAL_ORE_GOAL = 2;
+
+  init(data: { playerStats?: PlayerStats; mineTier?: MineTier; diminishingReturnsModifier?: number; equippedToolId?: string; locationId?: string; saveData?: any; tutorialMode?: boolean }): void {
     if (data.playerStats) {
       this.playerStats = { ...data.playerStats };
     }
     
     this.mineTier = data.mineTier || 1;
+    this.isTutorialMode = data.tutorialMode ?? false;
     
     // Store diminishing returns modifier passed from TownHubScene
     if (data.diminishingReturnsModifier !== undefined) {
@@ -127,16 +132,22 @@ export default class MineScene extends Phaser.Scene {
     // Store save data for return-to-hub flow
     this.returnSaveData = data.saveData;
     
-    // Calculate moves based on strength (Task 12.3)
-    // Base 8 moves + strength bonus (starts at 10 strength = 1 extra, scales up)
-    // 10 strength = 9 moves, 20 strength = 10 moves, 50 strength = 13 moves
-    this.movesRemaining = 8 + Math.floor(this.playerStats.strength / 10);
+    // Tutorial mode: infinite moves so player can't fail
+    if (this.isTutorialMode) {
+      this.movesRemaining = Infinity;
+    } else {
+      // Calculate moves based on strength (Task 12.3)
+      // Base 8 moves + strength bonus (starts at 10 strength = 1 extra, scales up)
+      this.movesRemaining = 8 + Math.floor(this.playerStats.strength / 10);
+    }
+
     this.oreCollected.clear();
     this.comboMultiplier = 1;
     
     if (__DEV__) {
       console.log('MineScene initialized with stats:', this.playerStats);
-      console.log('Moves available:', this.movesRemaining);
+      console.log('Tutorial mode:', this.isTutorialMode);
+      console.log('Moves available:', this.isTutorialMode ? '∞' : this.movesRemaining);
       console.log('Diminishing returns modifier:', this.hubDiminishingModifier);
     }
   }
@@ -149,7 +160,9 @@ export default class MineScene extends Phaser.Scene {
 
     // Title - show mine tier and primary ore
     const tierInfo = ORE_TYPES_BY_TIER[this.mineTier];
-    const title = `${tierInfo.common.name} Mine - Clear Dirt to Collect Ore`;
+    const title = this.isTutorialMode
+      ? 'Tutorial: Collect 2 Copper Ore!'
+      : `${tierInfo.common.name} Mine - Clear Dirt to Collect Ore`;
     this.add.text(width / 2, 30, title, {
       fontFamily: 'Arial',
       fontSize: '28px',
@@ -164,7 +177,7 @@ export default class MineScene extends Phaser.Scene {
       color: '#ffffff',
     });
 
-    this.movesText = this.add.text(20, 100, `Moves: ${this.movesRemaining}`, {
+    this.movesText = this.add.text(20, 100, this.isTutorialMode ? 'Moves: ∞' : `Moves: ${this.movesRemaining}`, {
       fontFamily: 'Arial',
       fontSize: '20px',
       color: '#ffffff',
@@ -484,8 +497,11 @@ export default class MineScene extends Phaser.Scene {
     } else {
       // Valid move!
       if (__DEV__) console.log(`Valid match! Processing ${allMatches.length} matched tiles`);
-      this.movesRemaining--;
-      this.movesText.setText(`Moves: ${this.movesRemaining}`);
+      
+      if (!this.isTutorialMode) {
+        this.movesRemaining--;
+        this.movesText.setText(`Moves: ${this.movesRemaining}`);
+      }
       
       // Update visuals to show the swapped types
       this.updateTileVisual(tile1);
@@ -496,8 +512,14 @@ export default class MineScene extends Phaser.Scene {
       
       this.isProcessing = false;
       
-      // Check for game over
-      if (this.movesRemaining <= 0) {
+      // Check for tutorial completion (got enough copper ore)
+      if (this.isTutorialMode && this.checkTutorialGoalMet()) {
+        this.endTutorialSession();
+        return;
+      }
+      
+      // Check for game over (normal mode only)
+      if (!this.isTutorialMode && this.movesRemaining <= 0) {
         this.endGame();
       }
     }
@@ -809,6 +831,12 @@ export default class MineScene extends Phaser.Scene {
       });
       displayText += details.join(', ') + ')';
     }
+
+    // In tutorial mode, show progress toward goal
+    if (this.isTutorialMode) {
+      const copperCount = this.oreCollected.get('copper') || 0;
+      displayText += ` — Goal: ${copperCount}/${this.TUTORIAL_ORE_GOAL} Copper`;
+    }
     
     this.oreCountText.setText(displayText);
   }
@@ -936,6 +964,68 @@ export default class MineScene extends Phaser.Scene {
    * End the game and show results
    * Task 12.4
    */
+  /**
+   * Check if the tutorial ore goal has been met (2 copper ore)
+   */
+  private checkTutorialGoalMet(): boolean {
+    const copperCount = this.oreCollected.get('copper') || 0;
+    return copperCount >= this.TUTORIAL_ORE_GOAL;
+  }
+
+  /**
+   * End the tutorial mine session with a success message.
+   * Skips normal scoring — just celebrates and returns to town.
+   */
+  private endTutorialSession(): void {
+    if (__DEV__) console.log('Tutorial mine session complete! Copper collected:', this.oreCollected.get('copper'));
+
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
+
+    // Overlay
+    const overlay = this.add.rectangle(0, 0, width, height, 0x000000, 0.8);
+    overlay.setOrigin(0);
+
+    // Success box
+    const boxWidth = 420;
+    const boxHeight = 260;
+    const box = this.add.graphics();
+    box.fillStyle(0x2c1810, 1);
+    box.fillRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 16);
+    box.lineStyle(3, 0xffd700, 1);
+    box.strokeRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 16);
+
+    // Title
+    this.add.text(width / 2, height / 2 - 80, '⛏️ Great Work!', {
+      fontFamily: 'Arial', fontSize: '28px', color: '#ffd700', fontStyle: 'bold',
+    }).setOrigin(0.5);
+
+    // Message
+    this.add.text(width / 2, height / 2 - 30, `You collected ${this.TUTORIAL_ORE_GOAL} Copper Ore!`, {
+      fontFamily: 'Arial', fontSize: '20px', color: '#ffffff',
+    }).setOrigin(0.5);
+
+    this.add.text(width / 2, height / 2 + 10, 'Bring these back to Bjorn\nto craft your first tool.', {
+      fontFamily: 'Arial', fontSize: '16px', color: '#c4b59d', align: 'center', lineSpacing: 6,
+    }).setOrigin(0.5);
+
+    // Continue button
+    const continueButton = this.add.text(width / 2, height / 2 + 80, 'Return to Town', {
+      fontFamily: 'Arial', fontSize: '22px', color: '#ffffff',
+      backgroundColor: '#8b7355', padding: { x: 28, y: 12 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    continueButton.on('pointerover', () => { continueButton.setScale(1.1); });
+    continueButton.on('pointerout', () => { continueButton.setScale(1.0); });
+    continueButton.on('pointerup', () => {
+      this.scene.start('TownHubScene', {
+        saveData: this.returnSaveData,
+        startTutorial: true,
+        tutorialReturnStep: 'tutorial_craft_tool',
+      });
+    });
+  }
+
   private endGame(): void {
     if (__DEV__) console.log('Game Over! Ore collected:', this.oreCollected);
     
@@ -1099,12 +1189,20 @@ export default class MineScene extends Phaser.Scene {
     });
     
     continueButton.on('pointerup', () => {
-      this.scene.start('TownHubScene', { saveData: this.returnSaveData });
+      // Check if this was a tutorial mine session (Task 23.1)
+      const isTutorialMine = this.returnSaveData?.gameFlags?.tutorialStep === 'tutorial_first_mine'
+        || this.returnSaveData?.gameFlags?.tutorial_met_bjorn === true
+           && !this.returnSaveData?.gameFlags?.tutorial_first_mine_done;
+      this.scene.start('TownHubScene', {
+        saveData: this.returnSaveData,
+        startTutorial: isTutorialMine,
+        tutorialReturnStep: isTutorialMine ? 'tutorial_craft_tool' : undefined,
+      });
     });
   }
 
   /**
-   * Create quit button
+   * Create quit button (touch-friendly with min 44px hit area - Task 25.2)
    */
   private createQuitButton(): void {
     const width = this.cameras.main.width;
@@ -1114,20 +1212,29 @@ export default class MineScene extends Phaser.Scene {
       fontSize: '18px',
       color: '#ffffff',
       backgroundColor: '#8b0000',
-      padding: { x: 15, y: 8 },
+      padding: { x: 15, y: 12 },
     });
     quitButton.setOrigin(1, 0);
     quitButton.setInteractive({ useHandCursor: true });
     
+    // Touch feedback - visual highlight on press
+    quitButton.on('pointerdown', () => {
+      quitButton.setScale(0.95);
+      quitButton.setAlpha(0.8);
+    });
+    
     quitButton.on('pointerover', () => {
-      quitButton.setScale(1.1);
+      quitButton.setScale(1.05);
     });
     
     quitButton.on('pointerout', () => {
       quitButton.setScale(1.0);
+      quitButton.setAlpha(1.0);
     });
     
     quitButton.on('pointerup', () => {
+      quitButton.setScale(1.0);
+      quitButton.setAlpha(1.0);
       this.endGame();
     });
   }

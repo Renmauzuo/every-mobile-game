@@ -13,10 +13,18 @@ import {
   TUTORIAL_QUEST_CHAIN,
   TUTORIAL_QUEST_PROGRESSION,
   TUTORIAL_LOCATION_UNLOCKS,
+  TUTORIAL_STEP_QUEST_START,
+  TUTORIAL_STEP_QUEST_COMPLETE,
+  POST_TUTORIAL_QUEST_ACTIVATION,
+  MEET_NEIGHBORS_VALID_ACTIONS,
   isTutorialComplete,
   getNextTutorialQuest,
   getUnlockedLocations,
+  getQuestForTutorialStep,
+  getQuestToCompleteForStep,
+  isMeetNeighborsActionValid,
 } from './tutorialQuests';
+import { TutorialStep } from '../../systems/TutorialSystem';
 
 describe('Tutorial Quest Data', () => {
   describe('Quest Structure', () => {
@@ -57,9 +65,10 @@ describe('Tutorial Quest Data', () => {
       expect(QUEST_MEET_NEIGHBORS.npcId).toBe('rosemary_botanist');
       expect(QUEST_MEET_NEIGHBORS.status).toBe('locked');
       
-      // Check requirements
-      expect(QUEST_MEET_NEIGHBORS.requirements.length).toBeGreaterThan(0);
+      // Check requirements - single OR action requirement
+      expect(QUEST_MEET_NEIGHBORS.requirements).toHaveLength(1);
       expect(QUEST_MEET_NEIGHBORS.requirements[0].type).toBe('action');
+      expect(QUEST_MEET_NEIGHBORS.requirements[0].actionId).toBe('visit_library_or_fishing_dock');
     });
   });
 
@@ -281,6 +290,68 @@ describe('Tutorial Quest Data', () => {
           expect(['resource', 'action', 'relationship', 'collection']).toContain(req.type);
         });
       });
+    });
+  });
+
+  describe('Tutorial Step ↔ Quest Linking', () => {
+    it('should map MEET_BJORN step to Tool Trouble quest start', () => {
+      expect(TUTORIAL_STEP_QUEST_START[TutorialStep.MEET_BJORN]).toBe('tutorial_tool_trouble');
+    });
+
+    it('should map GARDEN_UNLOCKED step to Getting Started quest start', () => {
+      expect(TUTORIAL_STEP_QUEST_START[TutorialStep.GARDEN_UNLOCKED]).toBe('tutorial_getting_started');
+    });
+
+    it('should map CRAFT_TOOL step to Tool Trouble quest completion', () => {
+      expect(TUTORIAL_STEP_QUEST_COMPLETE[TutorialStep.CRAFT_TOOL]).toBe('tutorial_tool_trouble');
+    });
+
+    it('should activate Meet Neighbors after tutorial completes', () => {
+      expect(POST_TUTORIAL_QUEST_ACTIVATION.activateOnTutorialComplete).toBe('tutorial_meet_neighbors');
+    });
+
+    it('getQuestForTutorialStep returns quest for mapped steps', () => {
+      expect(getQuestForTutorialStep(TutorialStep.MEET_BJORN)).toBe('tutorial_tool_trouble');
+      expect(getQuestForTutorialStep(TutorialStep.GARDEN_UNLOCKED)).toBe('tutorial_getting_started');
+    });
+
+    it('getQuestForTutorialStep returns null for unmapped steps', () => {
+      expect(getQuestForTutorialStep(TutorialStep.ARRIVAL)).toBeNull();
+      expect(getQuestForTutorialStep(TutorialStep.BROKEN_TOOLS)).toBeNull();
+      expect(getQuestForTutorialStep(TutorialStep.FIRST_MINE)).toBeNull();
+      expect(getQuestForTutorialStep(TutorialStep.COMPLETE)).toBeNull();
+    });
+
+    it('getQuestToCompleteForStep returns quest for CRAFT_TOOL', () => {
+      expect(getQuestToCompleteForStep(TutorialStep.CRAFT_TOOL)).toBe('tutorial_tool_trouble');
+    });
+
+    it('getQuestToCompleteForStep returns null for other steps', () => {
+      expect(getQuestToCompleteForStep(TutorialStep.ARRIVAL)).toBeNull();
+      expect(getQuestToCompleteForStep(TutorialStep.MEET_BJORN)).toBeNull();
+      expect(getQuestToCompleteForStep(TutorialStep.GARDEN_UNLOCKED)).toBeNull();
+    });
+  });
+
+  describe('Meet Neighbors OR Requirement', () => {
+    it('should define valid actions for Meet Neighbors quest', () => {
+      expect(MEET_NEIGHBORS_VALID_ACTIONS).toContain('visit_library');
+      expect(MEET_NEIGHBORS_VALID_ACTIONS).toContain('visit_fishing_dock');
+      expect(MEET_NEIGHBORS_VALID_ACTIONS).toHaveLength(2);
+    });
+
+    it('isMeetNeighborsActionValid returns true for library visit', () => {
+      expect(isMeetNeighborsActionValid('visit_library')).toBe(true);
+    });
+
+    it('isMeetNeighborsActionValid returns true for fishing dock visit', () => {
+      expect(isMeetNeighborsActionValid('visit_fishing_dock')).toBe(true);
+    });
+
+    it('isMeetNeighborsActionValid returns false for other actions', () => {
+      expect(isMeetNeighborsActionValid('visit_forest')).toBe(false);
+      expect(isMeetNeighborsActionValid('visit_mine')).toBe(false);
+      expect(isMeetNeighborsActionValid('')).toBe(false);
     });
   });
 });

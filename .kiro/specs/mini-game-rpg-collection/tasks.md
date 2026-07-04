@@ -69,14 +69,14 @@ The implementation progresses from foundational infrastructure through core game
   - Implement getAll() returning full inventory state
   - _Requirements: 9.1, 9.2, 9.4, 9.5, 9.6_
 
-- [ ]* 2.4 Write property test for inventory resource addition
+- [x]* 2.4 Write property test for inventory resource addition
   - **Property 8: Inventory Resource Addition**
   - **Validates: Requirements 9.2**
   - Test that adding resources increases quantity by exact amount
   - Verify: newQuantity = oldQuantity + rewardQuantity
   - _Requirements: 9.2_
 
-- [ ]* 2.5 Write property test for resource quantity non-negativity
+- [x]* 2.5 Write property test for resource quantity non-negativity
   - **Property 9: Resource Quantity Non-Negativity**
   - **Validates: Requirements 9.5**
   - Test that removeItem() prevents negative quantities
@@ -93,7 +93,7 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
 
-- [ ]* 2.7 Write property test for stat effect monotonicity
+- [x]* 2.7 Write property test for stat effect monotonicity
   - **Property 10: Stat Effect Monotonicity**
   - **Validates: Requirements 12.6, 12.7, 12.8, 12.9, 12.10**
   - Test that increasing any stat improves or maintains gameplay outcomes
@@ -122,7 +122,7 @@ The implementation progresses from foundational infrastructure through core game
   - Deduct gift item from inventory
   - _Requirements: 3.5, 28.2, 28.8_
 
-- [ ]* 3.3 Write property test for gift relationship point calculation
+- [x]* 3.3 Write property test for gift relationship point calculation
   - **Property 4: Gift Relationship Point Calculation**
   - **Validates: Requirements 3.5, 28.2, 28.8**
   - Test formula: points = baseValue × fatigueMultiplier
@@ -137,7 +137,7 @@ The implementation progresses from foundational infrastructure through core game
   - Tie benefits to MENTOR_LEVELS thresholds
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
-- [ ]* 3.5 Write property test for relationship level benefits monotonicity
+- [x]* 3.5 Write property test for relationship level benefits monotonicity
   - **Property 6: Relationship Level Benefits Monotonicity**
   - **Validates: Requirements 5.1, 5.2, 5.3**
   - Test that higher relationship levels provide equal or better benefits
@@ -161,7 +161,7 @@ The implementation progresses from foundational infrastructure through core game
   - Ensure benefits are smaller than Mentor NPC gameplay benefits
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
 
-- [ ]* 3.8 Write property test for quest completion relationship increase
+- [x]* 3.8 Write property test for quest completion relationship increase
   - **Property 5: Quest Completion Relationship Increase**
   - **Validates: Requirements 3.6**
   - Test that completing any quest increases relationship meter
@@ -263,7 +263,7 @@ The implementation progresses from foundational infrastructure through core game
   - Map normalized score percentage to reward tier deterministically
   - _Requirements: 29.1, 29.2, 29.3, 29.4_
 
-- [ ]* 7.2 Write property test for performance score tier mapping determinism
+- [x]* 7.2 Write property test for performance score tier mapping determinism
   - **Property 13: Performance Score Tier Mapping Determinism**
   - **Validates: Requirements 29.2**
   - Test that same normalized score always maps to same tier
@@ -279,14 +279,14 @@ The implementation progresses from foundational infrastructure through core game
   - Return array of ResourceDrop objects
   - _Requirements: 29.5, 29.6, 38.6, 42.3_
 
-- [ ]* 7.4 Write property test for accessibility floor resource guarantee
+- [x]* 7.4 Write property test for accessibility floor resource guarantee
   - **Property 15: Accessibility Floor Resource Guarantee**
   - **Validates: Requirements 38.6, 42.3**
   - Test that scores in [0%, 30%] always award at least 1 common resource
   - Verify poor performance still yields minimal progress
   - _Requirements: 38.6, 42.3_
 
-- [ ]* 7.5 Write property test for stat increase performance improvement
+- [x]* 7.5 Write property test for stat increase performance improvement
   - **Property 14: Stat Increase Performance Improvement**
   - **Validates: Requirements 29.7**
   - Test that increasing stats makes target scores easier to achieve
@@ -306,7 +306,7 @@ The implementation progresses from foundational infrastructure through core game
   - Implement dailyReset() clearing all counters
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
 
-- [ ]* 8.2 Write property test for diminishing returns tier application
+- [x]* 8.2 Write property test for diminishing returns tier application
   - **Property 7: Diminishing Returns Tier Application**
   - **Validates: Requirements 8.2, 8.3, 8.4**
   - Test exact drop rate modifiers at threshold boundaries
@@ -353,7 +353,7 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 26.11, 26.12_
 
 
-- [ ]* 9.6 Write property test for dialogue structure round-trip preservation
+- [x]* 9.6 Write property test for dialogue structure round-trip preservation
   - **Property 12: Dialogue Structure Round-Trip Preservation**
   - **Validates: Requirements 26.6**
   - Test: parse JSON → DialogueFile → serialize → parse produces equivalent structure
@@ -387,14 +387,14 @@ The implementation progresses from foundational infrastructure through core game
   - Increment generation counter
   - _Requirements: 2.2, 2.4, 2.5_
 
-- [ ]* 10.3 Write property test for harvest dual output guarantee
+- [x]* 10.3 Write property test for harvest dual output guarantee
   - **Property 2: Harvest Dual Output Guarantee**
   - **Validates: Requirements 2.2**
   - Test that harvesting mature crops produces both resources AND seeds
   - Verify never produces only resources or only seeds
   - _Requirements: 2.2_
 
-- [ ]* 10.4 Write property test for seed attribute inheritance bounds
+- [x]* 10.4 Write property test for seed attribute inheritance bounds
   - **Property 3: Seed Attribute Inheritance Bounds**
   - **Validates: Requirements 2.4**
   - Test that harvested seeds have attributes within valid ranges
@@ -673,7 +673,7 @@ The implementation progresses from foundational infrastructure through core game
   - Record play in DiminishingReturnsTracker
   - _Requirements: 1.4, 1.5, 18.1, 18.2_
 
-- [ ]* 19.4 Write property test for location-mini-game mapping consistency
+- [x]* 19.4 Write property test for location-mini-game mapping consistency
   - **Property 1: Location-MiniGame Mapping Consistency**
   - **Validates: Requirements 1.4**
   - Test that each location ID always launches the same mini-game scene
@@ -682,7 +682,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 20. NPC Interaction UI
 
-- [~] 20.1 Implement DialogueScene overlay
+- [x] 20.1 Implement DialogueScene overlay
   - Create DialogueScene class as overlay scene
   - Render dialogue box with text display
   - Render NPC character portrait
@@ -690,7 +690,7 @@ The implementation progresses from foundational infrastructure through core game
   - Implement text typewriter effect (optional polish)
   - _Requirements: 25.1, 25.2_
 
-- [~] 20.2 Integrate DialogueManager with DialogueScene
+- [x] 20.2 Integrate DialogueManager with DialogueScene
   - On NPC interaction, launch DialogueScene overlay
   - Load NPC dialogue via DialogueManager
   - Display current node text and portrait
@@ -700,7 +700,7 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 26.1, 26.11, 26.12_
 
 
-- [~] 20.3 Implement GiftingScene overlay
+- [x] 20.3 Implement GiftingScene overlay
   - Create GiftingScene class as overlay scene
   - Display player's inventory filtered to giftable items
   - Show NPC gift preferences (loved, liked, neutral icons)
@@ -709,7 +709,7 @@ The implementation progresses from foundational infrastructure through core game
   - Update inventory and close scene
   - _Requirements: 3.5, 28.1, 28.2_
 
-- [~] 20.4 Implement CraftingScene overlay
+- [x] 20.4 Implement CraftingScene overlay
   - Create CraftingScene class as overlay scene
   - Load crafting recipes for current NPC
   - Filter recipes by unlock level (NPC relationship level)
@@ -720,7 +720,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 21. Buildings-as-UI: PlayerHome and Museum
 
-- [~] 21.1 Implement PlayerHomeScene for relationship overview
+- [x] 21.1 Implement PlayerHomeScene for relationship overview
   - Create PlayerHomeScene class extending Phaser.Scene
   - Display all NPC portraits with relationship level indicators
   - Show relationship progress bars (points toward next level)
@@ -728,7 +728,7 @@ The implementation progresses from foundational infrastructure through core game
   - Allow navigation to individual NPC dialogue from this screen
   - _Requirements: 27.3, 27.4_
 
-- [~] 21.2 Implement MuseumScene for artifact collection display
+- [x] 21.2 Implement MuseumScene for artifact collection display
   - Create MuseumScene class extending Phaser.Scene
   - Display artifact collections organized by dig site theme
   - Show completed collections with highlight/glow effect
@@ -739,7 +739,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 22. Archaeology Mini-Game: Tile Arrangement Puzzle
 
-- [~] 22.1 Implement base DigSiteScene with tile puzzle mechanics
+- [x] 22.1 Implement base DigSiteScene with tile puzzle mechanics
   - Create base DigSiteScene class (extended by specific dig sites)
   - Render scrambled tile grid representing artifact fragments
   - Implement drag-and-drop or swap tiles to rearrange
@@ -747,7 +747,7 @@ The implementation progresses from foundational infrastructure through core game
   - Display progress indicator (percentage correct)
   - _Requirements: 1.5, 21.1, 21.2, 21.3_
 
-- [~] 22.2 Implement puzzle completion and artifact rewards
+- [x] 22.2 Implement puzzle completion and artifact rewards
   - On puzzle solve (all tiles correct), award artifact from dig site collection
   - Add artifact to player's collection (tracked in SaveSystem)
   - Check if collection is now complete
@@ -756,21 +756,21 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 21.7, 21.8, 21.9, 22.4, 22.5_
 
 
-- [~] 22.3 Create specific dig site scenes
+- [x] 22.3 Create specific dig site scenes
   - Extend DigSiteScene to create: TownRuinsScene, OldLibraryBasementScene, ForestShrineScene, MineDepthsScene, UnderwaterTempleScene, SacredGroveScene
   - Define artifact collections per dig site (6-8 artifacts each)
   - Set collection themes and stat bonuses
   - Create tile puzzle images for each artifact
   - _Requirements: 1.3, 21.10, 21.11, 22.6_
 
-- [~] 22.4 Apply player stats to archaeology puzzles
+- [x] 22.4 Apply player stats to archaeology puzzles
   - Apply perception to tile arrangement: show hints at 50+ perception
   - Apply luck to rare artifact drop chance
   - _Requirements: 12.8, 12.10, 21.12_
 
 ### 23. Tutorial Implementation
 
-- [~] 23.1 Implement tutorial sequence flow
+- [x] 23.1 Implement tutorial sequence flow
   - Create tutorial overlay system for first-time guidance
   - Implement Step 1: Arrival scene with narrative text
   - Implement Step 2: Broken tools discovery in Garden
@@ -781,7 +781,7 @@ The implementation progresses from foundational infrastructure through core game
   - Track tutorial progress in SaveSystem to prevent repetition
   - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14_
 
-- [~] 23.2 Implement tutorial quest chain
+- [x] 23.2 Implement tutorial quest chain
   - Create "Tool Trouble" quest: meet Bjorn, gather copper
   - Create "Getting Started" quest: plant and harvest in Garden
   - Create "Meet Your Neighbors" quest: visit Library or Fishing Dock
@@ -790,13 +790,13 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 24. Gender Preference System
 
-- [~] 24.1 Implement gender preference selection at game start
+- [x] 24.1 Implement gender preference selection at game start
   - Create character setup scene during new game flow
   - Display gender preference options: "Interested in: Men / Women / Everyone"
   - Store selection in SaveSystem
   - _Requirements: 4.1, 4.2_
 
-- [~] 24.2 Implement Romance NPC adaptation
+- [x] 24.2 Implement Romance NPC adaptation
   - Define name variants per Romance NPC (Alex/Alexis, Casey/Cameron, River/Riley, Morgan/Mercer)
   - Define pronoun sets (he/him, she/her, they/them) per variant
   - Load appropriate character portraits per gender preference
@@ -806,7 +806,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 25. Mobile Platform Integration
 
-- [~] 25.1 Configure Capacitor for iOS and Android deployment
+- [x] 25.1 Configure Capacitor for iOS and Android deployment
   - Install Capacitor CLI and dependencies
   - Configure capacitor.config.ts with app ID and platform settings
   - Add iOS and Android platforms
@@ -814,21 +814,21 @@ The implementation progresses from foundational infrastructure through core game
   - _Requirements: 16.1_
 
 
-- [~] 25.2 Implement touch controls for all mini-games
+- [x] 25.2 Implement touch controls for all mini-games
   - Ensure all mini-games support touch input (tap, drag, swipe)
   - Add touch feedback: visual highlights on touch
   - Implement touch-friendly button sizes (min 44×44 CSS pixels)
   - Test touch input on Mine, Garden, Library, Fishing Dock, Forest, Studio
   - _Requirements: 16.2_
 
-- [~] 25.3 Implement responsive UI scaling
+- [x] 25.3 Implement responsive UI scaling
   - Configure Phaser game scaling: RESIZE or FIT mode
   - Test UI on various screen sizes and aspect ratios
   - Ensure UI elements remain accessible on small and large screens
   - Support portrait and landscape orientations where applicable
   - _Requirements: 16.3_
 
-- [~] 25.4 Implement mobile lifecycle event handling
+- [x] 25.4 Implement mobile lifecycle event handling
   - Listen for app pause event (backgrounded)
   - Trigger SaveSystem.save() on pause (< 2 second target)
   - Listen for app resume event (foregrounded)
@@ -837,27 +837,27 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 26. UI Polish and Accessibility
 
-- [~] 26.1 Implement InventoryScene for resource management
+- [x] 26.1 Implement InventoryScene for resource management
   - Create InventoryScene as overlay or dedicated scene
   - Display all resources organized by category
   - Display seeds separately with sort/filter options
   - Show resource quantities and item descriptions
   - _Requirements: 9.3_
 
-- [~] 26.2 Implement StatsScene for stat display
+- [x] 26.2 Implement StatsScene for stat display
   - Create StatsScene showing all 5 player stats
   - Display stat values and effects (what each stat does)
   - Show active consumable effects and remaining duration
   - Show equipped tools per location
   - _Requirements: 12.1, 12.2_
 
-- [~] 26.3 Implement PauseScene overlay
+- [x] 26.3 Implement PauseScene overlay
   - Create PauseScene as overlay on any scene
   - Display pause menu: Resume, Inventory, Stats, Save, Quit to Menu
   - Implement scene navigation from pause menu
   - _Requirements: General usability_
 
-- [~] 26.4 Implement colorblind mode accessibility setting
+- [x] 26.4 Implement colorblind mode accessibility setting
   - Add colorblind mode toggle in settings
   - Apply colorblind-friendly palette adjustments to mini-game visuals
   - Test with Match-3 ore colors, pattern puzzle colors, memory card colors
@@ -865,7 +865,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 27. Checkpoint - Full Game Integration
 
-- [~] 27.1 Checkpoint: Complete game loop validation
+- [x] 27.1 Checkpoint: Complete game loop validation
   - Play through full tutorial sequence
   - Test all 6 mini-games with stats and rewards
   - Test NPC interactions: dialogue, gifting, crafting
@@ -879,27 +879,27 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 28. Final Polish and Optimization
 
-- [~] 28.1 Optimize asset loading and performance
+- [x] 28.1 Optimize asset loading and performance
   - Implement texture atlases for sprite sheets
   - Lazy-load assets for scenes not immediately needed
   - Profile performance on mid-range mobile devices
   - Target 60fps, optimize where needed
   - _Requirements: Performance target specifications_
 
-- [~] 28.2 Add audio and sound effects
+- [x] 28.2 Add audio and sound effects
   - Add background music per scene (town hub, mini-games, etc.)
   - Add sound effects for interactions (button clicks, resource collection, matches, etc.)
   - Implement audio settings: volume control, mute toggle
   - _Requirements: Polish and player experience_
 
-- [~] 28.3 Add particle effects and visual polish
+- [x] 28.3 Add particle effects and visual polish
   - Add particle effects for resource collection
   - Add match explosions in Match-3
   - Add sparkles for successful actions (crafting, quest completion)
   - Add screen transitions and fade effects
   - _Requirements: Polish and player experience_
 
-- [~] 28.4 Implement daily reset scheduler
+- [x] 28.4 Implement daily reset scheduler
   - Add daily reset timer tracking in SaveSystem
   - Reset DiminishingReturnsTracker play counts at midnight
   - Reset gift fatigue counters at midnight
@@ -908,7 +908,7 @@ The implementation progresses from foundational infrastructure through core game
 
 ### 29. Final Validation and Testing
 
-- [~] 29.1 Comprehensive integration testing
+- [x] 29.1 Comprehensive integration testing
   - Test complete 15-20 hour gameplay loop
   - Verify all 6 Mentor NPCs can reach level 6
   - Verify at least one Romance NPC can reach Partner level
@@ -917,21 +917,21 @@ The implementation progresses from foundational infrastructure through core game
   - Test all archaeology collections award bonuses
   - _Requirements: All requirements_
 
-- [~] 29.2 Performance and memory testing on mobile
+- [x] 29.2 Performance and memory testing on mobile
   - Profile memory usage, ensure < 200MB on mobile
   - Test save/load times, ensure < 2 seconds
   - Test app backgrounding and resuming
   - Test on various iOS and Android devices
   - _Requirements: 16.5, Performance specifications_
 
-- [~] 29.3 Accessibility and usability testing
+- [x] 29.3 Accessibility and usability testing
   - Test colorblind mode on all mini-games
   - Test touch controls for responsiveness
   - Verify all UI text is readable on small screens
   - Test with different player skill levels (accessibility floor)
   - _Requirements: Accessibility requirements_
 
-- [~] 29.4 Final bug fixes and polish
+- [x] 29.4 Final bug fixes and polish
   - Address any bugs found during testing
   - Final balance adjustments to mini-game difficulty
   - Final tuning of relationship progression pacing

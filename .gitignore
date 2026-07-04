@@ -46,3 +46,8 @@ coverage/
 # Editor
 *.sublime-project
 *.sublime-workspace
+
+# Capacitor native platforms
+ios/
+android/
+.capacitor/

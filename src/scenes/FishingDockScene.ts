@@ -82,7 +82,7 @@ export default class FishingDockScene extends Phaser.Scene {
   
   // Fishing line state
   private fishingLine: Phaser.GameObjects.Line | null = null;
-  private bobber: Phaser.GameObjects.Circle | null = null;
+  private bobber: Phaser.GameObjects.Arc | null = null;
   private currentDepth: 'shallow' | 'medium' | 'deep' = 'shallow';
   
   // UI elements
@@ -441,7 +441,7 @@ export default class FishingDockScene extends Phaser.Scene {
       this.fishingLine.setLineWidth(2);
     });
 
-    castZone.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+    castZone.on('pointerup', (_pointer: Phaser.Input.Pointer) => {
       if (!this.isCasting) return;
       
       this.isCasting = false;
@@ -559,7 +559,9 @@ export default class FishingDockScene extends Phaser.Scene {
    */
   private triggerBite(): void {
     // Stop bobber idle animation
-    this.tweens.killTweensOf(this.bobber);
+    if (this.bobber) {
+      this.tweens.killTweensOf(this.bobber);
+    }
     
     // Bite animation - bobber dips down sharply (visual cue)
     if (this.bobber) {
@@ -1352,20 +1354,29 @@ export default class FishingDockScene extends Phaser.Scene {
       fontSize: '18px',
       color: '#ffffff',
       backgroundColor: '#d32f2f',
-      padding: { x: 15, y: 8 },
+      padding: { x: 15, y: 12 },
     });
     quitButton.setOrigin(1, 0);
     quitButton.setInteractive({ useHandCursor: true });
     
+    // Touch feedback - visual highlight on press (Task 25.2)
+    quitButton.on('pointerdown', () => {
+      quitButton.setScale(0.95);
+      quitButton.setAlpha(0.8);
+    });
+    
     quitButton.on('pointerover', () => {
-      quitButton.setScale(1.1);
+      quitButton.setScale(1.05);
     });
     
     quitButton.on('pointerout', () => {
       quitButton.setScale(1.0);
+      quitButton.setAlpha(1.0);
     });
     
     quitButton.on('pointerup', () => {
+      quitButton.setScale(1.0);
+      quitButton.setAlpha(1.0);
       if (__DEV__) console.log('Quitting to TownHubScene');
       this.scene.start('TownHubScene', { saveData: this.returnSaveData });
     });

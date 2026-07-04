@@ -114,12 +114,12 @@ describe('Data Layer Integration Tests', () => {
       const normalized = performanceCalculator.normalizeScore(excellentScore, location);
       
       // Test with low luck
-      statSystem.setStat('luck', 20);
+      statSystem.setStat('luck', 0);
       const tier1 = performanceCalculator.calculateRewardTier(normalized, location, statSystem.getStats());
       let lowLuckVeryRare = 0;
       
-      for (let i = 0; i < 50; i++) {
-        const rewards = performanceCalculator.generateRewards(tier1, location, 20);
+      for (let i = 0; i < 200; i++) {
+        const rewards = performanceCalculator.generateRewards(tier1, location, 0);
         if (rewards.some(r => r.rarity === 'very_rare')) {
           lowLuckVeryRare++;
         }
@@ -130,7 +130,7 @@ describe('Data Layer Integration Tests', () => {
       const tier2 = performanceCalculator.calculateRewardTier(normalized, location, statSystem.getStats());
       let highLuckVeryRare = 0;
       
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 200; i++) {
         const rewards = performanceCalculator.generateRewards(tier2, location, 100);
         if (rewards.some(r => r.rarity === 'very_rare')) {
           highLuckVeryRare++;

@@ -220,8 +220,20 @@ export default class ForestScene extends Phaser.Scene {
           isMatched: false,
         };
         
-        // Click handler
-        cardBack.on('pointerdown', () => this.onCardClick(card));
+        // Touch feedback and click handler (Task 25.2)
+        cardBack.on('pointerdown', () => {
+          cardBack.setScale(0.95);
+          cardBack.setStrokeStyle(3, 0xffff00);
+          this.onCardClick(card);
+        });
+        cardBack.on('pointerup', () => {
+          cardBack.setScale(1.0);
+          cardBack.setStrokeStyle(2, 0x1a3a1a);
+        });
+        cardBack.on('pointerout', () => {
+          cardBack.setScale(1.0);
+          cardBack.setStrokeStyle(2, 0x1a3a1a);
+        });
         
         this.cards.push(card);
         pairIndex++;
@@ -394,8 +406,16 @@ export default class ForestScene extends Phaser.Scene {
     });
     quitText.setOrigin(0.5);
     
+    // Touch feedback (Task 25.2)
     quitButton.on('pointerdown', () => {
+      quitButton.setScale(0.95);
+      quitButton.setStrokeStyle(3, 0xffff00);
       this.endGame();
+    });
+    
+    quitButton.on('pointerup', () => {
+      quitButton.setScale(1.0);
+      quitButton.setStrokeStyle(2, 0xffffff);
     });
     
     quitButton.on('pointerover', () => {
@@ -404,6 +424,8 @@ export default class ForestScene extends Phaser.Scene {
     
     quitButton.on('pointerout', () => {
       quitButton.setFillStyle(0x8b0000);
+      quitButton.setScale(1.0);
+      quitButton.setStrokeStyle(2, 0xffffff);
     });
   }
 

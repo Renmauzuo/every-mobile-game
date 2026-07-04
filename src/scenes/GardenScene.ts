@@ -15,9 +15,7 @@
  */
 
 import Phaser from 'phaser';
-import { PlayerStats, SeedAttributes, Seed } from '../types';
-import { PerformanceCalculator } from '../systems/PerformanceCalculator';
-import { createStoreBoughtSeedAttributes } from '../systems/SeedAttributes';
+import { PlayerStats, SeedAttributes } from '../types';
 import { generateHarvestedSeeds, createStoreBoughtSeed, createHarvestedSeed, calculateCropYield } from '../systems/GardenBreedingSystem';
 import { InventoryManager } from '../managers/InventoryManager';
 
@@ -98,7 +96,7 @@ export default class GardenScene extends Phaser.Scene {
   private playerCoins: number = 100; // Starting coins for demo
   
   // Hub-passed diminishing returns modifier (from SceneTransitionManager)
-  private hubDiminishingModifier: number = 100;
+  private _hubDiminishingModifier: number = 100;
   // Save data for return-to-hub flow
   private returnSaveData: any = undefined;
 
@@ -112,7 +110,7 @@ export default class GardenScene extends Phaser.Scene {
     
     // Store diminishing returns modifier from hub
     if (data.diminishingReturnsModifier !== undefined) {
-      this.hubDiminishingModifier = data.diminishingReturnsModifier;
+      this._hubDiminishingModifier = data.diminishingReturnsModifier;
     }
 
     // Try to load garden state from localStorage
@@ -223,7 +221,7 @@ export default class GardenScene extends Phaser.Scene {
   private createShopButton(): void {
     const width = this.cameras.main.width;
     
-    // Shop button
+    // Shop button (touch-friendly size 200×50 - Task 25.2)
     this.shopButton = this.add.rectangle(width - 120, 80, 200, 50, 0x8b7355);
     this.shopButton.setStrokeStyle(3, 0x4a3f2f);
     this.shopButton.setInteractive({ useHandCursor: true });
@@ -236,16 +234,26 @@ export default class GardenScene extends Phaser.Scene {
     });
     this.shopButtonText.setOrigin(0.5);
     
-    // Click handler
-    this.shopButton.on('pointerdown', () => this.toggleShop());
+    // Touch feedback (Task 25.2)
+    this.shopButton.on('pointerdown', () => {
+      this.shopButton.setScale(0.95);
+      this.shopButton.setStrokeStyle(3, 0xffff00);
+      this.toggleShop();
+    });
     
-    // Hover effect
+    this.shopButton.on('pointerup', () => {
+      this.shopButton.setScale(1.0);
+      this.shopButton.setStrokeStyle(3, 0x4a3f2f);
+    });
+    
     this.shopButton.on('pointerover', () => {
       this.shopButton.setFillStyle(0xa08968);
     });
     
     this.shopButton.on('pointerout', () => {
       this.shopButton.setFillStyle(0x8b7355);
+      this.shopButton.setScale(1.0);
+      this.shopButton.setStrokeStyle(3, 0x4a3f2f);
     });
   }
 
@@ -350,8 +358,8 @@ export default class GardenScene extends Phaser.Scene {
       col,
       isEmpty: true,
       growthStage: GrowthStage.EMPTY,
-      plantedTime: 0,
-      maturityTime: 0,
+      plantedTimestamp: 0,
+      maturityTimestamp: 0,
       sprite,
       iconText,
       stageText,
@@ -545,8 +553,8 @@ export default class GardenScene extends Phaser.Scene {
       this.shopPanel.add(valueLabel);
     });
     
-    // Close button - positioned at bottom of taller panel
-    const closeBtn = this.add.rectangle(0, 260, 150, 40, 0xcc4125);
+    // Close button - positioned at bottom of taller panel (min 44px height - Task 25.2)
+    const closeBtn = this.add.rectangle(0, 260, 150, 44, 0xcc4125);
     closeBtn.setStrokeStyle(2, 0x8b2f1f);
     closeBtn.setInteractive({ useHandCursor: true });
     
@@ -558,9 +566,21 @@ export default class GardenScene extends Phaser.Scene {
     });
     closeBtnText.setOrigin(0.5);
     
-    closeBtn.on('pointerdown', () => this.toggleShop());
+    closeBtn.on('pointerdown', () => {
+      closeBtn.setScale(0.95);
+      closeBtn.setStrokeStyle(3, 0xffff00);
+      this.toggleShop();
+    });
+    closeBtn.on('pointerup', () => {
+      closeBtn.setScale(1.0);
+      closeBtn.setStrokeStyle(2, 0x8b2f1f);
+    });
     closeBtn.on('pointerover', () => closeBtn.setFillStyle(0xdd5235));
-    closeBtn.on('pointerout', () => closeBtn.setFillStyle(0xcc4125));
+    closeBtn.on('pointerout', () => {
+      closeBtn.setFillStyle(0xcc4125);
+      closeBtn.setScale(1.0);
+      closeBtn.setStrokeStyle(2, 0x8b2f1f);
+    });
     
     this.shopPanel.add(closeBtn);
     this.shopPanel.add(closeBtnText);
@@ -658,7 +678,7 @@ export default class GardenScene extends Phaser.Scene {
    * Plant seed in first empty plot from inventory (helper for shop)
    * Task 13.2
    */
-  private plantFirstEmptyPlotFromInventory(varietyId: string, seedAttributes: SeedAttributes): void {
+  private plantFirstEmptyPlotFromInventory(_varietyId: string, seedAttributes: SeedAttributes): void {
     for (let row = 0; row < this.plots.length; row++) {
       for (let col = 0; col < (this.plots[row]?.length || 0); col++) {
         const plot = this.plots[row]?.[col];
@@ -903,7 +923,7 @@ export default class GardenScene extends Phaser.Scene {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     
-    const backBtn = this.add.rectangle(width / 2, height - 40, 150, 40, 0xcc4125);
+    const backBtn = this.add.rectangle(width / 2, height - 40, 150, 44, 0xcc4125);
     backBtn.setStrokeStyle(2, 0x8b2f1f);
     backBtn.setInteractive({ useHandCursor: true });
     
@@ -915,9 +935,21 @@ export default class GardenScene extends Phaser.Scene {
     });
     backText.setOrigin(0.5);
     
-    backBtn.on('pointerdown', () => this.returnToTown());
+    backBtn.on('pointerdown', () => {
+      backBtn.setScale(0.95);
+      backBtn.setStrokeStyle(3, 0xffff00);
+      this.returnToTown();
+    });
+    backBtn.on('pointerup', () => {
+      backBtn.setScale(1.0);
+      backBtn.setStrokeStyle(2, 0x8b2f1f);
+    });
     backBtn.on('pointerover', () => backBtn.setFillStyle(0xdd5235));
-    backBtn.on('pointerout', () => backBtn.setFillStyle(0xcc4125));
+    backBtn.on('pointerout', () => {
+      backBtn.setFillStyle(0xcc4125);
+      backBtn.setScale(1.0);
+      backBtn.setStrokeStyle(2, 0x8b2f1f);
+    });
   }
 
   /**

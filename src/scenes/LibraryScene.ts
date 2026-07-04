@@ -64,7 +64,7 @@ export default class LibraryScene extends Phaser.Scene {
   private diminishingReturns: DiminishingReturnsTracker = new DiminishingReturnsTracker();
 
   // Hub-passed diminishing returns modifier (from SceneTransitionManager)
-  private hubDiminishingModifier: number = 100;
+  private _hubDiminishingModifier: number = 100;
   // Save data for return-to-hub flow
   private returnSaveData: any = undefined;
 
@@ -82,7 +82,7 @@ export default class LibraryScene extends Phaser.Scene {
     // Store hub-passed data
     this.returnSaveData = data.saveData;
     if (data.diminishingReturnsModifier !== undefined) {
-      this.hubDiminishingModifier = data.diminishingReturnsModifier;
+      this._hubDiminishingModifier = data.diminishingReturnsModifier;
     }
     
     // Time based on strength: 120s × (1.0 + strength / 200)
@@ -297,8 +297,8 @@ export default class LibraryScene extends Phaser.Scene {
     const width = this.cameras.main.width;
     const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
     const startY = 340;
-    const keySize = 40;
-    const keySpacing = 6;
+    const keySize = 44; // Min 44px for touch-friendly targets (Task 25.2)
+    const keySpacing = 4;
 
     rows.forEach((row, rowIndex) => {
       const rowWidth = row.length * (keySize + keySpacing);
@@ -327,11 +327,13 @@ export default class LibraryScene extends Phaser.Scene {
         button.on('pointerover', () => {
           if (!this.guessedLetters.has(letter)) {
             button.setFillStyle(0x6b5b4f);
+            button.setStrokeStyle(3, 0xffff00); // Touch highlight
           }
         });
         button.on('pointerout', () => {
           if (!this.guessedLetters.has(letter)) {
             button.setFillStyle(0x4a3f2f);
+            button.setStrokeStyle(2, 0x8b7355); // Restore original stroke
           }
         });
       }

@@ -1,0 +1,433 @@
+import Phaser from 'phaser';
+import type { SaveData, Quest } from '../types';
+import { SCENE_KEYS } from '../utils/constants';
+import { SceneTransitionManager } from '../systems/SceneTransitionManager';
+import { SaveSystem } from '../systems/SaveSystem';
+import { createBottomNavBar } from '../ui/BottomNavBar';
+
+/**
+ * TownProperScene - Town buildings and NPC hub
+ * 
+ * Shows town buildings: Library (Aldous), Blacksmith/Forge (Bjorn),
+ * Museum (Iris), and Market (placeholder).
+ * 
+ * Each building button shows: icon, name, NPC name, relationship level,
+ * quest indicator. Connected to OutskirtsScene and PlayerHomeScene
+ * via bottom navigation bar.
+ */
+export default class TownProperScene extends Phaser.Scene {
+  private saveData?: SaveData;
+  private currentDay: number = 1;
+  private goldAmount: number = 0;
+  private saveSystem!: SaveSystem;
+
+  private readonly buildingData = [
+    {
+      name: 'Library', icon: '📚', color: 0x4169e1,
+      npcName: 'Aldous', npcId: 'aldous',
+      scene: SCENE_KEYS.LIBRARY, action: 'navigate',
+    },
+    {
+      name: 'Blacksmith', icon: '⚒️', color: 0x8b4513,
+      npcName: 'Bjorn', npcId: 'bjorn',
+      scene: SCENE_KEYS.CRAFTING, action: 'choice', // Talk or Craft
+    },
+    {
+      name: 'Museum', icon: '🏛️', color: 0x696969,
+      npcName: 'Iris', npcId: 'iris',
+      scene: SCENE_KEYS.MUSEUM, action: 'navigate',
+    },
+    {
+      name: 'Market', icon: '🏪', color: 0xb8860b,
+      npcName: '', npcId: '',
+      scene: '', action: 'placeholder',
+    },
+  ];
+
+  constructor() {
+    super({ key: SCENE_KEYS.TOWN_PROPER });
+  }
+
+  init(data: { saveData?: SaveData }): void {
+    this.saveData = data.saveData;
+    this.saveSystem = new SaveSystem();
+
+    if (this.saveData) {
+      this.currentDay = Math.floor((this.saveData.playTime || 0) / 600) + 1;
+      this.goldAmount = this.getGoldFromInventory();
+    }
+
+    if (__DEV__) console.log('TownProperScene initialized:', { hasSaveData: !!this.saveData });
+  }
+
+  create(): void {
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
+
+    // Background - warm brown for cozy town feel
+    this.cameras.main.setBackgroundColor('#4a3f2f');
+
+    // Fade in
+    SceneTransitionManager.fadeIn(this);
+
+    // UI elements
+    this.createHeader(width);
+    this.createDayTimeDisplay(width);
+    this.createBuildingGrid(width, height);
+
+    // Bottom navigation bar
+    createBottomNavBar(this, 'town', this.saveData);
+
+    if (__DEV__) console.log('TownProperScene created successfully');
+  }
+
+  /**
+   * Create the header with title
+   */
+  private createHeader(width: number): void {
+    this.add.text(width / 2, 40, 'Cozy Town', {
+      fontFamily: 'Arial', fontSize: '32px', color: '#f4e4c1', fontStyle: 'bold',
+    }).setOrigin(0.5);
+
+    this.add.text(width / 2, 72, 'Buildings & NPCs', {
+      fontFamily: 'Arial', fontSize: '16px', color: '#d4a574',
+    }).setOrigin(0.5);
+
+    // Settings button (top right)
+    this.createSmallButton(width - 50, 40, '⚙️', () => {
+      this.scene.launch(SCENE_KEYS.PAUSE, {
+        callingScene: this.scene.key,
+        saveData: this.saveData,
+        onSave: () => {
+          if (this.saveData) { this.saveSystem.queueSave(this.saveData); }
+        },
+      });
+    });
+  }
+
+  /**
+   * Display current day, time, and gold
+   */
+  private createDayTimeDisplay(width: number): void {
+    this.add.text(20, 15, `Day ${this.currentDay}`, {
+      fontFamily: 'Arial', fontSize: '14px', color: '#f4e4c1', fontStyle: 'bold',
+    }).setOrigin(0, 0);
+
+    const timeOfDay = this.getTimeOfDay();
+    this.add.text(20, 35, timeOfDay, {
+      fontFamily: 'Arial', fontSize: '12px', color: '#d4a574',
+    }).setOrigin(0, 0);
+
+    // Gold display
+    this.add.text(width - 100, 15, `💰 ${this.goldAmount.toLocaleString()}`, {
+      fontFamily: 'Arial', fontSize: '14px', color: '#ffd700', fontStyle: 'bold',
+    }).setOrigin(1, 0);
+
+    // Active quests count
+    const activeQuests = this.getActiveQuestCount();
+    if (activeQuests > 0) {
+      this.add.text(width - 100, 35, `📋 ${activeQuests} quest${activeQuests > 1 ? 's' : ''}`, {
+        fontFamily: 'Arial', fontSize: '12px', color: '#93c47d',
+      }).setOrigin(1, 0);
+    }
+  }
+
+  /**
+   * Create the 2x2 grid of building buttons
+   */
+  private createBuildingGrid(width: number, _height: number): void {
+    const cols = 2;
+    const buttonWidth = 260;
+    const buttonHeight = 140;
+    const paddingX = 30;
+    const paddingY = 25;
+    const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
+    const startX = (width - gridWidth) / 2 + buttonWidth / 2;
+    const startY = 180;
+
+    this.buildingData.forEach((building, index) => {
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      const x = startX + col * (buttonWidth + paddingX);
+      const y = startY + row * (buttonHeight + paddingY);
+
+      this.createBuildingButton(x, y, buttonWidth, buttonHeight, building);
+    });
+  }
+
+  /**
+   * Create a single building button
+   */
+  private createBuildingButton(
+    x: number, y: number, w: number, h: number,
+    building: typeof this.buildingData[number],
+  ): void {
+    const npcLevel = building.npcId ? this.getNpcRelationshipLevel(building.npcId) : 0;
+    const hasQuest = building.npcId ? this.locationHasActiveQuest(building.npcId) : false;
+
+    // Button background
+    const bg = this.add.graphics();
+    bg.fillStyle(building.color, 0.7);
+    bg.fillRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+    bg.lineStyle(2, 0xf4e4c1, 0.7);
+    bg.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+
+    // Icon (large, left side)
+    this.add.text(x - w / 2 + 35, y, building.icon, { fontSize: '36px' }).setOrigin(0.5);
+
+    // Building name
+    this.add.text(x + 10, y - 25, building.name, {
+      fontFamily: 'Arial', fontSize: '20px', color: '#ffffff', fontStyle: 'bold',
+    }).setOrigin(0, 0.5);
+
+    // NPC name
+    if (building.npcName) {
+      this.add.text(x + 10, y + 0, building.npcName, {
+        fontFamily: 'Arial', fontSize: '14px', color: '#c4b59d',
+      }).setOrigin(0, 0.5);
+
+      // Relationship level
+      this.add.text(x + 10, y + 22, `Relationship Lv${npcLevel}`, {
+        fontFamily: 'Arial', fontSize: '12px', color: '#ffd700',
+      }).setOrigin(0, 0.5);
+    } else {
+      // Placeholder text
+      this.add.text(x + 10, y + 5, 'Coming Soon', {
+        fontFamily: 'Arial', fontSize: '13px', color: '#888888', fontStyle: 'italic',
+      }).setOrigin(0, 0.5);
+    }
+
+    // Quest indicator
+    if (hasQuest) {
+      const questBadge = this.add.text(x + w / 2 - 20, y - h / 2 + 15, '❗', { fontSize: '18px' }).setOrigin(0.5);
+      this.tweens.add({
+        targets: questBadge,
+        scale: { from: 1.0, to: 1.3 },
+        duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      });
+    }
+
+    // Interactive hit zone
+    const hitZone = this.add.rectangle(x, y, w, h).setInteractive({ useHandCursor: true });
+
+    hitZone.on('pointerover', () => {
+      bg.clear();
+      bg.fillStyle(building.color, 1.0);
+      bg.fillRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+      bg.lineStyle(3, 0xffd700, 1);
+      bg.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+    });
+
+    hitZone.on('pointerout', () => {
+      bg.clear();
+      bg.fillStyle(building.color, 0.7);
+      bg.fillRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+      bg.lineStyle(2, 0xf4e4c1, 0.7);
+      bg.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+    });
+
+    hitZone.on('pointerup', () => {
+      this.handleBuildingTap(building);
+    });
+  }
+
+  /**
+   * Handle tapping a building button
+   */
+  private handleBuildingTap(building: typeof this.buildingData[number]): void {
+    switch (building.action) {
+      case 'navigate':
+        this.navigateToScene(building.scene);
+        break;
+      case 'choice':
+        this.showBjornChoice(building);
+        break;
+      case 'placeholder':
+        this.showPlaceholderMessage(building.name);
+        break;
+    }
+  }
+
+  /**
+   * Show choice dialog for Bjorn: Talk or Craft
+   */
+  private showBjornChoice(building: typeof this.buildingData[number]): void {
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
+
+    const overlay = this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0).setInteractive();
+    const boxWidth = 320;
+    const boxHeight = 180;
+    const boxX = width / 2 - boxWidth / 2;
+    const boxY = height / 2 - boxHeight / 2;
+
+    const box = this.add.graphics();
+    box.fillStyle(0x4a3f2f, 1);
+    box.fillRoundedRect(boxX, boxY, boxWidth, boxHeight, 12);
+    box.lineStyle(3, 0xf4e4c1, 1);
+    box.strokeRoundedRect(boxX, boxY, boxWidth, boxHeight, 12);
+
+    this.add.text(width / 2, boxY + 30, `⚒️ ${building.npcName}`, {
+      fontFamily: 'Arial', fontSize: '22px', color: '#f4e4c1', fontStyle: 'bold',
+    }).setOrigin(0.5);
+
+    this.add.text(width / 2, boxY + 58, 'What would you like to do?', {
+      fontFamily: 'Arial', fontSize: '14px', color: '#c4b59d',
+    }).setOrigin(0.5);
+
+    // Talk button
+    const talkBtn = this.add.text(width / 2 - 70, boxY + 110, '💬 Talk', {
+      fontFamily: 'Arial', fontSize: '16px', color: '#ffffff',
+      backgroundColor: '#4169e1', padding: { x: 16, y: 10 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    // Craft button
+    const craftBtn = this.add.text(width / 2 + 70, boxY + 110, '🔨 Craft', {
+      fontFamily: 'Arial', fontSize: '16px', color: '#ffffff',
+      backgroundColor: '#8b4513', padding: { x: 16, y: 10 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    const cleanup = () => {
+      overlay.destroy(); box.destroy(); talkBtn.destroy(); craftBtn.destroy();
+    };
+
+    talkBtn.on('pointerup', () => {
+      cleanup();
+      this.navigateToDialogue(building.npcId);
+    });
+
+    craftBtn.on('pointerup', () => {
+      cleanup();
+      this.navigateToScene(SCENE_KEYS.CRAFTING);
+    });
+
+    overlay.on('pointerup', () => { cleanup(); });
+  }
+
+  /**
+   * Navigate to an NPC's dialogue scene
+   */
+  private navigateToDialogue(npcId: string): void {
+    if (!npcId) return;
+
+    if (!this.scene.get(SCENE_KEYS.DIALOGUE)) {
+      this.showPlaceholderMessage('Dialogue');
+      return;
+    }
+
+    this.cameras.main.fadeOut(300, 0, 0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.start(SCENE_KEYS.DIALOGUE, {
+        npcId,
+        saveData: this.saveData,
+        returnScene: SCENE_KEYS.TOWN_PROPER,
+      });
+    });
+  }
+
+  /**
+   * Navigate to a scene with fade transition
+   */
+  private navigateToScene(sceneKey: string): void {
+    if (!sceneKey) {
+      this.showPlaceholderMessage('Unknown');
+      return;
+    }
+
+    if (!this.scene.get(sceneKey)) {
+      this.showPlaceholderMessage(sceneKey);
+      return;
+    }
+
+    this.cameras.main.fadeOut(300, 0, 0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.start(sceneKey, { saveData: this.saveData });
+    });
+  }
+
+  /**
+   * Show a placeholder message for unimplemented features
+   */
+  private showPlaceholderMessage(name: string): void {
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
+
+    const overlay = this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0).setInteractive();
+    const boxWidth = 340;
+    const boxHeight = 140;
+    const box = this.add.graphics();
+    box.fillStyle(0x4a3f2f, 1);
+    box.fillRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 10);
+    box.lineStyle(3, 0xf4e4c1, 1);
+    box.strokeRoundedRect(width / 2 - boxWidth / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight, 10);
+
+    const messageText = this.add.text(width / 2, height / 2 - 15, `${name}\n\nComing soon!`, {
+      fontFamily: 'Arial', fontSize: '18px', color: '#ffffff',
+      align: 'center', lineSpacing: 8,
+    }).setOrigin(0.5);
+
+    const okButton = this.add.text(width / 2, height / 2 + 40, 'OK', {
+      fontFamily: 'Arial', fontSize: '16px', color: '#ffffff',
+      backgroundColor: '#8b7355', padding: { x: 20, y: 8 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    okButton.on('pointerup', () => {
+      overlay.destroy(); box.destroy(); messageText.destroy(); okButton.destroy();
+    });
+  }
+
+  /**
+   * Create a small icon button
+   */
+  private createSmallButton(x: number, y: number, icon: string, onClick: () => void): void {
+    const size = 36;
+    const bg = this.add.graphics();
+    bg.fillStyle(0x000000, 0.3);
+    bg.fillRoundedRect(x - size / 2, y - size / 2, size, size, 6);
+
+    const iconText = this.add.text(x, y, icon, { fontSize: '20px' }).setOrigin(0.5);
+
+    const hitZone = this.add.rectangle(x, y, size, size).setInteractive({ useHandCursor: true });
+    hitZone.on('pointerover', () => { iconText.setScale(1.15); });
+    hitZone.on('pointerout', () => { iconText.setScale(1.0); });
+    hitZone.on('pointerup', () => { onClick(); });
+  }
+
+  // =========================================================================
+  // Data Access Helpers
+  // =========================================================================
+
+  private getNpcRelationshipLevel(npcId: string): number {
+    if (!this.saveData?.npcs) return 0;
+    const npc = this.saveData.npcs.find(n => n.id === npcId);
+    return npc?.relationshipLevel ?? 0;
+  }
+
+  private locationHasActiveQuest(npcId: string): boolean {
+    if (!this.saveData?.quests) return false;
+    return this.saveData.quests.some(
+      (q: Quest) => q.npcId === npcId && (q.status === 'available' || q.status === 'active')
+    );
+  }
+
+  private getGoldFromInventory(): number {
+    if (!this.saveData?.inventory?.items) return 0;
+    const goldEntry = this.saveData.inventory.items.find(([id]) => id === 'gold' || id === 'coins');
+    return goldEntry ? goldEntry[1].quantity : 0;
+  }
+
+  private getActiveQuestCount(): number {
+    if (!this.saveData?.quests) return 0;
+    return this.saveData.quests.filter((q: Quest) => q.status === 'active').length;
+  }
+
+  private getTimeOfDay(): string {
+    if (!this.saveData) return '☀️ Morning';
+    const totalPlays = this.saveData.diminishingReturns?.playCountsByLocation
+      ? this.saveData.diminishingReturns.playCountsByLocation.reduce((sum, [, count]) => sum + count, 0)
+      : 0;
+    const timeIndex = totalPlays % 4;
+    const times = ['☀️ Morning', '🌤️ Afternoon', '🌅 Evening', '🌙 Night'];
+    return times[timeIndex] ?? '☀️ Morning';
+  }
+}
