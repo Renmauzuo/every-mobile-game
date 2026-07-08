@@ -11,6 +11,7 @@ import { StatSystem } from '../systems/StatSystem';
 import { InventoryManager } from '../managers/InventoryManager';
 import { TutorialSystem, TutorialStep } from '../systems/TutorialSystem';
 import { createBottomNavBar, BOTTOM_NAV_HEIGHT } from '../ui/BottomNavBar';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * TownHubScene (OutskirtsScene) - Resource-gathering navigation hub
@@ -160,6 +161,9 @@ export default class TownHubScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Background - dark green for the outdoors feel
     this.cameras.main.setBackgroundColor('#3a5a40');

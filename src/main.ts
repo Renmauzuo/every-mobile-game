@@ -38,21 +38,13 @@ const config: Phaser.Types.Core.GameConfig = {
   parent: 'game-container',
   backgroundColor: '#2c2416',
   
-  // Responsive game scaling - supports portrait and landscape orientations
-  // FIT mode maintains aspect ratio while filling available space
+  // Responsive game scaling - RESIZE mode fills the viewport and lets scenes
+  // adapt their layout to the actual screen dimensions (portrait or landscape).
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 1280,
-    height: 720,
-    min: {
-      width: 640,
-      height: 360,
-    },
-    max: {
-      width: 1920,
-      height: 1080,
-    },
+    width: '100%',
+    height: '100%',
   },
 
   // Physics (if needed for mini-games)

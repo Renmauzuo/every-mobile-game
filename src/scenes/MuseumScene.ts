@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { SaveData, DigSiteCollection, Artifact } from '../types';
 import { SCENE_KEYS } from '../utils/constants';
 import { SceneTransitionManager } from '../systems/SceneTransitionManager';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * MuseumScene - Artifact collection display (Buildings-as-UI)
@@ -43,6 +44,9 @@ export default class MuseumScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     this.cameras.main.setBackgroundColor('#2c2416');
     SceneTransitionManager.fadeIn(this);

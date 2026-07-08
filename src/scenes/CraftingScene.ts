@@ -18,6 +18,7 @@ import Phaser from 'phaser';
 import { CraftingRecipe } from '../types';
 import { CraftingSystem, CraftingResult, IInventoryProvider, IRelationshipProvider } from '../systems/CraftingSystem';
 import { COLORS } from '../utils/constants';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * Data passed to CraftingScene via scene.launch() or scene.start()
@@ -100,6 +101,9 @@ export default class CraftingScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Semi-transparent overlay background
     this.overlay = this.add.rectangle(0, 0, width, height, 0x000000, 0.7);

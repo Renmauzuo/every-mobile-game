@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SaveSystem } from '../systems/SaveSystem';
 import { GenderPreference } from '../types';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * CharacterSetupScene - Character setup during new game flow
@@ -24,6 +25,9 @@ export default class CharacterSetupScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Initialize SaveSystem
     this.saveSystem = new SaveSystem();

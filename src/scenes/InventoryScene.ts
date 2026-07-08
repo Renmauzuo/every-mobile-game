@@ -15,6 +15,7 @@ import { InventoryManager } from '../managers/InventoryManager';
 import { SeedInventoryManager, StoredSeed, SeedSortField, SortDirection, SeedFilter } from '../managers/SeedInventoryManager';
 import { COLORS } from '../utils/constants';
 import { groupItemsByCategory, RESOURCE_CATEGORIES } from '../utils/inventoryUtils';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * Data passed to InventoryScene when launched
@@ -77,6 +78,9 @@ export default class InventoryScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.cameras.main;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Semi-transparent overlay background
     this.overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);

@@ -17,6 +17,7 @@ import Phaser from 'phaser';
 import { StatSystem, ToolLocationId } from '../systems/StatSystem';
 import { PlayerStats } from '../types';
 import { COLORS, SCENE_KEYS } from '../utils/constants';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * Data passed to StatsScene via scene.launch() or scene.start()
@@ -103,6 +104,9 @@ export default class StatsScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Semi-transparent overlay background
     this.overlay = this.add.rectangle(0, 0, width, height, 0x000000, 0.7);

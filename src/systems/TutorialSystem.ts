@@ -336,19 +336,18 @@ export class TutorialSystem {
   private registerTutorialTargets(): void {
     if (!this.highlighter) return;
 
-    const BASE_WIDTH = 1280;
-
     // TownProperScene: Blacksmith button (2x2 grid, buttons 260x140, paddingX=30)
     this.highlighter.registerTarget({
       id: 'blacksmith-button',
       scene: 'TownProperScene',
       getPosition: () => {
+        const sceneWidth = this.scene.cameras.main.width;
         const cols = 2;
         const buttonWidth = 260;
         const buttonHeight = 140;
         const paddingX = 30;
         const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
-        const startX = (BASE_WIDTH - gridWidth) / 2 + buttonWidth / 2;
+        const startX = (sceneWidth - gridWidth) / 2 + buttonWidth / 2;
         // Blacksmith is index 1 (second button, top-right)
         // startX/startY are button centers; convert to top-left for highlight
         const centerX = startX + (buttonWidth + paddingX);
@@ -363,12 +362,13 @@ export class TutorialSystem {
       id: 'mine-button',
       scene: 'TownHubScene',
       getPosition: () => {
+        const sceneWidth = this.scene.cameras.main.width;
         const cols = 3;
         const buttonWidth = 170;
         const buttonHeight = 110;
         const paddingX = 25;
         const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
-        const startX = (BASE_WIDTH - gridWidth) / 2 + buttonWidth / 2;
+        const startX = (sceneWidth - gridWidth) / 2 + buttonWidth / 2;
         // Mine is index 0 (first button, top-left)
         const centerX = startX;
         const centerY = 140;
@@ -382,12 +382,13 @@ export class TutorialSystem {
       id: 'garden-button',
       scene: 'TownHubScene',
       getPosition: () => {
+        const sceneWidth = this.scene.cameras.main.width;
         const cols = 3;
         const buttonWidth = 170;
         const buttonHeight = 110;
         const paddingX = 25;
         const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
-        const startX = (BASE_WIDTH - gridWidth) / 2 + buttonWidth / 2;
+        const startX = (sceneWidth - gridWidth) / 2 + buttonWidth / 2;
         // Garden is index 1 (second button, top-center)
         const centerX = startX + (buttonWidth + paddingX);
         const centerY = 140;

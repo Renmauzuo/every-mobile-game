@@ -5,6 +5,7 @@ import { SCENE_KEYS } from '../utils/constants';
 import { SceneTransitionManager } from '../systems/SceneTransitionManager';
 import { createBottomNavBar } from '../ui/BottomNavBar';
 import { inferCategory, RESOURCE_CATEGORIES } from '../utils/inventoryUtils';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 type HomeTab = 'relationships' | 'inventory' | 'stats' | 'equipment';
 
@@ -67,6 +68,9 @@ export default class PlayerHomeScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     this.cameras.main.setBackgroundColor('#2c2416');
     SceneTransitionManager.fadeIn(this);

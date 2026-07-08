@@ -16,6 +16,7 @@ import Phaser from 'phaser';
 import { RelationshipSystem, GiftPreference, GiftResult } from '../systems/RelationshipSystem';
 import { InventoryManager } from '../managers/InventoryManager';
 import { COLORS } from '../utils/constants';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 /**
  * Data passed to GiftingScene when launched
@@ -74,6 +75,9 @@ export default class GiftingScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.cameras.main;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Semi-transparent overlay background
     this.overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6);

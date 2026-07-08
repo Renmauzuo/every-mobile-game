@@ -4,6 +4,7 @@ import { SCENE_KEYS } from '../utils/constants';
 import { SceneTransitionManager } from '../systems/SceneTransitionManager';
 import { SaveSystem } from '../systems/SaveSystem';
 import { createBottomNavBar } from '../ui/BottomNavBar';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 import { TutorialSystem, TutorialStep } from '../systems/TutorialSystem';
 import { CraftingSystem } from '../systems/CraftingSystem';
 import { RelationshipSystem } from '../systems/RelationshipSystem';
@@ -141,6 +142,9 @@ export default class TownProperScene extends Phaser.Scene {
   create(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Background - warm brown for cozy town feel
     this.cameras.main.setBackgroundColor('#4a3f2f');

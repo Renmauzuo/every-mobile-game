@@ -24,6 +24,7 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../utils/constants';
 import type { DialogueNode, DialogueChoice } from '../types';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 // ============================================================================
 // Configuration
@@ -148,6 +149,9 @@ export default class DialogueScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.cameras.main;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Semi-transparent overlay covering the full screen
     this.overlay = this.add.rectangle(

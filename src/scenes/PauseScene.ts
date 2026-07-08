@@ -24,6 +24,7 @@
 
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../utils/constants';
+import { registerRestartOnResize } from '../utils/responsiveResize';
 
 // ============================================================================
 // Configuration
@@ -96,6 +97,9 @@ export default class PauseScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.cameras.main;
+
+    // Re-layout on resize/orientation change
+    registerRestartOnResize(this);
 
     // Pause the calling scene
     if (this.pauseData.callingScene) {
