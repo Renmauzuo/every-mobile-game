@@ -37,6 +37,10 @@ export interface CraftingSceneData {
   relationshipProvider: IRelationshipProvider;
   /** Optional: the scene key that launched this overlay, for return navigation */
   callingScene?: string;
+  /** Optional: currently equipped tools by location — used to hide crafted tool recipes */
+  equippedTools?: Record<string, string>;
+  /** Optional: callback when a tool is crafted and auto-equipped */
+  onToolEquipped?: (location: string, toolId: string) => void;
 }
 
 /**
@@ -51,6 +55,8 @@ export default class CraftingScene extends Phaser.Scene {
   private craftingSystem!: CraftingSystem;
   private inventoryProvider!: IInventoryProvider;
   private relationshipProvider!: IRelationshipProvider;
+  private equippedTools: Record<string, string> = {};
+  private onToolEquipped?: (location: string, toolId: string) => void;
 
   // Recipes available to the player
   private unlockedRecipes: CraftingRecipe[] = [];
@@ -80,11 +86,13 @@ export default class CraftingScene extends Phaser.Scene {
     this.craftingSystem = data.craftingSystem;
     this.inventoryProvider = data.inventoryProvider;
     this.relationshipProvider = data.relationshipProvider;
+    this.equippedTools = data.equippedTools || {};
+    this.onToolEquipped = data.onToolEquipped;
     this.craftingSystem.setInventoryProvider(this.inventoryProvider);
     this.craftingSystem.setRelationshipProvider(this.relationshipProvider);
 
-    // Load recipes filtered by relationship level (Requirement 11.1, 11.2)
-    this.unlockedRecipes = this.craftingSystem.getUnlockedRecipes(this.npcId, this.relationshipLevel);
+    // Load recipes filtered by relationship level AND equipped tools
+    this.unlockedRecipes = this.craftingSystem.getUnlockedRecipes(this.npcId, this.relationshipLevel, this.equippedTools);
     this.selectedRecipeIndex = 0;
     this.scrollOffset = 0;
   }
@@ -500,12 +508,26 @@ export default class CraftingScene extends Phaser.Scene {
     const result: CraftingResult = this.craftingSystem.craftItem(recipeId);
 
     if (result.success) {
+      // If a tool was auto-equipped, update local state and notify parent
+      if (result.autoEquippedLocation && result.craftedItemId) {
+        this.equippedTools[result.autoEquippedLocation] = result.craftedItemId;
+        if (this.onToolEquipped) {
+          this.onToolEquipped(result.autoEquippedLocation, result.craftedItemId);
+        }
+      }
+
       // Show success animation and feedback
       this.showCraftSuccess(result);
 
-      // Refresh the detail panel and recipe list to reflect new inventory
+      // Refresh recipe list (tool recipes for this location will disappear)
       this.time.delayedCall(800, () => {
-        this.selectRecipe(this.selectedRecipeIndex);
+        this.unlockedRecipes = this.craftingSystem.getUnlockedRecipes(this.npcId, this.relationshipLevel, this.equippedTools);
+        if (this.selectedRecipeIndex >= this.unlockedRecipes.length) {
+          this.selectedRecipeIndex = Math.max(0, this.unlockedRecipes.length - 1);
+        }
+        if (this.unlockedRecipes.length > 0) {
+          this.selectRecipe(this.selectedRecipeIndex);
+        }
       });
     } else {
       // Show failure feedback

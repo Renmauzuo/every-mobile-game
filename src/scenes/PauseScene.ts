@@ -127,6 +127,7 @@ export default class PauseScene extends Phaser.Scene {
       fontSize: PAUSE_CONFIG.TITLE_FONT_SIZE,
       color: PAUSE_COLORS.TITLE_TEXT,
       fontStyle: 'bold',
+      padding: { top: 4, bottom: 4 },
     }).setOrigin(0.5);
 
     // Create menu buttons
@@ -211,6 +212,7 @@ export default class PauseScene extends Phaser.Scene {
       fontSize: PAUSE_CONFIG.BUTTON_FONT_SIZE,
       color: PAUSE_COLORS.BUTTON_TEXT,
       fontStyle: 'bold',
+      padding: { top: 3, bottom: 3 },
     }).setOrigin(0.5);
     container.add(text);
 

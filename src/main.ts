@@ -53,7 +53,6 @@ const config: Phaser.Types.Core.GameConfig = {
       width: 1920,
       height: 1080,
     },
-    expandParent: true,
   },
 
   // Physics (if needed for mini-games)

@@ -24,6 +24,8 @@ export interface CraftingResult {
   message: string;
   craftedItemId?: string;
   craftedQuantity?: number;
+  /** If a tool was crafted, the location it was auto-equipped to */
+  autoEquippedLocation?: string | null;
 }
 
 /**
@@ -121,17 +123,63 @@ export class CraftingSystem {
   }
 
   /**
-   * Get recipes unlocked for a player based on their relationship with an NPC
+   * Get recipes unlocked for a player based on their relationship with an NPC.
+   * For tool recipes: hides recipes for tools the player already has at that tier or higher.
    * Requirement 11.1, 11.2: Filter recipes by relationship level
    * 
    * @param mentorNPCId - ID of the Mentor NPC
    * @param relationshipLevel - Player's current relationship level with the NPC
-   * @returns Array of unlocked recipes
+   * @param equippedTools - Optional map of location → equipped tool ID for filtering crafted tools
+   * @returns Array of unlocked recipes (with already-crafted tools hidden)
    */
-  getUnlockedRecipes(mentorNPCId: string, relationshipLevel: number): CraftingRecipe[] {
-    return this.getRecipesByMentor(mentorNPCId).filter(
+  getUnlockedRecipes(mentorNPCId: string, relationshipLevel: number, equippedTools?: Record<string, string>): CraftingRecipe[] {
+    const unlocked = this.getRecipesByMentor(mentorNPCId).filter(
       recipe => recipe.unlocksAt.relationshipLevel <= relationshipLevel
     );
+
+    if (!equippedTools) return unlocked;
+
+    // Filter out tool recipes that are at or below the player's current equipped tier
+    return unlocked.filter(recipe => {
+      if (!recipe.id.startsWith('tool_')) return true; // Non-tool recipes always shown
+
+      const toolLocation = this.getToolLocation(recipe.id);
+      if (!toolLocation) return true;
+
+      const equippedToolId = equippedTools[toolLocation];
+      if (!equippedToolId) return true; // No tool equipped for this location, show recipe
+
+      // Hide this recipe if player already has this tier or higher
+      const recipeTier = this.getToolTier(recipe.id);
+      const equippedTier = this.getToolTier(equippedToolId);
+
+      return recipeTier > equippedTier;
+    });
+  }
+
+  /**
+   * Get the tier number for a tool recipe ID.
+   * copper=1, iron=2, silver=3, gold=4
+   */
+  private getToolTier(toolId: string): number {
+    if (toolId.includes('gold')) return 4;
+    if (toolId.includes('silver')) return 3;
+    if (toolId.includes('iron')) return 2;
+    if (toolId.includes('copper')) return 1;
+    return 0;
+  }
+
+  /**
+   * Get the location ID a tool is for, based on the tool type in its ID.
+   */
+  private getToolLocation(toolId: string): string | null {
+    if (toolId.includes('pickaxe')) return 'mine';
+    if (toolId.includes('hoe')) return 'garden';
+    if (toolId.includes('fishing_rod')) return 'fishing_dock';
+    if (toolId.includes('reading_glass')) return 'library';
+    if (toolId.includes('foraging_basket')) return 'forest';
+    if (toolId.includes('brush_set')) return 'studio';
+    return null;
   }
 
   /**
@@ -246,16 +294,28 @@ export class CraftingSystem {
       recipe.output.quantity
     );
 
+    // Auto-equip if it's a tool — tools are permanent upgrades, immediately active
+    const isToolRecipe = recipe.id.startsWith('tool_');
+    let autoEquippedLocation: string | null = null;
+    if (isToolRecipe) {
+      const location = this.getToolLocation(recipe.id);
+      if (location) {
+        autoEquippedLocation = location;
+      }
+    }
+
     console.log(
       `[CraftingSystem] Successfully crafted ${recipe.output.quantity}x ${recipe.name} ` +
-      `(ID: ${recipe.output.resourceId})`
+      `(ID: ${recipe.output.resourceId})` +
+      (autoEquippedLocation ? ` — auto-equipped at ${autoEquippedLocation}` : '')
     );
 
     return {
       success: true,
-      message: `Successfully crafted ${recipe.name}`,
+      message: isToolRecipe ? `Crafted and equipped ${recipe.name}!` : `Successfully crafted ${recipe.name}`,
       craftedItemId: recipe.output.resourceId,
-      craftedQuantity: recipe.output.quantity
+      craftedQuantity: recipe.output.quantity,
+      autoEquippedLocation,
     };
   }
 

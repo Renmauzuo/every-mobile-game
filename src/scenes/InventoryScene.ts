@@ -54,9 +54,9 @@ export default class InventoryScene extends Phaser.Scene {
     super({ key: 'InventoryScene' });
   }
 
-  init(data: InventorySceneData): void {
-    this.inventoryManager = data.inventoryManager;
-    this.seedInventoryManager = data.seedInventoryManager;
+  init(data: InventorySceneData & { saveData?: any }): void {
+    this.inventoryManager = data.inventoryManager ?? new InventoryManager();
+    this.seedInventoryManager = data.seedInventoryManager ?? new SeedInventoryManager();
     this.onCloseCallback = data.onClose;
     this.activeTab = 'resources';
     this.seedScrollOffset = 0;
@@ -64,6 +64,15 @@ export default class InventoryScene extends Phaser.Scene {
     this.seedSortField = 'yield';
     this.seedSortDirection = 'desc';
     this.seedFilter = {};
+
+    // If launched without explicit managers (e.g. from PauseScene), populate from saveData
+    if (!data.inventoryManager && data.saveData?.inventory?.items) {
+      for (const [id, item] of data.saveData.inventory.items) {
+        if (item.quantity > 0) {
+          this.inventoryManager.addItem(id, item.quantity);
+        }
+      }
+    }
   }
 
   create(): void {

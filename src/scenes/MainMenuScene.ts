@@ -222,9 +222,9 @@ export default class MainMenuScene extends Phaser.Scene {
       // Pass save data to TownHubScene via registry
       this.registry.set('saveData', saveData);
 
-      // Transition to TownHubScene
-      if (__DEV__) console.log('Loading save - transitioning to TownHubScene');
-      this.scene.start('TownHubScene', { isNewGame: false, saveData: saveData });
+      // Transition to TownProperScene (player resumes in town)
+      if (__DEV__) console.log('Loading save - transitioning to TownProperScene');
+      this.scene.start('TownProperScene', { isNewGame: false, saveData: saveData });
     } catch (error) {
       console.error('Error loading save data:', error);
       

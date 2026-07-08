@@ -6,6 +6,15 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+// Mock Phaser before importing modules that depend on it
+vi.mock('phaser', () => ({
+  default: {
+    Scene: class {},
+    BlendModes: { NORMAL: 0 },
+  },
+}));
+
 import { TutorialSystem, TutorialStep } from './TutorialSystem';
 
 // Mock Phaser scene with minimal required API
@@ -26,12 +35,16 @@ function createMockScene() {
         setInteractive: vi.fn().mockReturnThis(),
         setOrigin: vi.fn().mockReturnThis(),
         on: vi.fn(),
+        setAlpha: vi.fn().mockReturnThis(),
       })),
       graphics: vi.fn(() => ({
         fillStyle: vi.fn().mockReturnThis(),
         fillRoundedRect: vi.fn().mockReturnThis(),
+        fillRect: vi.fn().mockReturnThis(),
         lineStyle: vi.fn().mockReturnThis(),
         strokeRoundedRect: vi.fn().mockReturnThis(),
+        strokeEllipse: vi.fn().mockReturnThis(),
+        setBlendMode: vi.fn().mockReturnThis(),
         clear: vi.fn().mockReturnThis(),
       })),
       text: vi.fn(() => ({
@@ -43,12 +56,14 @@ function createMockScene() {
     tweens: {
       add: vi.fn((config) => {
         tweensTargets.push(config);
+        return { destroy: vi.fn() };
       }),
     },
     time: {
       delayedCall: vi.fn(),
     },
     scene: {
+      key: 'TownHubScene',
       settings: { data: {} },
     },
     _tweensTargets: tweensTargets,

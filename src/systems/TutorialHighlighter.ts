@@ -94,6 +94,9 @@ export class TutorialHighlighter {
   private pulseTween: Phaser.Tweens.Tween | null = null;
   private arrowTween: Phaser.Tweens.Tween | null = null;
 
+  /** Optional callback fired when the highlighted cutout is tapped */
+  private onTargetTapped?: () => void;
+
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.currentSceneKey = scene.scene.key;
@@ -107,6 +110,11 @@ export class TutorialHighlighter {
   /** Register a highlightable target */
   registerTarget(target: HighlightTarget): void {
     this.targets.set(target.id, target);
+  }
+
+  /** Set the callback for when a highlighted target is tapped */
+  setOnTargetTapped(callback: () => void): void {
+    this.onTargetTapped = callback;
   }
 
   /** Remove a registered target */
@@ -358,6 +366,9 @@ export class TutorialHighlighter {
     // When the cutout is tapped, auto-clear the highlight
     this.cutoutZone.on('pointerup', () => {
       this.clearHighlight();
+      if (this.onTargetTapped) {
+        this.onTargetTapped();
+      }
     });
   }
 

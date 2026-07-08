@@ -215,8 +215,8 @@ export default class CharacterSetupScene extends Phaser.Scene {
     // Store in registry for immediate use
     this.registry.set('saveData', saveData);
 
-    // Transition to TownHubScene
-    if (__DEV__) console.log('Transitioning to TownHubScene');
-    this.scene.start('TownHubScene', { isNewGame: true, startTutorial: true, saveData });
+    // Transition to TownProperScene (player starts in town)
+    if (__DEV__) console.log('Transitioning to TownProperScene');
+    this.scene.start('TownProperScene', { isNewGame: true, startTutorial: true, saveData });
   }
 }

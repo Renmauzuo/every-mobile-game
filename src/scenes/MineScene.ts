@@ -730,11 +730,15 @@ export default class MineScene extends Phaser.Scene {
         // Apply gravity (ore falls down)
         await this.applyGravity();
         
-        // Collect ore that reached the bottom
-        this.collectOreAtBottom();
-        
-        // Apply gravity again - tiles above collected ore should fall down
-        await this.applyGravity();
+        // Collect ore at bottom, then re-apply gravity in a loop
+        // until no more ore lands at the bottom row
+        let oreCollected = true;
+        while (oreCollected) {
+          oreCollected = this.collectOreAtBottom();
+          if (oreCollected) {
+            await this.applyGravity();
+          }
+        }
         
         // Fill empty spaces with new tiles (dirt or ore)
         await this.fillEmptySpaces();
@@ -753,7 +757,7 @@ export default class MineScene extends Phaser.Scene {
    * Collect ore tiles that have reached the bottom row
    * Animate them flying to the ore bucket
    */
-  private collectOreAtBottom(): void {
+  private collectOreAtBottom(): boolean {
     const bottomRow = this.GRID_SIZE - 1;
     let collectedAny = false;
     
@@ -809,6 +813,7 @@ export default class MineScene extends Phaser.Scene {
     if (collectedAny) {
       this.updateOreCountDisplay();
     }
+    return collectedAny;
   }
 
   /**
@@ -979,6 +984,21 @@ export default class MineScene extends Phaser.Scene {
   private endTutorialSession(): void {
     if (__DEV__) console.log('Tutorial mine session complete! Copper collected:', this.oreCollected.get('copper'));
 
+    // Add copper ore to save data inventory so the crafting recipe can find it
+    if (this.returnSaveData) {
+      if (!this.returnSaveData.inventory) {
+        this.returnSaveData.inventory = { items: [] };
+      }
+      // Use 'ore_copper' to match the crafting recipe's ingredient ID
+      const items = this.returnSaveData.inventory.items as [string, { quantity: number }][];
+      const existingEntry = items.find(([id]: [string, any]) => id === 'ore_copper');
+      if (existingEntry) {
+        existingEntry[1].quantity += this.TUTORIAL_ORE_GOAL;
+      } else {
+        items.push(['ore_copper', { quantity: this.TUTORIAL_ORE_GOAL }]);
+      }
+    }
+
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
@@ -1018,7 +1038,7 @@ export default class MineScene extends Phaser.Scene {
     continueButton.on('pointerover', () => { continueButton.setScale(1.1); });
     continueButton.on('pointerout', () => { continueButton.setScale(1.0); });
     continueButton.on('pointerup', () => {
-      this.scene.start('TownHubScene', {
+      this.scene.start('TownProperScene', {
         saveData: this.returnSaveData,
         startTutorial: true,
         tutorialReturnStep: 'tutorial_craft_tool',
@@ -1029,46 +1049,36 @@ export default class MineScene extends Phaser.Scene {
   private endGame(): void {
     if (__DEV__) console.log('Game Over! Ore collected:', this.oreCollected);
     
-    // Calculate score based on ore collected (weighted by ore value)
-    let totalValue = 0;
-    
-    this.oreCollected.forEach((count, oreId) => {
-      try {
-        const ore = this.getOreById(oreId);
-        totalValue += count * ore.value;
-      } catch (e) {
-        // Skip unknown ore IDs
-      }
-    });
-    
-    // Normalize score
-    const normalizedScore = this.performanceCalc.normalizeScore(totalValue, 'mine');
-    const tier = this.performanceCalc.calculateRewardTier(normalizedScore, 'mine', this.playerStats);
-    const rewards = this.performanceCalc.generateRewards(tier, 'mine', this.playerStats.luck);
-    
-    // Apply diminishing returns modifier
+    // Record play for diminishing returns
     this.diminishingReturns.recordPlay('mine');
-    const dropRateModifier = this.diminishingReturns.getDropRateModifier('mine', 0) / 100;
-    const adjustedRewards = rewards.map(r => ({
-      ...r,
-      quantity: Math.max(1, Math.round(r.quantity * dropRateModifier))
-    }));
-    
-    if (__DEV__) {
-      console.log('Total ore value:', totalValue);
-      console.log('Normalized score:', normalizedScore);
-      console.log('Tier:', tier.name);
-      console.log('Rewards:', adjustedRewards);
+
+    // Add collected ore to save data inventory
+    if (this.returnSaveData) {
+      if (!this.returnSaveData.inventory) {
+        this.returnSaveData.inventory = { items: [] };
+      }
+      const items = this.returnSaveData.inventory.items as [string, { quantity: number }][];
+
+      this.oreCollected.forEach((count, oreId) => {
+        // Use ore_ prefix to match crafting recipe IDs
+        const itemId = `ore_${oreId}`;
+        const existingEntry = items.find(([id]: [string, any]) => id === itemId);
+        if (existingEntry) {
+          existingEntry[1].quantity += count;
+        } else {
+          items.push([itemId, { quantity: count }]);
+        }
+      });
     }
     
-    // Show results screen
-    this.showResultsScreen(tier.name, adjustedRewards);
+    // Show results — the ore collected IS the reward
+    this.showResultsScreen();
   }
 
   /**
-   * Show results screen with rewards
+   * Show results screen with collected ore summary
    */
-  private showResultsScreen(tierName: string, rewards: GeneratedReward[]): void {
+  private showResultsScreen(): void {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     
@@ -1077,8 +1087,8 @@ export default class MineScene extends Phaser.Scene {
     overlay.setOrigin(0);
     
     // Results box
-    const boxWidth = 450;
-    const boxHeight = 450;
+    const boxWidth = 420;
+    const boxHeight = 320;
     const box = this.add.graphics();
     box.fillStyle(0x3a5a40, 1);
     box.fillRoundedRect(
@@ -1098,7 +1108,7 @@ export default class MineScene extends Phaser.Scene {
     );
     
     // Title
-    this.add.text(width / 2, height / 2 - 180, 'Mining Complete!', {
+    this.add.text(width / 2, height / 2 - 120, 'Mining Complete!', {
       fontFamily: 'Arial',
       fontSize: '32px',
       color: '#ffd700',
@@ -1106,70 +1116,38 @@ export default class MineScene extends Phaser.Scene {
     }).setOrigin(0.5);
     
     // Ore collected summary
-    let yOffset = height / 2 - 130;
+    let yOffset = height / 2 - 70;
     this.add.text(width / 2, yOffset, 'Ore Collected:', {
       fontFamily: 'Arial',
       fontSize: '20px',
       color: '#ffffff',
     }).setOrigin(0.5);
     
-    yOffset += 30;
+    yOffset += 35;
     if (this.oreCollected.size > 0) {
       this.oreCollected.forEach((count, oreId) => {
         try {
           const ore = this.getOreById(oreId);
           this.add.text(width / 2, yOffset, `${ore.name}: ${count}`, {
             fontFamily: 'Arial',
-            fontSize: '18px',
+            fontSize: '20px',
             color: '#' + ore.color.toString(16).padStart(6, '0'),
           }).setOrigin(0.5);
-          yOffset += 25;
-        } catch (e) {
+          yOffset += 30;
+        } catch {
           // Skip unknown ore IDs
         }
       });
     } else {
-      this.add.text(width / 2, yOffset, 'None', {
+      this.add.text(width / 2, yOffset, 'None — better luck next time!', {
         fontFamily: 'Arial',
         fontSize: '18px',
         color: '#888888',
       }).setOrigin(0.5);
-      yOffset += 25;
     }
     
-    // Tier
-    yOffset += 10;
-    this.add.text(width / 2, yOffset, `Performance: ${tierName}`, {
-      fontFamily: 'Arial',
-      fontSize: '20px',
-      color: '#90ee90',
-    }).setOrigin(0.5);
-    
-    // Rewards
-    yOffset += 35;
-    this.add.text(width / 2, yOffset, 'Additional Rewards:', {
-      fontFamily: 'Arial',
-      fontSize: '18px',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-    
-    yOffset += 25;
-    rewards.forEach((reward) => {
-      this.add.text(
-        width / 2,
-        yOffset,
-        `${reward.quantity}x ${reward.resourceId}`,
-        {
-          fontFamily: 'Arial',
-          fontSize: '16px',
-          color: '#d4a574',
-        }
-      ).setOrigin(0.5);
-      yOffset += 22;
-    });
-    
     // Continue button
-    const buttonY = height / 2 + 180;
+    const buttonY = height / 2 + 110;
     const continueButton = this.add.text(width / 2, buttonY, 'Continue', {
       fontFamily: 'Arial',
       fontSize: '24px',

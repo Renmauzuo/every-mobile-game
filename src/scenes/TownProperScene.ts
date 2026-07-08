@@ -1,9 +1,14 @@
 import Phaser from 'phaser';
-import type { SaveData, Quest } from '../types';
+import type { SaveData, PlayerStats, Quest } from '../types';
 import { SCENE_KEYS } from '../utils/constants';
 import { SceneTransitionManager } from '../systems/SceneTransitionManager';
 import { SaveSystem } from '../systems/SaveSystem';
 import { createBottomNavBar } from '../ui/BottomNavBar';
+import { TutorialSystem, TutorialStep } from '../systems/TutorialSystem';
+import { CraftingSystem } from '../systems/CraftingSystem';
+import { RelationshipSystem } from '../systems/RelationshipSystem';
+import { InventoryManager } from '../managers/InventoryManager';
+import { ALL_RECIPES } from '../data/recipes';
 
 /**
  * TownProperScene - Town buildings and NPC hub
@@ -20,6 +25,15 @@ export default class TownProperScene extends Phaser.Scene {
   private currentDay: number = 1;
   private goldAmount: number = 0;
   private saveSystem!: SaveSystem;
+  private startTutorial: boolean = false;
+
+  // Game systems for crafting
+  private craftingSystem!: CraftingSystem;
+  private inventoryManager!: InventoryManager;
+  private relationshipSystem!: RelationshipSystem;
+
+  // Tutorial system (started here since player begins in town)
+  private tutorialSystem?: TutorialSystem;
 
   private readonly buildingData = [
     {
@@ -48,16 +62,80 @@ export default class TownProperScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.TOWN_PROPER });
   }
 
-  init(data: { saveData?: SaveData }): void {
+  init(data: { saveData?: SaveData; isNewGame?: boolean; startTutorial?: boolean; tutorialReturnStep?: TutorialStep }): void {
     this.saveData = data.saveData;
     this.saveSystem = new SaveSystem();
+    this.startTutorial = data.startTutorial ?? false;
 
     if (this.saveData) {
       this.currentDay = Math.floor((this.saveData.playTime || 0) / 600) + 1;
       this.goldAmount = this.getGoldFromInventory();
     }
 
-    if (__DEV__) console.log('TownProperScene initialized:', { hasSaveData: !!this.saveData });
+    // Initialize game systems for crafting
+    this.craftingSystem = new CraftingSystem();
+    this.inventoryManager = new InventoryManager();
+    this.relationshipSystem = new RelationshipSystem();
+
+    // Load all crafting recipes
+    this.craftingSystem.addRecipes(ALL_RECIPES);
+
+    // Load inventory from save data
+    if (this.saveData?.inventory?.items) {
+      for (const [id, item] of this.saveData.inventory.items) {
+        if (item.quantity > 0) {
+          this.inventoryManager.addItem(id, item.quantity);
+        }
+      }
+    }
+
+    // Wire up crafting system providers
+    this.craftingSystem.setInventoryProvider({
+      getItemCount: (itemId: string) => this.inventoryManager.getItemCount(itemId),
+      removeItem: (itemId: string, qty: number) => this.inventoryManager.removeItem(itemId, qty),
+      addItem: (itemId: string, qty: number) => { this.inventoryManager.addItem(itemId, qty); },
+    });
+    this.craftingSystem.setRelationshipProvider({
+      getLevel: (npcId: string) => this.getNpcRelationshipLevel(npcId),
+    });
+
+    // Initialize tutorial system if starting tutorial or resuming incomplete tutorial
+    if (this.startTutorial || (this.saveData?.gameFlags && !this.saveData.gameFlags.tutorialCompleted && this.saveData.gameFlags.tutorialStarted)) {
+      const gameFlags = this.saveData?.gameFlags ?? { tutorialStarted: true };
+      this.tutorialSystem = new TutorialSystem(this, gameFlags, {
+        onStepComplete: (_step, flags) => {
+          if (this.saveData) {
+            this.saveData.gameFlags = flags;
+            this.saveSystem.saveImmediately(this.saveData);
+          }
+        },
+        onTutorialComplete: (flags) => {
+          if (this.saveData) {
+            this.saveData.gameFlags = flags;
+            this.saveData.tutorialCompleted = true;
+            this.saveSystem.saveImmediately(this.saveData);
+          }
+        },
+        onNavigate: (sceneKey) => {
+          this.navigateToScene(sceneKey);
+        },
+      });
+
+      if (data.tutorialReturnStep) {
+        this.tutorialSystem.advanceTo(data.tutorialReturnStep);
+      }
+    }
+
+    // Always activate the starter quest for new games, regardless of tutorial skip
+    if (data.isNewGame && this.saveData) {
+      if (!this.saveData.gameFlags) {
+        this.saveData.gameFlags = {};
+      }
+      // Mark that the starter quest should be available
+      this.saveData.gameFlags.starterQuestActivated = true;
+    }
+
+    if (__DEV__) console.log('TownProperScene initialized:', { hasSaveData: !!this.saveData, startTutorial: this.startTutorial });
   }
 
   create(): void {
@@ -79,6 +157,15 @@ export default class TownProperScene extends Phaser.Scene {
     createBottomNavBar(this, 'town', this.saveData);
 
     if (__DEV__) console.log('TownProperScene created successfully');
+
+    // Start tutorial if applicable (player lands here on new game)
+    if (this.tutorialSystem && this.tutorialSystem.shouldStart()) {
+      this.time.delayedCall(500, () => {
+        if (this.tutorialSystem && this.tutorialSystem.shouldStart()) {
+          this.tutorialSystem.start();
+        }
+      });
+    }
   }
 
   /**
@@ -173,7 +260,7 @@ export default class TownProperScene extends Phaser.Scene {
     bg.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 12);
 
     // Icon (large, left side)
-    this.add.text(x - w / 2 + 35, y, building.icon, { fontSize: '36px' }).setOrigin(0.5);
+    this.add.text(x - w / 2 + 35, y, building.icon, { fontSize: '36px', padding: { top: 4, bottom: 4 } }).setOrigin(0.5);
 
     // Building name
     this.add.text(x + 10, y - 25, building.name, {
@@ -298,10 +385,58 @@ export default class TownProperScene extends Phaser.Scene {
 
     craftBtn.on('pointerup', () => {
       cleanup();
-      this.navigateToScene(SCENE_KEYS.CRAFTING);
+      this.launchCraftingOverlay(building.npcId, building.npcName);
     });
 
     overlay.on('pointerup', () => { cleanup(); });
+  }
+
+  /**
+   * Launch the CraftingScene as an overlay with proper system context
+   */
+  private launchCraftingOverlay(npcId: string, npcName: string): void {
+    const relationshipLevel = this.getNpcRelationshipLevel(npcId);
+
+    // Map scene NPC IDs to recipe mentor NPC IDs
+    const npcIdToMentorId: Record<string, string> = {
+      'bjorn': 'npc_bjorn_blacksmith',
+      'rosemary': 'npc_rosemary_botanist',
+      'aldous': 'npc_aldous_librarian',
+      'marina': 'npc_marina_fisher',
+      'finn': 'npc_finn_forager',
+      'celeste': 'npc_celeste_artist',
+    };
+    const mentorNpcId = npcIdToMentorId[npcId] || npcId;
+
+    // Get equipped tools from save data
+    const equippedTools: Record<string, string> = this.saveData?.equippedTools || {};
+
+    this.scene.launch('CraftingScene', {
+      npcId: mentorNpcId,
+      npcName,
+      relationshipLevel,
+      craftingSystem: this.craftingSystem,
+      inventoryProvider: {
+        getItemCount: (itemId: string) => this.inventoryManager.getItemCount(itemId),
+        removeItem: (itemId: string, qty: number) => this.inventoryManager.removeItem(itemId, qty),
+        addItem: (itemId: string, qty: number) => { this.inventoryManager.addItem(itemId, qty); },
+      },
+      relationshipProvider: {
+        getLevel: (_npcId: string) => relationshipLevel,
+      },
+      equippedTools,
+      onToolEquipped: (location: string, toolId: string) => {
+        // Persist the equipped tool to save data
+        if (this.saveData) {
+          if (!this.saveData.equippedTools) {
+            this.saveData.equippedTools = {};
+          }
+          this.saveData.equippedTools[location] = toolId;
+          this.saveSystem.saveImmediately(this.saveData);
+        }
+      },
+      callingScene: this.scene.key,
+    });
   }
 
   /**
@@ -385,7 +520,7 @@ export default class TownProperScene extends Phaser.Scene {
     bg.fillStyle(0x000000, 0.3);
     bg.fillRoundedRect(x - size / 2, y - size / 2, size, size, 6);
 
-    const iconText = this.add.text(x, y, icon, { fontSize: '20px' }).setOrigin(0.5);
+    const iconText = this.add.text(x, y, icon, { fontSize: '20px', padding: { top: 3, bottom: 3 } }).setOrigin(0.5);
 
     const hitZone = this.add.rectangle(x, y, size, size).setInteractive({ useHandCursor: true });
     hitZone.on('pointerover', () => { iconText.setScale(1.15); });

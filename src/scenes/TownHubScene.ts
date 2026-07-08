@@ -42,13 +42,13 @@ export default class TownHubScene extends Phaser.Scene {
   // Tutorial system (Task 23.1)
   private tutorialSystem?: TutorialSystem;
 
-  // Location data with associated NPC info (resource-gathering only)
+  // Location data — resource-gathering locations (no NPCs, those are in Town Proper)
   private readonly locationData = [
-    { name: 'Mine', scene: SCENE_KEYS.MINE, icon: '⛏️', color: 0x8b4513, npcName: 'Bjorn', npcId: 'bjorn' },
-    { name: 'Garden', scene: SCENE_KEYS.GARDEN, icon: '🌱', color: 0x228b22, npcName: 'Rosemary', npcId: 'rosemary' },
-    { name: 'Fishing Dock', scene: SCENE_KEYS.FISHING_DOCK, icon: '🎣', color: 0x1e90ff, npcName: 'Marina', npcId: 'marina' },
-    { name: 'Forest', scene: SCENE_KEYS.FOREST, icon: '🌲', color: 0x2f4f2f, npcName: 'Finn', npcId: 'finn' },
-    { name: 'Studio', scene: SCENE_KEYS.STUDIO, icon: '🎨', color: 0x9370db, npcName: 'Celeste', npcId: 'celeste' },
+    { name: 'Mine', scene: SCENE_KEYS.MINE, icon: '⛏️', color: 0x8b4513 },
+    { name: 'Garden', scene: SCENE_KEYS.GARDEN, icon: '🌱', color: 0x228b22 },
+    { name: 'Fishing Dock', scene: SCENE_KEYS.FISHING_DOCK, icon: '🎣', color: 0x1e90ff },
+    { name: 'Forest', scene: SCENE_KEYS.FOREST, icon: '🌲', color: 0x2f4f2f },
+    { name: 'Studio', scene: SCENE_KEYS.STUDIO, icon: '🎨', color: 0x9370db },
   ];
 
   // Dig site data
@@ -273,8 +273,6 @@ export default class TownHubScene extends Phaser.Scene {
       return;
     }
 
-    const npcLevel = this.getNpcRelationshipLevel(location.npcId);
-    const hasQuest = this.locationHasActiveQuest(location.npcId);
     const playsToday = this.getPlaysToday(location.scene);
 
     // Button background
@@ -285,36 +283,16 @@ export default class TownHubScene extends Phaser.Scene {
     bg.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 10);
 
     // Icon
-    this.add.text(x, y - 20, location.icon, { fontSize: '32px' }).setOrigin(0.5);
+    this.add.text(x, y - 15, location.icon, { fontSize: '32px', padding: { top: 6, bottom: 6 } }).setOrigin(0.5);
 
     // Location name
-    this.add.text(x, y + 15, location.name, {
+    this.add.text(x, y + 20, location.name, {
       fontFamily: 'Arial', fontSize: '16px', color: '#ffffff', fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    // NPC relationship level indicator
-    this.add.text(x + w / 2 - 12, y - h / 2 + 12, `Lv${npcLevel}`, {
-      fontFamily: 'Arial', fontSize: '12px', color: '#ffd700', fontStyle: 'bold',
-    }).setOrigin(1, 0);
-
-    // NPC name (small)
-    this.add.text(x, y + 35, location.npcName, {
-      fontFamily: 'Arial', fontSize: '11px', color: '#c4b59d',
-    }).setOrigin(0.5);
-
-    // Quest indicator (exclamation mark)
-    if (hasQuest) {
-      const questBadge = this.add.text(x - w / 2 + 12, y - h / 2 + 8, '❗', { fontSize: '16px' }).setOrigin(0, 0);
-      this.tweens.add({
-        targets: questBadge,
-        scale: { from: 1.0, to: 1.3 },
-        duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-      });
-    }
-
     // Plays today indicator (bottom right)
     if (playsToday > 0) {
-      this.add.text(x + w / 2 - 12, y + h / 2 - 12, `${playsToday}x`, {
+      this.add.text(x + w / 2 - 12, y + h / 2 - 12, `${playsToday}x today`, {
         fontFamily: 'Arial', fontSize: '10px', color: '#aaaaaa',
       }).setOrigin(1, 1);
     }
@@ -341,26 +319,6 @@ export default class TownHubScene extends Phaser.Scene {
     hitZone.on('pointerup', () => {
       this.navigateToScene(location.scene);
     });
-
-    // Talk button - speech bubble to interact with NPC via dialogue (Task 20.2)
-    const talkBtnSize = 26;
-    const talkBtnX = x - w / 2 + talkBtnSize / 2 + 6;
-    const talkBtnY = y + h / 2 - talkBtnSize / 2 - 6;
-
-    const talkBtnBg = this.add.graphics();
-    talkBtnBg.fillStyle(0x000000, 0.4);
-    talkBtnBg.fillRoundedRect(talkBtnX - talkBtnSize / 2, talkBtnY - talkBtnSize / 2, talkBtnSize, talkBtnSize, 4);
-
-    const talkIcon = this.add.text(talkBtnX, talkBtnY, '💬', { fontSize: '14px' }).setOrigin(0.5);
-
-    const talkHitZone = this.add.rectangle(talkBtnX, talkBtnY, talkBtnSize, talkBtnSize)
-      .setInteractive({ useHandCursor: true });
-
-    talkHitZone.on('pointerover', () => { talkIcon.setScale(1.2); });
-    talkHitZone.on('pointerout', () => { talkIcon.setScale(1.0); });
-    talkHitZone.on('pointerup', () => {
-      this.startNpcDialogue(location.npcId, location.npcName, npcLevel);
-    });
   }
 
   /**
@@ -380,7 +338,7 @@ export default class TownHubScene extends Phaser.Scene {
     bg.lineStyle(2, 0x666666, 0.5);
     bg.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 10);
 
-    this.add.text(x, y - 25, '🔒', { fontSize: '28px' }).setOrigin(0.5).setAlpha(0.8);
+    this.add.text(x, y - 25, '🔒', { fontSize: '28px', padding: { top: 6, bottom: 6 } }).setOrigin(0.5).setAlpha(0.8);
 
     this.add.text(x, y + 5, location.name, {
       fontFamily: 'Arial', fontSize: '14px', color: '#888888', fontStyle: 'bold',
@@ -408,6 +366,7 @@ export default class TownHubScene extends Phaser.Scene {
     // Section label
     this.add.text(width / 2, sectionY, '⛏️ Dig Sites', {
       fontFamily: 'Arial', fontSize: '16px', color: '#d4a574', fontStyle: 'bold',
+      padding: { top: 6, bottom: 6 },
     }).setOrigin(0.5);
 
     // Separator
@@ -456,7 +415,7 @@ export default class TownHubScene extends Phaser.Scene {
     }
 
     const icon = isUnlocked ? site.icon : '🔒';
-    this.add.text(x - w / 2 + 14, y, icon, { fontSize: '18px' }).setOrigin(0, 0.5);
+    this.add.text(x - w / 2 + 14, y, icon, { fontSize: '18px', padding: { top: 6, bottom: 6 } }).setOrigin(0, 0.5);
 
     const nameColor = isUnlocked ? '#ffffff' : '#666666';
     this.add.text(x + 5, y, site.name, {
@@ -507,7 +466,7 @@ export default class TownHubScene extends Phaser.Scene {
     bg.fillStyle(0x000000, 0.3);
     bg.fillRoundedRect(x - size / 2, y - size / 2, size, size, 6);
 
-    const iconText = this.add.text(x, y, icon, { fontSize: '20px' }).setOrigin(0.5);
+    const iconText = this.add.text(x, y, icon, { fontSize: '20px', padding: { top: 3, bottom: 3 } }).setOrigin(0.5);
 
     const hitZone = this.add.rectangle(x, y, size, size).setInteractive({ useHandCursor: true });
     hitZone.on('pointerover', () => { iconText.setScale(1.15); });

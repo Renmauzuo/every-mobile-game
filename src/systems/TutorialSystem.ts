@@ -27,6 +27,7 @@
 
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../utils/constants';
+import { TutorialHighlighter } from './TutorialHighlighter';
 
 // ============================================================================
 // Tutorial Step Definitions
@@ -72,6 +73,12 @@ interface TutorialStepContent {
   portraitEmoji?: string;
   /** NPC name to display as speaker */
   speakerName?: string;
+  /** If set, after closing the overlay, highlight this target to guide the player */
+  highlightAfter?: {
+    targetId: string;
+    targetScene: string;
+    hintText: string;
+  };
 }
 
 const TUTORIAL_CONTENT: Record<TutorialStep, TutorialStepContent> = {
@@ -91,7 +98,12 @@ const TUTORIAL_CONTENT: Record<TutorialStep, TutorialStepContent> = {
       'You\'ll need to find someone who can help repair or replace them.',
       'Maybe the town Blacksmith can help?',
     ],
-    actionLabel: 'Visit the Blacksmith',
+    actionLabel: 'Got it',
+    highlightAfter: {
+      targetId: 'blacksmith-button',
+      targetScene: 'TownProperScene',
+      hintText: 'Talk to Bjorn!',
+    },
   },
   [TutorialStep.MEET_BJORN]: {
     title: 'Meeting Bjorn',
@@ -102,8 +114,12 @@ const TUTORIAL_CONTENT: Record<TutorialStep, TutorialStepContent> = {
     ],
     portraitEmoji: '⚒️',
     speakerName: 'Bjorn',
-    actionLabel: 'Head to the Mine',
-    navigateToScene: SCENE_KEYS.MINE,
+    actionLabel: 'Got it',
+    highlightAfter: {
+      targetId: 'mine-button',
+      targetScene: 'TownHubScene',
+      hintText: 'Head to the Mine!',
+    },
   },
   [TutorialStep.FIRST_MINE]: {
     title: 'Your First Mining Session',
@@ -135,7 +151,12 @@ const TUTORIAL_CONTENT: Record<TutorialStep, TutorialStepContent> = {
       'Rosemary the Botanist tends the community garden — she might have tips for you.',
       'The town has much more to offer. Explore at your own pace!',
     ],
-    actionLabel: 'Begin Your Journey',
+    actionLabel: 'Explore!',
+    highlightAfter: {
+      targetId: 'garden-button',
+      targetScene: 'TownHubScene',
+      hintText: 'Try the Garden!',
+    },
   },
   [TutorialStep.COMPLETE]: {
     title: 'Tutorial Complete',
@@ -194,6 +215,8 @@ export class TutorialSystem {
   private onStepComplete?: (step: TutorialStep, gameFlags: Record<string, any>) => void;
   private onTutorialComplete?: (gameFlags: Record<string, any>) => void;
   private onNavigate?: (sceneKey: string) => void;
+  private highlighter: TutorialHighlighter | null = null;
+  private waitingForHighlightTap: boolean = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -202,13 +225,31 @@ export class TutorialSystem {
       onStepComplete?: (step: TutorialStep, gameFlags: Record<string, any>) => void;
       onTutorialComplete?: (gameFlags: Record<string, any>) => void;
       onNavigate?: (sceneKey: string) => void;
-    }
+    },
+    highlighter?: TutorialHighlighter
   ) {
     this.scene = scene;
     this.gameFlags = gameFlags;
     this.onStepComplete = callbacks?.onStepComplete;
     this.onTutorialComplete = callbacks?.onTutorialComplete;
     this.onNavigate = callbacks?.onNavigate;
+
+    // Use provided highlighter or create one if the scene has cameras (i.e. real Phaser scene)
+    if (highlighter) {
+      this.highlighter = highlighter;
+    } else if (scene.cameras?.main) {
+      try {
+        this.highlighter = new TutorialHighlighter(scene);
+      } catch {
+        // If highlighter creation fails (e.g. in tests), proceed without it
+        this.highlighter = null;
+      }
+    }
+
+    if (this.highlighter) {
+      this.registerTutorialTargets();
+      this.highlighter.setOnTargetTapped(() => this.onHighlightTapped());
+    }
 
     // Determine current step from saved progress
     this.currentStepIndex = this.resolveCurrentStepIndex();
@@ -253,6 +294,25 @@ export class TutorialSystem {
    */
   destroy(): void {
     this.hideOverlay();
+    if (this.highlighter) {
+      this.highlighter.destroy();
+    }
+  }
+
+  /**
+   * Notify the tutorial system of a scene change so the highlighter can re-evaluate.
+   */
+  onSceneChange(newSceneKey: string): void {
+    if (this.highlighter) {
+      this.highlighter.onSceneChange(newSceneKey);
+    }
+  }
+
+  /**
+   * Returns true if the tutorial is currently waiting for the player to tap a highlight.
+   */
+  isWaitingForHighlight(): boolean {
+    return this.waitingForHighlightTap;
   }
 
   // --------------------------------------------------------------------------
@@ -268,6 +328,82 @@ export class TutorialSystem {
 
     const index = TUTORIAL_STEP_ORDER.indexOf(savedStep);
     return index >= 0 ? index : 0;
+  }
+
+  /**
+   * Register tutorial-specific highlight targets (buttons the player needs to tap).
+   */
+  private registerTutorialTargets(): void {
+    if (!this.highlighter) return;
+
+    const BASE_WIDTH = 1280;
+
+    // TownProperScene: Blacksmith button (2x2 grid, buttons 260x140, paddingX=30)
+    this.highlighter.registerTarget({
+      id: 'blacksmith-button',
+      scene: 'TownProperScene',
+      getPosition: () => {
+        const cols = 2;
+        const buttonWidth = 260;
+        const buttonHeight = 140;
+        const paddingX = 30;
+        const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
+        const startX = (BASE_WIDTH - gridWidth) / 2 + buttonWidth / 2;
+        // Blacksmith is index 1 (second button, top-right)
+        // startX/startY are button centers; convert to top-left for highlight
+        const centerX = startX + (buttonWidth + paddingX);
+        const centerY = 180; // first row center Y
+        return { x: centerX - buttonWidth / 2, y: centerY - buttonHeight / 2, width: buttonWidth, height: buttonHeight };
+      },
+      hintText: 'Talk to Bjorn!',
+    });
+
+    // TownHubScene: Mine button (3-column grid, buttons 170x110, paddingX=25)
+    this.highlighter.registerTarget({
+      id: 'mine-button',
+      scene: 'TownHubScene',
+      getPosition: () => {
+        const cols = 3;
+        const buttonWidth = 170;
+        const buttonHeight = 110;
+        const paddingX = 25;
+        const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
+        const startX = (BASE_WIDTH - gridWidth) / 2 + buttonWidth / 2;
+        // Mine is index 0 (first button, top-left)
+        const centerX = startX;
+        const centerY = 140;
+        return { x: centerX - buttonWidth / 2, y: centerY - buttonHeight / 2, width: buttonWidth, height: buttonHeight };
+      },
+      hintText: 'Head to the Mine!',
+    });
+
+    // TownHubScene: Garden button (3-column grid, buttons 170x110, paddingX=25)
+    this.highlighter.registerTarget({
+      id: 'garden-button',
+      scene: 'TownHubScene',
+      getPosition: () => {
+        const cols = 3;
+        const buttonWidth = 170;
+        const buttonHeight = 110;
+        const paddingX = 25;
+        const gridWidth = cols * buttonWidth + (cols - 1) * paddingX;
+        const startX = (BASE_WIDTH - gridWidth) / 2 + buttonWidth / 2;
+        // Garden is index 1 (second button, top-center)
+        const centerX = startX + (buttonWidth + paddingX);
+        const centerY = 140;
+        return { x: centerX - buttonWidth / 2, y: centerY - buttonHeight / 2, width: buttonWidth, height: buttonHeight };
+      },
+      hintText: 'Try the Garden!',
+    });
+  }
+
+  /**
+   * Called when the player taps the highlighted target — advances to the next step.
+   */
+  private onHighlightTapped(): void {
+    if (!this.waitingForHighlightTap) return;
+    this.waitingForHighlightTap = false;
+    this.showCurrentStep();
   }
 
   /**
@@ -378,9 +514,10 @@ export class TutorialSystem {
     const narrativeText = content.narrativeLines.join('\n\n');
     const estimatedTextHeight = content.narrativeLines.length * 28 + 20;
     const portraitHeight = content.speakerName ? 50 : 0;
+    const skipLinksHeight = 30; // Extra space for skip links
     const boxHeight = Math.min(
       height * 0.7,
-      OVERLAY_CONFIG.PADDING * 2 + 50 + portraitHeight + estimatedTextHeight + 70
+      OVERLAY_CONFIG.PADDING * 2 + 50 + portraitHeight + estimatedTextHeight + 70 + skipLinksHeight
     );
     const boxY = Math.max(boxMinY, (height - boxHeight) / 2);
 
@@ -494,6 +631,52 @@ export class TutorialSystem {
       this.handleStepAction(step, content);
     });
 
+    // Skip links below the action button
+    const skipY = buttonY + buttonHeight + 16;
+    const skipThisText = this.scene.add.text(
+      width / 2 - 10,
+      skipY,
+      'Skip this tutorial',
+      {
+        fontFamily: 'Arial',
+        fontSize: '12px',
+        color: '#888888',
+      }
+    ).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+    this.overlayContainer.add(skipThisText);
+
+    const separatorText = this.scene.add.text(
+      width / 2,
+      skipY,
+      '|',
+      {
+        fontFamily: 'Arial',
+        fontSize: '12px',
+        color: '#888888',
+      }
+    ).setOrigin(0.5, 0);
+    this.overlayContainer.add(separatorText);
+
+    const skipAllText = this.scene.add.text(
+      width / 2 + 10,
+      skipY,
+      'Skip all tutorials',
+      {
+        fontFamily: 'Arial',
+        fontSize: '12px',
+        color: '#888888',
+      }
+    ).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    this.overlayContainer.add(skipAllText);
+
+    skipThisText.on('pointerup', () => {
+      this.skipCurrentTutorial();
+    });
+
+    skipAllText.on('pointerup', () => {
+      this.skipAllTutorials();
+    });
+
     // Animate in
     this.overlayContainer.setAlpha(0);
     this.scene.tweens.add({
@@ -508,7 +691,20 @@ export class TutorialSystem {
    * Handle the action when user presses the overlay button
    */
   private handleStepAction(step: TutorialStep, content: TutorialStepContent): void {
-    if (content.navigateToScene) {
+    if (content.highlightAfter && this.highlighter) {
+      // Hide overlay, apply effects, advance step, then activate highlighter
+      this.hideOverlay();
+      this.applyStepEffects(step);
+      this.currentStepIndex++;
+      this.gameFlags.tutorialStep = this.getCurrentStep();
+
+      if (this.onStepComplete) {
+        this.onStepComplete(step, this.gameFlags);
+      }
+
+      this.waitingForHighlightTap = true;
+      this.highlighter.highlightTarget(content.highlightAfter.targetId);
+    } else if (content.navigateToScene) {
       // Hide overlay and navigate to the target scene
       this.hideOverlay();
       this.applyStepEffects(step);
@@ -537,6 +733,60 @@ export class TutorialSystem {
       this.overlayContainer = null;
     }
   }
+
+  /**
+   * Skip just the current tutorial sequence (town intro), marking it as completed.
+   * Quests remain active.
+   */
+  private skipCurrentTutorial(): void {
+    this.hideOverlay();
+    this.gameFlags.tutorialCompleted = true;
+    this.gameFlags.tutorialStep = TutorialStep.COMPLETE;
+
+    if (this.highlighter) {
+      this.highlighter.destroy();
+      this.highlighter = null;
+    }
+
+    if (this.onTutorialComplete) {
+      this.onTutorialComplete(this.gameFlags);
+    }
+  }
+
+  /**
+   * Skip all tutorials (town intro + future mini-game tutorials).
+   * Sets allTutorialsSkipped flag for downstream checks.
+   */
+  private skipAllTutorials(): void {
+    this.hideOverlay();
+    this.gameFlags.tutorialCompleted = true;
+    this.gameFlags.allTutorialsSkipped = true;
+    this.gameFlags.tutorialStep = TutorialStep.COMPLETE;
+
+    if (this.highlighter) {
+      this.highlighter.destroy();
+      this.highlighter = null;
+    }
+
+    if (this.onTutorialComplete) {
+      this.onTutorialComplete(this.gameFlags);
+    }
+  }
+}
+
+// ============================================================================
+// Tutorial Category & Skip Helpers
+// ============================================================================
+
+/** Tutorial categories for granular skip control */
+export type TutorialCategory = 'town_intro' | 'mine_intro' | 'garden_intro' | 'library_intro' | 'fishing_intro' | 'forest_intro' | 'studio_intro';
+
+/** Check if a specific tutorial category should be shown (not skipped) */
+export function shouldShowTutorial(gameFlags: Record<string, any>, category: TutorialCategory): boolean {
+  if (gameFlags.allTutorialsSkipped) return false;
+  if (gameFlags[`tutorial_${category}_skipped`]) return false;
+  if (gameFlags[`tutorial_${category}_completed`]) return false;
+  return true;
 }
 
 // ============================================================================

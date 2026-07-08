@@ -73,6 +73,7 @@ export function createBottomNavBar(
     // Icon
     scene.add.text(tabCenterX, tabCenterY - 8, tab.icon, {
       fontSize: '20px',
+      padding: { top: 2, bottom: 2 },
     }).setOrigin(0.5);
 
     // Label
