@@ -39,7 +39,7 @@ export default class CharacterSetupScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#2c2416');
 
     // Welcome header
-    const headerText = this.add.text(width / 2, height * 0.2, 'Welcome to Cozy Town!', {
+    const headerText = this.add.text(width / 2, height * 0.2, 'Welcome to Idyll RPG!', {
       fontFamily: 'Arial',
       fontSize: '36px',
       color: '#f4e4c1',

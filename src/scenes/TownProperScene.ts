@@ -176,7 +176,7 @@ export default class TownProperScene extends Phaser.Scene {
    * Create the header with title
    */
   private createHeader(width: number): void {
-    this.add.text(width / 2, 40, 'Cozy Town', {
+    this.add.text(width / 2, 40, 'Idyll RPG', {
       fontFamily: 'Arial', fontSize: '32px', color: '#f4e4c1', fontStyle: 'bold',
     }).setOrigin(0.5);
 

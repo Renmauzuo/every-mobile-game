@@ -1,7 +1,7 @@
 {
-  "name": "cozy-town-life-sim",
+  "name": "idyll-rpg",
   "version": "1.0.0",
-  "description": "A cozy mobile life simulation game built with Phaser 3 and TypeScript",
+  "description": "Idyll RPG - A cozy life sim with mini-games, built with Phaser 3 and TypeScript",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -93,7 +93,7 @@ window.addEventListener('load', () => {
 
   // Log game info in development
   if (import.meta.env.DEV) {
-    console.log('Cozy Town Life Sim - Development Build');
+    console.log('Idyll RPG - Development Build');
     console.log('Phaser Version:', Phaser.VERSION);
     console.log('Game Config:', config);
   }

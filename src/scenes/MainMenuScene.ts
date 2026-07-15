@@ -41,7 +41,7 @@ export default class MainMenuScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#2c2416');
 
     // Title
-    const titleText = this.add.text(width / 2, height / 3, 'Cozy Town Life Sim', {
+    const titleText = this.add.text(width / 2, height / 3, 'Idyll RPG', {
       fontFamily: 'Arial',
       fontSize: '48px',
       color: '#f4e4c1',
@@ -50,7 +50,7 @@ export default class MainMenuScene extends Phaser.Scene {
     titleText.setOrigin(0.5);
 
     // Subtitle
-    const subtitleText = this.add.text(width / 2, height / 3 + 60, 'A Relaxing Life in a Cozy Town', {
+    const subtitleText = this.add.text(width / 2, height / 3 + 60, 'A Cozy Life Sim with Mini-Games', {
       fontFamily: 'Arial',
       fontSize: '20px',
       color: '#d4a574',

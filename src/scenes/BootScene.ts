@@ -43,7 +43,7 @@ export default class BootScene extends Phaser.Scene {
     const height = this.cameras.main.height;
 
     // Title text
-    const titleText = this.add.text(width / 2, height / 2 - 100, 'Cozy Town Life Sim', {
+    const titleText = this.add.text(width / 2, height / 2 - 100, 'Idyll RPG', {
       fontFamily: 'Arial',
       fontSize: '32px',
       color: '#ffffff',

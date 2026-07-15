@@ -83,7 +83,7 @@ interface TutorialStepContent {
 
 const TUTORIAL_CONTENT: Record<TutorialStep, TutorialStepContent> = {
   [TutorialStep.ARRIVAL]: {
-    title: 'Welcome to Cozy Town',
+    title: 'Welcome to Idyll RPG',
     narrativeLines: [
       'You\'ve inherited your grandmother\'s home in a quiet little town.',
       'The townspeople are friendly, the air is fresh, and the land is full of possibility.',
@@ -161,7 +161,7 @@ const TUTORIAL_CONTENT: Record<TutorialStep, TutorialStepContent> = {
   [TutorialStep.COMPLETE]: {
     title: 'Tutorial Complete',
     narrativeLines: [
-      'You\'ve learned the basics of life in Cozy Town!',
+      'You\'ve learned the basics of life in Idyll RPG!',
       'Continue exploring, building relationships, and discovering all the town has to offer.',
     ],
     actionLabel: 'Start Playing',

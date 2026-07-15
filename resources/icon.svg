@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Cozy Town Life Sim App Icon Placeholder -->
+  <!-- Idyll RPG App Icon Placeholder -->
   <!-- Replace with actual icon artwork -->
   <rect width="1024" height="1024" rx="180" fill="#1a1a2e"/>
   <circle cx="512" cy="400" r="180" fill="#e94560"/>
@@ -8,5 +8,5 @@
   <circle cx="462" cy="650" r="30" fill="#e94560"/>
   <circle cx="562" cy="650" r="30" fill="#e94560"/>
   <rect x="442" y="720" width="140" height="110" rx="10" fill="#533483"/>
-  <text x="512" y="920" text-anchor="middle" font-family="sans-serif" font-size="80" fill="#ffffff" font-weight="bold">COZY TOWN</text>
+  <text x="512" y="920" text-anchor="middle" font-family="sans-serif" font-size="80" fill="#ffffff" font-weight="bold">IDYLL RPG</text>
 </svg>

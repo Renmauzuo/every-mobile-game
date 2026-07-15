@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.cozytownlifesim.app',
-  appName: 'Cozy Town Life Sim',
+  appId: 'com.idyllrpg.app',
+  appName: 'Idyll RPG',
   webDir: 'dist',
   server: {
     // Use localhost for development with live reload
@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: 'automatic',
     preferredContentMode: 'mobile',
-    scheme: 'CozyTownLifeSim',
+    scheme: 'IdyllRPG',
     backgroundColor: '#1a1a2e',
   },
   android: {
