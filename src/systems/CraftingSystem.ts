@@ -15,6 +15,7 @@
  */
 
 import { CraftingRecipe } from '../types';
+import { GameEventBus } from './GameEventBus';
 
 /**
  * Result of a crafting attempt
@@ -309,6 +310,13 @@ export class CraftingSystem {
       `(ID: ${recipe.output.resourceId})` +
       (autoEquippedLocation ? ` — auto-equipped at ${autoEquippedLocation}` : '')
     );
+
+    // Emit craft event for quest tracking
+    GameEventBus.emit('craft.completed', {
+      recipeId: recipe.id,
+      outputItemId: recipe.output.resourceId,
+      quantity: recipe.output.quantity,
+    });
 
     return {
       success: true,

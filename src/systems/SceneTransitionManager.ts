@@ -18,6 +18,7 @@
  */
 
 import Phaser from 'phaser';
+import { GameEventBus } from './GameEventBus';
 import type { PlayerStats, SaveData } from '../types';
 import { DiminishingReturnsTracker } from './DiminishingReturnsTracker';
 import { SaveSystem } from './SaveSystem';
@@ -188,6 +189,9 @@ export class SceneTransitionManager {
     this.fadeOut(() => {
       this.scene.scene.start(targetScene, { ...initData, ...extraData });
       this.isTransitioning = false;
+
+      // Emit location visited event for quest tracking
+      GameEventBus.emit('location.visited', { locationId, sceneKey: targetScene });
     });
   }
 
@@ -209,6 +213,10 @@ export class SceneTransitionManager {
     this.fadeOut(() => {
       this.scene.scene.start(targetScene, data || {});
       this.isTransitioning = false;
+
+      // Emit location visited event for quest tracking
+      const locationId = this.getLocationId(targetScene);
+      GameEventBus.emit('location.visited', { locationId, sceneKey: targetScene });
     });
   }
 

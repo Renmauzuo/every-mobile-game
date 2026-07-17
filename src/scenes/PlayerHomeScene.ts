@@ -6,6 +6,7 @@ import { SceneTransitionManager } from '../systems/SceneTransitionManager';
 import { createBottomNavBar } from '../ui/BottomNavBar';
 import { inferCategory, RESOURCE_CATEGORIES } from '../utils/inventoryUtils';
 import { registerRestartOnResize } from '../utils/responsiveResize';
+import { InventoryManager } from '../managers/InventoryManager';
 
 type HomeTab = 'relationships' | 'inventory' | 'stats' | 'equipment';
 
@@ -248,8 +249,9 @@ export default class PlayerHomeScene extends Phaser.Scene {
     let currentY = this.contentStartY + 10;
     const startX = 20;
 
-    const items = this.saveData?.inventory?.items;
-    if (!items || items.length === 0) {
+    const inventory = InventoryManager.getInstance();
+    const allItems = inventory.getAll();
+    if (allItems.size === 0) {
       const empty = this.add.text(width / 2, currentY + 60, 'Your inventory is empty.\nGather resources from locations!', {
         fontFamily: 'Arial',
         fontSize: '16px',
@@ -263,13 +265,13 @@ export default class PlayerHomeScene extends Phaser.Scene {
 
     // Group items by category
     const grouped = new Map<string, { id: string; name: string; qty: number }[]>();
-    for (const [id, item] of items) {
+    for (const [id, qty] of allItems) {
       const category = inferCategory(id);
       if (!grouped.has(category)) {
         grouped.set(category, []);
       }
-      const name = item.name || this.formatItemName(id);
-      grouped.get(category)!.push({ id, name, qty: item.quantity });
+      const name = this.formatItemName(id);
+      grouped.get(category)!.push({ id, name, qty });
     }
 
     // Render each category that has items

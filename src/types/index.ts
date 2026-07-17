@@ -277,14 +277,32 @@ export interface Inventory {
 export type QuestStatus = 'locked' | 'available' | 'active' | 'completed';
 
 export interface QuestRequirement {
-  type: 'resource' | 'action' | 'relationship' | 'collection';
+  type: 'resource' | 'action' | 'relationship' | 'collection' | 'craft';
   resourceId?: string;
   quantity?: number;
   actionId?: string;
   npcId?: string;
   relationshipLevel?: number;
   collectionId?: string;
+  /** For 'craft' type: the recipe ID that must be crafted (or item already owned) */
+  recipeId?: string;
+  /** For 'craft' type: the output item ID to check if already owned (soft-lock prevention) */
+  outputItemId?: string;
 }
+
+/**
+ * A quest stage: an array of requirements that must ALL be completed
+ * before the next stage unlocks. Stages are processed sequentially.
+ *
+ * Example: [[talk_bjorn], [get_2_copper], [craft_pickaxe]]
+ *   - Stage 0: Talk to Bjorn (single step)
+ *   - Stage 1: Get 2 copper ore (single step, unlocks after stage 0)
+ *   - Stage 2: Craft pickaxe (single step, unlocks after stage 1)
+ *
+ * Future multi-objective stage: [[get_5_iron, get_3_coal]]
+ *   - Both requirements must be met to advance
+ */
+export type QuestStage = QuestRequirement[];
 
 export interface QuestReward {
   type: 'resource' | 'tool' | 'stat' | 'relationship';
@@ -306,7 +324,18 @@ export interface Quest {
   description: string;
   npcId: string;
   status: QuestStatus;
-  requirements: QuestRequirement[];
+  /**
+   * Staged requirements: an array of stages processed sequentially.
+   * Each stage is an array of requirements that must ALL be met before
+   * the next stage becomes active. Only the current stage is tracked/displayed.
+   *
+   * For simple quests with no sequential gating, use a single stage:
+   *   stages: [[req1, req2]]  — both tracked simultaneously
+   *
+   * For sequential quests:
+   *   stages: [[talk_npc], [get_items], [craft_tool]]
+   */
+  stages: QuestStage[];
   rewards: QuestReward[];
   unlocksAt: {
     relationshipLevel: number;

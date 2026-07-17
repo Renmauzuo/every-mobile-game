@@ -10,6 +10,9 @@ import { CraftingSystem } from '../systems/CraftingSystem';
 import { RelationshipSystem } from '../systems/RelationshipSystem';
 import { InventoryManager } from '../managers/InventoryManager';
 import { ALL_RECIPES } from '../data/recipes';
+import { QuestSystem } from '../systems/QuestSystem';
+import { IntroQuestManager } from '../systems/IntroQuestManager';
+import { QuestHUD } from '../ui/QuestHUD';
 
 /**
  * TownProperScene - Town buildings and NPC hub
@@ -35,6 +38,11 @@ export default class TownProperScene extends Phaser.Scene {
 
   // Tutorial system (started here since player begins in town)
   private tutorialSystem?: TutorialSystem;
+
+  // Quest system (decoupled from tutorial)
+  private questSystem!: QuestSystem;
+  private introQuestManager?: IntroQuestManager;
+  private questHUD?: QuestHUD;
 
   private readonly buildingData = [
     {
@@ -75,7 +83,7 @@ export default class TownProperScene extends Phaser.Scene {
 
     // Initialize game systems for crafting
     this.craftingSystem = new CraftingSystem();
-    this.inventoryManager = new InventoryManager();
+    this.inventoryManager = InventoryManager.getInstance();
     this.relationshipSystem = new RelationshipSystem();
 
     // Load all crafting recipes
@@ -83,11 +91,7 @@ export default class TownProperScene extends Phaser.Scene {
 
     // Load inventory from save data
     if (this.saveData?.inventory?.items) {
-      for (const [id, item] of this.saveData.inventory.items) {
-        if (item.quantity > 0) {
-          this.inventoryManager.addItem(id, item.quantity);
-        }
-      }
+      this.inventoryManager.loadFromSaveData(this.saveData.inventory.items);
     }
 
     // Wire up crafting system providers
@@ -99,6 +103,10 @@ export default class TownProperScene extends Phaser.Scene {
     this.craftingSystem.setRelationshipProvider({
       getLevel: (npcId: string) => this.getNpcRelationshipLevel(npcId),
     });
+
+    // Initialize quest system (decoupled from tutorial)
+    this.questSystem = new QuestSystem();
+    this.questSystem.setInventoryProvider(this.inventoryManager);
 
     // Initialize tutorial system if starting tutorial or resuming incomplete tutorial
     if (this.startTutorial || (this.saveData?.gameFlags && !this.saveData.gameFlags.tutorialCompleted && this.saveData.gameFlags.tutorialStarted)) {
@@ -161,6 +169,26 @@ export default class TownProperScene extends Phaser.Scene {
     createBottomNavBar(this, 'town', this.saveData);
 
     if (__DEV__) console.log('TownProperScene created successfully');
+
+    // Initialize quest HUD and intro quest manager (singleton persists across scenes)
+    this.questHUD = new QuestHUD(this);
+
+    const completedQuestIds = (this.saveData?.quests ?? [])
+      .filter((q: Quest) => q.status === 'completed')
+      .map((q: Quest) => q.id);
+
+    if (!IntroQuestManager.isInitialized()) {
+      IntroQuestManager.getInstance({
+        questSystem: this.questSystem,
+        completedQuestIds,
+        currentInventory: this.inventoryManager.getAll(),
+      });
+    }
+
+    this.introQuestManager = IntroQuestManager.getInstance();
+    this.introQuestManager.setHudCallback((tracked) => {
+      this.questHUD?.update(tracked);
+    });
 
     // Start tutorial if applicable (player lands here on new game)
     if (this.tutorialSystem && this.tutorialSystem.shouldStart()) {
@@ -550,9 +578,8 @@ export default class TownProperScene extends Phaser.Scene {
   }
 
   private getGoldFromInventory(): number {
-    if (!this.saveData?.inventory?.items) return 0;
-    const goldEntry = this.saveData.inventory.items.find(([id]) => id === 'gold' || id === 'coins');
-    return goldEntry ? goldEntry[1].quantity : 0;
+    const inventory = InventoryManager.getInstance();
+    return inventory.getItemCount('gold') || inventory.getItemCount('coins');
   }
 
   private getActiveQuestCount(): number {

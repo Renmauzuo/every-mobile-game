@@ -14,44 +14,43 @@ import { TutorialStep } from '../../systems/TutorialSystem';
  * Quest 1: Tool Trouble
  * 
  * First quest that introduces the player to Bjorn (Blacksmith) and
- * teaches the resource gathering mechanic at the Mine.
+ * teaches the resource gathering + crafting loop.
  * 
- * Flow:
- * - Player discovers rusted/broken tools
- * - Meets Bjorn who needs copper ore
- * - Player goes to Mine and plays Match-3 to gather ore
- * - Returns ore to Bjorn
+ * Steps:
+ * 1. Talk to Bjorn (he explains he's out of copper, directs to Mine)
+ * 2. Gather 2 Copper Ore from the Mine
+ * 3. Craft Copper Pickaxe at Bjorn's forge
+ *    (soft-lock safe: if player already has the tool, auto-completes)
+ * 
+ * The pickaxe isn't a quest reward — it's crafted as part of the quest.
+ * Rewards are relationship + stat boosts.
  * 
  * Requirements: 20.2, 20.3, 20.4, 20.5
  */
 export const QUEST_TOOL_TROUBLE: Quest = {
   id: 'tutorial_tool_trouble',
   title: 'Tool Trouble',
-  description: 'Your inherited tools are rusted and broken. Bjorn the Blacksmith can help, but he needs copper ore from the Mine.',
+  description: 'Your inherited tools are rusted and broken. Talk to Bjorn the Blacksmith — maybe he can help.',
   npcId: 'bjorn_blacksmith',
   status: 'available', // Available at game start
-  requirements: [
-    {
-      type: 'resource',
-      resourceId: 'copper_ore',
-      quantity: 2,
-    },
+  stages: [
+    // Stage 0: Talk to Bjorn (he'll direct you to the mine)
+    [{ type: 'action', actionId: 'talk_bjorn' }],
+    // Stage 1: Gather copper ore from the mine
+    [{ type: 'resource', resourceId: 'ore_copper', quantity: 2 }],
+    // Stage 2: Craft the pickaxe at Bjorn's forge
+    [{ type: 'craft', recipeId: 'tool_copper_pickaxe', outputItemId: 'tool_copper_pickaxe' }],
   ],
   rewards: [
     {
-      type: 'tool',
-      toolId: 'copper_pickaxe',
-      quantity: 1,
-    },
-    {
       type: 'relationship',
       npcId: 'bjorn_blacksmith',
-      relationshipIncrease: 50, // Small quest, substantial first relationship boost
+      relationshipIncrease: 50,
     },
     {
       type: 'stat',
       statType: 'strength',
-      statIncrease: 2, // Small stat boost to help early gameplay
+      statIncrease: 2,
     },
   ],
   unlocksAt: {
@@ -79,12 +78,9 @@ export const QUEST_GETTING_STARTED: Quest = {
   description: 'Rosemary the Botanist has offered to teach you about gardening. Plant and harvest some carrots to get started.',
   npcId: 'rosemary_botanist',
   status: 'locked', // Unlocks after Tool Trouble completes
-  requirements: [
-    {
-      type: 'resource',
-      resourceId: 'carrot',
-      quantity: 3,
-    },
+  stages: [
+    // Single stage: gather carrots
+    [{ type: 'resource', resourceId: 'carrot', quantity: 3 }],
   ],
   rewards: [
     {
@@ -133,15 +129,9 @@ export const QUEST_MEET_NEIGHBORS: Quest = {
   description: 'Now that you have basic tools and know how to gather resources, explore the town! Visit the Library or the Fishing Dock to meet more townspeople.',
   npcId: 'rosemary_botanist',
   status: 'locked', // Unlocks after Getting Started completes
-  requirements: [
-    // This quest uses OR logic (visit EITHER location)
-    // The action type tracks which location was visited
-    // QuestSystem treats action requirements as met when the player
-    // records either visit_library OR visit_fishing_dock action
-    {
-      type: 'action',
-      actionId: 'visit_library_or_fishing_dock',
-    },
+  stages: [
+    // Single stage: visit either location (OR logic handled by tracker)
+    [{ type: 'action', actionId: 'visit_library_or_fishing_dock' }],
   ],
   rewards: [
     {
@@ -343,20 +333,23 @@ export const POST_TUTORIAL_QUEST_ACTIVATION = {
 /**
  * Tutorial quest reward summary for reference:
  *
- * Tool Trouble (completed at CRAFT_TOOL step):
- *   - copper_pickaxe (tool)
- *   - +50 relationship with Bjorn
- *   - +2 strength stat
- *   - Unlocks: Garden location
+ * Tool Trouble (3-step quest):
+ *   Step 1: Talk to Bjorn (action: talk_bjorn)
+ *   Step 2: Gather 2 Copper Ore (resource: ore_copper)
+ *   Step 3: Craft Copper Pickaxe (craft: tool_copper_pickaxe)
+ *   Rewards:
+ *     - +50 relationship with Bjorn
+ *     - +2 strength stat
+ *   Unlocks: Garden location
  *
- * Getting Started (available at GARDEN_UNLOCKED step):
+ * Getting Started (available after Tool Trouble):
  *   - 5x carrot_seeds
  *   - 3x lettuce_seeds
  *   - +50 relationship with Rosemary
  *   - +3 strength stat
  *   - Unlocks: Library, Fishing Dock
  *
- * Meet Your Neighbors (available after tutorial):
+ * Meet Your Neighbors (available after Getting Started):
  *   - 1x town_map_fragment
  *   - 100x coins
  *   - +30 relationship with Rosemary

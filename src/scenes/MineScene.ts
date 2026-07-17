@@ -17,6 +17,7 @@ import Phaser from 'phaser';
 import { PlayerStats } from '../types';
 import { PerformanceCalculator, GeneratedReward } from '../systems/PerformanceCalculator';
 import { DiminishingReturnsTracker } from '../systems/DiminishingReturnsTracker';
+import { InventoryManager } from '../managers/InventoryManager';
 
 // Dirt block types by tier (more types = harder to match)
 const DIRT_TYPES_BY_TIER = {
@@ -984,19 +985,16 @@ export default class MineScene extends Phaser.Scene {
   private endTutorialSession(): void {
     if (__DEV__) console.log('Tutorial mine session complete! Copper collected:', this.oreCollected.get('copper'));
 
-    // Add copper ore to save data inventory so the crafting recipe can find it
+    // Add copper ore to inventory via the singleton InventoryManager
+    const inventory = InventoryManager.getInstance();
+    inventory.addItem('ore_copper', this.TUTORIAL_ORE_GOAL, 'mine');
+
+    // Sync inventory back to save data for persistence
     if (this.returnSaveData) {
       if (!this.returnSaveData.inventory) {
         this.returnSaveData.inventory = { items: [] };
       }
-      // Use 'ore_copper' to match the crafting recipe's ingredient ID
-      const items = this.returnSaveData.inventory.items as [string, { quantity: number }][];
-      const existingEntry = items.find(([id]: [string, any]) => id === 'ore_copper');
-      if (existingEntry) {
-        existingEntry[1].quantity += this.TUTORIAL_ORE_GOAL;
-      } else {
-        items.push(['ore_copper', { quantity: this.TUTORIAL_ORE_GOAL }]);
-      }
+      this.returnSaveData.inventory.items = inventory.toSaveData();
     }
 
     const width = this.cameras.main.width;
@@ -1052,23 +1050,20 @@ export default class MineScene extends Phaser.Scene {
     // Record play for diminishing returns
     this.diminishingReturns.recordPlay('mine');
 
-    // Add collected ore to save data inventory
+    // Add collected ore to inventory via the singleton InventoryManager
+    const inventory = InventoryManager.getInstance();
+    this.oreCollected.forEach((count, oreId) => {
+      // Use ore_ prefix to match crafting recipe IDs
+      const itemId = `ore_${oreId}`;
+      inventory.addItem(itemId, count, 'mine');
+    });
+
+    // Sync inventory back to save data for persistence
     if (this.returnSaveData) {
       if (!this.returnSaveData.inventory) {
         this.returnSaveData.inventory = { items: [] };
       }
-      const items = this.returnSaveData.inventory.items as [string, { quantity: number }][];
-
-      this.oreCollected.forEach((count, oreId) => {
-        // Use ore_ prefix to match crafting recipe IDs
-        const itemId = `ore_${oreId}`;
-        const existingEntry = items.find(([id]: [string, any]) => id === itemId);
-        if (existingEntry) {
-          existingEntry[1].quantity += count;
-        } else {
-          items.push([itemId, { quantity: count }]);
-        }
-      });
+      this.returnSaveData.inventory.items = inventory.toSaveData();
     }
     
     // Show results — the ore collected IS the reward

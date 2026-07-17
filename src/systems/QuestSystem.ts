@@ -239,11 +239,13 @@ export class QuestSystem {
       return { canComplete: false, reason: `Quest "${quest.title}" is not active` };
     }
 
-    // Check all requirements
-    for (const requirement of quest.requirements) {
-      const checkResult = this.checkRequirement(requirement);
-      if (!checkResult.met) {
-        return { canComplete: false, reason: checkResult.reason };
+    // Check all requirements across all stages
+    for (const stage of quest.stages) {
+      for (const requirement of stage) {
+        const checkResult = this.checkRequirement(requirement);
+        if (!checkResult.met) {
+          return { canComplete: false, reason: checkResult.reason };
+        }
       }
     }
 
@@ -296,6 +298,21 @@ export class QuestSystem {
         // For now, assume collection requirements are met via other means
         return { met: true };
 
+      case 'craft':
+        // Craft requirements: check if the output item is in inventory
+        // (either crafted during the quest or already owned)
+        if (!this.inventoryProvider) {
+          return { met: false, reason: 'Inventory system not initialized' };
+        }
+        if (requirement.outputItemId) {
+          const hasItem = this.inventoryProvider.getItemCount(requirement.outputItemId);
+          if (hasItem > 0) {
+            return { met: true };
+          }
+          return { met: false, reason: `Need to craft ${requirement.outputItemId}` };
+        }
+        return { met: true };
+
       default:
         console.warn(`[QuestSystem] Unknown requirement type: ${requirement.type}`);
         return { met: true };
@@ -331,19 +348,21 @@ export class QuestSystem {
     }
 
     // Deduct required resources (Requirement 10.5)
-    for (const requirement of quest.requirements) {
-      if (requirement.type === 'resource' && this.inventoryProvider) {
-        const success = this.inventoryProvider.removeItem(
-          requirement.resourceId!,
-          requirement.quantity || 0
-        );
+    for (const stage of quest.stages) {
+      for (const requirement of stage) {
+        if (requirement.type === 'resource' && this.inventoryProvider) {
+          const success = this.inventoryProvider.removeItem(
+            requirement.resourceId!,
+            requirement.quantity || 0
+          );
 
-        if (!success) {
-          console.error(`[QuestSystem] Failed to remove ${requirement.resourceId} during quest completion`);
-          return {
-            success: false,
-            message: `Failed to deduct required resource: ${requirement.resourceId}`
-          };
+          if (!success) {
+            console.error(`[QuestSystem] Failed to remove ${requirement.resourceId} during quest completion`);
+            return {
+              success: false,
+              message: `Failed to deduct required resource: ${requirement.resourceId}`
+            };
+          }
         }
       }
     }
@@ -432,7 +451,7 @@ export class QuestSystem {
       return null;
     }
 
-    const requirementsMet = quest.requirements.map(req => ({
+    const requirementsMet = quest.stages.flat().map(req => ({
       requirement: req,
       ...this.checkRequirement(req)
     }));

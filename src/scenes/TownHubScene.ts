@@ -10,6 +10,9 @@ import { DialogueManager } from '../systems/DialogueManager';
 import { StatSystem } from '../systems/StatSystem';
 import { InventoryManager } from '../managers/InventoryManager';
 import { TutorialSystem, TutorialStep } from '../systems/TutorialSystem';
+import { QuestSystem } from '../systems/QuestSystem';
+import { IntroQuestManager } from '../systems/IntroQuestManager';
+import { QuestHUD } from '../ui/QuestHUD';
 import { createBottomNavBar, BOTTOM_NAV_HEIGHT } from '../ui/BottomNavBar';
 import { registerRestartOnResize } from '../utils/responsiveResize';
 
@@ -42,6 +45,11 @@ export default class TownHubScene extends Phaser.Scene {
 
   // Tutorial system (Task 23.1)
   private tutorialSystem?: TutorialSystem;
+
+  // Quest system (decoupled from tutorial)
+  private questSystem!: QuestSystem;
+  private introQuestManager?: IntroQuestManager;
+  private questHUD?: QuestHUD;
 
   // Location data — resource-gathering locations (no NPCs, those are in Town Proper)
   private readonly locationData = [
@@ -95,7 +103,7 @@ export default class TownHubScene extends Phaser.Scene {
 
     // Initialize dialogue systems (Task 20.2)
     this.statSystem = new StatSystem();
-    this.inventoryManager = new InventoryManager();
+    this.inventoryManager = InventoryManager.getInstance();
 
     // Restore stat and inventory state from save data
     if (this.saveData?.stats) {
@@ -108,15 +116,16 @@ export default class TownHubScene extends Phaser.Scene {
       });
     }
     if (this.saveData?.inventory?.items) {
-      for (const [id, item] of this.saveData.inventory.items) {
-        if (item.quantity > 0) {
-          this.inventoryManager.addItem(id, item.quantity);
-        }
-      }
+      this.inventoryManager.loadFromSaveData(this.saveData.inventory.items);
     }
 
     this.dialogueManager = new DialogueManager(this.statSystem, this.inventoryManager);
     this.dialogueController = new DialogueController(this, this.dialogueManager);
+
+    // Initialize quest system (decoupled from tutorial)
+    this.questSystem = new QuestSystem();
+    this.questSystem.setInventoryProvider(this.inventoryManager);
+    this.questSystem.setStatProvider(this.statSystem);
 
     if (__DEV__) console.log('TownHubScene (Outskirts) initialized:', {
       isNewGame: this.isNewGame,
@@ -181,6 +190,27 @@ export default class TownHubScene extends Phaser.Scene {
     createBottomNavBar(this, 'outskirts', this.saveData);
 
     if (__DEV__) console.log('TownHubScene (Outskirts) created successfully');
+
+    // Initialize quest HUD and intro quest manager (singleton persists across scenes)
+    this.questHUD = new QuestHUD(this);
+
+    // Determine completed quests from save data
+    const completedQuestIds = (this.saveData?.quests ?? [])
+      .filter((q: Quest) => q.status === 'completed')
+      .map((q: Quest) => q.id);
+
+    if (!IntroQuestManager.isInitialized()) {
+      IntroQuestManager.getInstance({
+        questSystem: this.questSystem,
+        completedQuestIds,
+        currentInventory: this.inventoryManager.getAll(),
+      });
+    }
+
+    this.introQuestManager = IntroQuestManager.getInstance();
+    this.introQuestManager.setHudCallback((tracked) => {
+      this.questHUD?.update(tracked);
+    });
 
     // Start tutorial if applicable (Task 23.1)
     if (this.tutorialSystem && this.tutorialSystem.shouldStart() && !(this.scene.settings.data as Record<string, unknown>)?.tutorialReturnStep) {

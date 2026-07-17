@@ -92,7 +92,7 @@ describe('QuestSystem - Property-Based Tests', () => {
               description: 'A test quest',
               npcId: npcId,
               status: 'active',
-              requirements: [], // No requirements for this test
+              stages: [], // No requirements for this test
               rewards: [
                 {
                   type: 'relationship',
@@ -144,7 +144,7 @@ describe('QuestSystem - Property-Based Tests', () => {
               description: 'Test quest',
               npcId: npcId,
               status: 'active',
-              requirements: [],
+              stages: [],
               rewards: [
                 {
                   type: 'relationship',
@@ -187,7 +187,7 @@ describe('QuestSystem - Property-Based Tests', () => {
               description: 'Test quest',
               npcId: npcId,
               status: 'active',
-              requirements: [],
+              stages: [],
               rewards: [
                 {
                   type: 'relationship',
@@ -212,3 +212,4 @@ describe('QuestSystem - Property-Based Tests', () => {
     });
   });
 });
+

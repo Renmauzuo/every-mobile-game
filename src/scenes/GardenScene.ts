@@ -129,8 +129,8 @@ export default class GardenScene extends Phaser.Scene {
       this.playerStats = { ...data.playerStats };
     }
     
-    // Initialize or receive inventory
-    this.inventory = data.inventory || new InventoryManager();
+    // Initialize or receive inventory (singleton)
+    this.inventory = data.inventory || InventoryManager.getInstance();
     
     // Initialize from saved garden state if available
     if (gardenState) {

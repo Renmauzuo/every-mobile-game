@@ -1,6 +1,12 @@
+import { GameEventBus } from '../systems/GameEventBus';
+
 /**
  * InventoryManager - Manages resource inventory with unlimited capacity
- * 
+ *
+ * Singleton that persists across scene transitions. All scenes share
+ * the same instance so items added in a mini-game are immediately
+ * reflected everywhere (quest tracking, HUD, crafting, etc.).
+ *
  * Requirements validated:
  * - 9.1: Maintains inventory tracking all collected resources with unlimited capacity
  * - 9.2: Adds earned resources to inventory when mini-games complete
@@ -9,6 +15,8 @@
  * - 9.6: No inventory slot limits, weight limits, or capacity restrictions
  */
 export class InventoryManager {
+  private static instance: InventoryManager | null = null;
+
   private inventory: Map<string, number>;
   private lockedItems: Set<string>; // Track which items are locked from auto-sell
 
@@ -17,27 +25,63 @@ export class InventoryManager {
     this.lockedItems = new Set<string>();
   }
 
+  // ==========================================================================
+  // Singleton Access
+  // ==========================================================================
+
+  /**
+   * Get the shared singleton instance.
+   * Creates one if it doesn't exist yet.
+   */
+  static getInstance(): InventoryManager {
+    if (!InventoryManager.instance) {
+      InventoryManager.instance = new InventoryManager();
+    }
+    return InventoryManager.instance;
+  }
+
+  /**
+   * Reset the singleton (for new game or testing).
+   * Clears all inventory data and creates a fresh instance.
+   */
+  static resetInstance(): void {
+    if (InventoryManager.instance) {
+      InventoryManager.instance.inventory.clear();
+      InventoryManager.instance.lockedItems.clear();
+    }
+    InventoryManager.instance = null;
+  }
+
+  // ==========================================================================
+  // Core Operations
+  // ==========================================================================
+
   /**
    * Add items to inventory
    * @param itemId - Unique identifier for the resource/item
    * @param quantity - Amount to add (must be positive)
+   * @param source - Optional source description (e.g. 'mine', 'garden', 'quest_reward')
    */
-  addItem(itemId: string, quantity: number): void {
+  addItem(itemId: string, quantity: number, source?: string): void {
     if (quantity <= 0) {
       throw new Error(`Cannot add non-positive quantity: ${quantity}`);
     }
 
     const currentQuantity = this.inventory.get(itemId) || 0;
     this.inventory.set(itemId, currentQuantity + quantity);
+
+    // Emit event for quest tracking and other systems
+    GameEventBus.emit('item.acquired', { itemId, quantity, source });
   }
 
   /**
    * Remove items from inventory
    * @param itemId - Unique identifier for the resource/item
    * @param quantity - Amount to remove (must be positive)
+   * @param reason - Optional reason (e.g. 'crafting', 'quest_turn_in', 'gifting')
    * @returns true if removal successful, false if insufficient resources
    */
-  removeItem(itemId: string, quantity: number): boolean {
+  removeItem(itemId: string, quantity: number, reason?: string): boolean {
     if (quantity <= 0) {
       throw new Error(`Cannot remove non-positive quantity: ${quantity}`);
     }
@@ -50,13 +94,16 @@ export class InventoryManager {
     }
 
     const newQuantity = currentQuantity - quantity;
-    
+
     if (newQuantity === 0) {
       // Clean up zero quantities
       this.inventory.delete(itemId);
     } else {
       this.inventory.set(itemId, newQuantity);
     }
+
+    // Emit event for tracking
+    GameEventBus.emit('item.removed', { itemId, quantity, reason });
 
     return true;
   }
@@ -96,8 +143,39 @@ export class InventoryManager {
     this.inventory.clear();
   }
 
+  // ==========================================================================
+  // Save / Load
+  // ==========================================================================
+
   /**
-   * Load inventory state from saved data
+   * Load inventory state from the game's save data format.
+   * SaveData stores items as [string, { quantity: number }][] tuples.
+   *
+   * @param items - The saveData.inventory.items array
+   */
+  loadFromSaveData(items: [string, { quantity: number }][]): void {
+    this.inventory.clear();
+    for (const [itemId, item] of items) {
+      if (item.quantity > 0) {
+        this.inventory.set(itemId, item.quantity);
+      }
+    }
+  }
+
+  /**
+   * Serialize inventory to the game's save data format.
+   * Returns [string, { quantity: number }][] tuples for SaveData.inventory.items.
+   */
+  toSaveData(): [string, { quantity: number }][] {
+    const result: [string, { quantity: number }][] = [];
+    for (const [itemId, quantity] of this.inventory.entries()) {
+      result.push([itemId, { quantity }]);
+    }
+    return result;
+  }
+
+  /**
+   * Load inventory state from a simple record (used by tests/simple cases)
    * @param data - Serialized inventory data
    */
   loadFromData(data: Record<string, number>): void {
@@ -110,7 +188,7 @@ export class InventoryManager {
   }
 
   /**
-   * Serialize inventory for saving
+   * Serialize inventory as a simple record (used by tests/simple cases)
    * @returns Plain object representation of inventory
    */
   toJSON(): Record<string, number> {
@@ -120,6 +198,10 @@ export class InventoryManager {
     }
     return result;
   }
+
+  // ==========================================================================
+  // Lock / Unlock (Auto-sell protection)
+  // ==========================================================================
 
   /**
    * Lock an item to prevent auto-selling

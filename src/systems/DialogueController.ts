@@ -19,6 +19,7 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../utils/constants';
 import { DialogueManager } from './DialogueManager';
+import { GameEventBus } from './GameEventBus';
 import type { DialogueNode, DialogueChoice } from '../types';
 import type { DialogueSceneData } from '../scenes/DialogueScene';
 
@@ -64,6 +65,9 @@ export class DialogueController {
 
     this.currentNpc = npc;
     this.isActive = true;
+
+    // Emit event for quest tracking
+    GameEventBus.emit('npc.talked', { npcId: npc.npcId });
 
     try {
       // Load NPC dialogue data (cached if already loaded)

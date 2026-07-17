@@ -106,7 +106,7 @@ describe('QuestSystem', () => {
         description: 'A test quest',
         npcId: 'npc_test',
         status: 'locked',
-        requirements: [],
+        stages: [],
         rewards: [],
         unlocksAt: { relationshipLevel: 0 }
       };
@@ -126,7 +126,7 @@ describe('QuestSystem', () => {
           description: 'First quest',
           npcId: 'npc_test',
           status: 'locked',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 0 }
         },
@@ -136,7 +136,7 @@ describe('QuestSystem', () => {
           description: 'Second quest',
           npcId: 'npc_test',
           status: 'locked',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 1 }
         }
@@ -158,7 +158,7 @@ describe('QuestSystem', () => {
         description: 'Requires level 2',
         npcId: 'npc_bjorn',
         status: 'locked',
-        requirements: [],
+        stages: [],
         rewards: [],
         unlocksAt: { relationshipLevel: 2 }
       };
@@ -186,7 +186,7 @@ describe('QuestSystem', () => {
         description: 'Requires level 2',
         npcId: 'npc_bjorn',
         status: 'locked',
-        requirements: [],
+        stages: [],
         rewards: [],
         unlocksAt: { relationshipLevel: 2 }
       };
@@ -213,7 +213,7 @@ describe('QuestSystem', () => {
         description: 'Ready to start',
         npcId: 'npc_test',
         status: 'available',
-        requirements: [],
+        stages: [],
         rewards: [],
         unlocksAt: { relationshipLevel: 0 }
       };
@@ -233,7 +233,7 @@ describe('QuestSystem', () => {
         description: 'Not available yet',
         npcId: 'npc_test',
         status: 'locked',
-        requirements: [],
+        stages: [],
         rewards: [],
         unlocksAt: { relationshipLevel: 2 }
       };
@@ -253,7 +253,7 @@ describe('QuestSystem', () => {
         description: 'Already done',
         npcId: 'npc_test',
         status: 'completed',
-        requirements: [],
+        stages: [],
         rewards: [],
         unlocksAt: { relationshipLevel: 0 }
       };
@@ -274,12 +274,8 @@ describe('QuestSystem', () => {
         description: 'Gather resources',
         npcId: 'npc_test',
         status: 'active',
-        requirements: [
-          {
-            type: 'resource',
-            resourceId: 'copper_ore',
-            quantity: 5
-          }
+        stages: [
+          [{ type: 'resource', resourceId: 'copper_ore', quantity: 5 }]
         ],
         rewards: [],
         unlocksAt: { relationshipLevel: 0 }
@@ -306,12 +302,8 @@ describe('QuestSystem', () => {
         description: 'Build friendship',
         npcId: 'npc_test',
         status: 'active',
-        requirements: [
-          {
-            type: 'relationship',
-            npcId: 'npc_bjorn',
-            relationshipLevel: 3
-          }
+        stages: [
+          [{ type: 'relationship', npcId: 'npc_bjorn', relationshipLevel: 3 }]
         ],
         rewards: [],
         unlocksAt: { relationshipLevel: 0 }
@@ -340,7 +332,7 @@ describe('QuestSystem', () => {
         description: 'Complete me',
         npcId: 'npc_bjorn',
         status: 'active',
-        requirements: [],
+        stages: [],
         rewards: [
           {
             type: 'resource',
@@ -373,12 +365,8 @@ describe('QuestSystem', () => {
         description: 'Uses resources',
         npcId: 'npc_test',
         status: 'active',
-        requirements: [
-          {
-            type: 'resource',
-            resourceId: 'copper_ore',
-            quantity: 3
-          }
+        stages: [
+          [{ type: 'resource', resourceId: 'copper_ore', quantity: 3 }]
         ],
         rewards: [
           {
@@ -410,7 +398,7 @@ describe('QuestSystem', () => {
         description: 'Gain stats',
         npcId: 'npc_test',
         status: 'active',
-        requirements: [],
+        stages: [],
         rewards: [
           {
             type: 'stat',
@@ -436,12 +424,8 @@ describe('QuestSystem', () => {
         description: 'Missing requirements',
         npcId: 'npc_test',
         status: 'active',
-        requirements: [
-          {
-            type: 'resource',
-            resourceId: 'copper_ore',
-            quantity: 10
-          }
+        stages: [
+          [{ type: 'resource', resourceId: 'copper_ore', quantity: 10 }]
         ],
         rewards: [],
         unlocksAt: { relationshipLevel: 0 }
@@ -466,7 +450,7 @@ describe('QuestSystem', () => {
           description: 'Active',
           npcId: 'npc_1',
           status: 'active',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 0 }
         },
@@ -476,7 +460,7 @@ describe('QuestSystem', () => {
           description: 'Done',
           npcId: 'npc_1',
           status: 'completed',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 0 }
         },
@@ -486,7 +470,7 @@ describe('QuestSystem', () => {
           description: 'Ready',
           npcId: 'npc_2',
           status: 'available',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 0 }
         }
@@ -541,7 +525,7 @@ describe('QuestSystem', () => {
           description: 'First',
           npcId: 'npc_test',
           status: 'active',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 0 }
         },
@@ -551,7 +535,7 @@ describe('QuestSystem', () => {
           description: 'Second',
           npcId: 'npc_test',
           status: 'completed',
-          requirements: [],
+          stages: [],
           rewards: [],
           unlocksAt: { relationshipLevel: 0 }
         }
@@ -573,3 +557,4 @@ describe('QuestSystem', () => {
     });
   });
 });
+
